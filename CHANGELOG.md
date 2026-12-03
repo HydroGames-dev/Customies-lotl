@@ -4,6 +4,50 @@ Version history for this repository's published documentation branch. Library,
 website and example-plugin changes are identified separately. A passing host test
 does not establish Bedrock client rendering or prediction compatibility.
 
+## 1.12.0 · Unreleased
+
+**Areas:** library, tools, website, compatibility (Bedrock 1.26.70 and 1.27.0.20 previews)
+
+### Added
+
+- `BlockEntityComponent` takes `showUiOnInteraction` (default true). False sends
+  `container.show_ui_on_interaction: false`, from Mojang's 1.26.70 container schema,
+  so using the block runs normal interaction instead of opening the container screen.
+  It is sent only to 1.26.70 and later clients (new gate `container_show_ui`), needs a
+  container, and `getValueFor($version)` returns the form for a given client version.
+  No vanilla block sends the field, so its networked name is unverified.
+- `SoundEvent` lists every sound in Mojang's 1.27.0.20 schema. New in 1.26.70:
+  `CONVERT_TO_FROSTBITE`, `CONVERT_TO_ZOMBIE`, `CRACK`, `ICE_BALL_THROW`,
+  `RECORD_FLURRY` and `IMITATE_FROSTBITE`, marked as unknown to 26.60 clients. Older
+  sounds that were missing: `RECORD_NULL` and 20 `IMITATE_*` mob sounds.
+- The converter reads `format_version`. Format 1.26.70 files may have 32 collision
+  boxes (with a note that the generated PHP needs a 1.26.70 host) and the shapes
+  `minecraft:unit_cube` and `minecraft:empty`, converted to a full box and to disabled
+  collision. Custom voxel shapes are rejected. Box field names that do not match the
+  file's format are noted.
+- The converter converts `block_entity.container.show_ui_on_interaction`.
+- `tools/component-coverage.php --beta` lists beta-only components it knows about
+  (`minecraft:climbable`, and the `flammable.infinite_burning` field) as
+  "beta, not wrapped" instead of new.
+
+### Fixed
+
+- `destructible_by_mining.base_time_to_destroy` is passed through unchanged. 1.10.0
+  and 1.11.0 divided it by 20 because Mojang's schema calls it server ticks, but
+  Mojang's own 1.26.70 packs keep the old numbers (`calcite_stairs` 0.75) and the
+  2259 host networks them unchanged. Convert affected packs again.
+- `tools/component-coverage.php --beta` found no beta item schema: the file is named
+  `Item Components (Beta).json`.
+
+### Verification
+
+- `tests/versions.php` checks the `show_ui_on_interaction` gate and tag type; the
+  converter tests cover 32 boxes, both shape names, the pass-through and the new
+  container field, and `website/check-php.php` loads the generated 1.26.70 class.
+- Run on Axolotl 5.51.3, 5.51.4, 5.52.0 and the `bedrock-1.26.70` branch
+  (protocol 2259). No Bedrock client was used: whether 1.26.70 clients honour
+  `show_ui_on_interaction` under this name is unverified.
+
 ## 1.11.0 · 2026-12-03
 
 **Areas:** library, showcase, tools, website, compatibility

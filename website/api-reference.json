@@ -35,9 +35,30 @@
                     "default": null,
                     "default_constant": null,
                     "description": "Experimental literal/localization title, 1-256 characters; requires a container."
+                },
+                {
+                    "name": "showUiOnInteraction",
+                    "type": "bool",
+                    "required": false,
+                    "default": true,
+                    "default_constant": null,
+                    "description": "False stops the client opening the container screen when the block is used;"
                 }
             ],
             "methods": [
+                {
+                    "name": "getValueFor",
+                    "parameters": [
+                        {
+                            "name": "version",
+                            "type": "string",
+                            "required": true,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "documentation": "/**\n\t * The networked form for clients on $version. `show_ui_on_interaction` is sent only when false, and only to\n\t * 1.26.70 and later clients; earlier clients always open the container screen.\n\t */"
+                },
                 {
                     "name": "hasContainer",
                     "parameters": [],
@@ -55,8 +76,8 @@
                 }
             },
             "source": "src/block/component/BlockEntityComponent.php",
-            "source_sha256": "7867132ac6f45f904195f4e35014dc2a02ee330d5d2192abb234c910d4904282",
-            "constructor": "\tpublic function __construct(bool $dynamicProperties = false, ?int $slotCount = null, bool $entityStorage = false, ?string $containerTitle = null){\n\t\t$this->dynamicProperties = $dynamicProperties;\n\t\tif($containerTitle !== null && ($slotCount === null || !mb_check_encoding($containerTitle, 'UTF-8') || mb_strlen($containerTitle, 'UTF-8') < 1 || mb_strlen($containerTitle, 'UTF-8') > 256)){\n\t\t\tthrow new \\InvalidArgumentException('Container title requires a container and 1-256 UTF-8 characters');\n\t\t}\n\t\t$this->entityStorage = $entityStorage;\n\t\t$this->containerTitle = $containerTitle;\n\t\tif($slotCount !== null){\n\t\t\tif($slotCount < 1 || $slotCount > 54){\n\t\t\t\tthrow new \\InvalidArgumentException(\"Block entity container slot count must be between 1 and 54, got {$slotCount}\");\n\t\t\t}\n\t\t\t$this->slotCount = $slotCount;\n\t\t}\n\t}\n"
+            "source_sha256": "adc2f9fac779aab8598c0a771ee078230b7c855ba81199274b8c3ee4d90e1088",
+            "constructor": "\tpublic function __construct(bool $dynamicProperties = false, ?int $slotCount = null, bool $entityStorage = false, ?string $containerTitle = null, bool $showUiOnInteraction = true){\n\t\t$this->dynamicProperties = $dynamicProperties;\n\t\tif($containerTitle !== null && ($slotCount === null || !mb_check_encoding($containerTitle, 'UTF-8') || mb_strlen($containerTitle, 'UTF-8') < 1 || mb_strlen($containerTitle, 'UTF-8') > 256)){\n\t\t\tthrow new \\InvalidArgumentException('Container title requires a container and 1-256 UTF-8 characters');\n\t\t}\n\t\tif(!$showUiOnInteraction && $slotCount === null){\n\t\t\tthrow new \\InvalidArgumentException('showUiOnInteraction requires a container');\n\t\t}\n\t\t$this->entityStorage = $entityStorage;\n\t\t$this->containerTitle = $containerTitle;\n\t\t$this->showUiOnInteraction = $showUiOnInteraction;\n\t\tif($slotCount !== null){\n\t\t\tif($slotCount < 1 || $slotCount > 54){\n\t\t\t\tthrow new \\InvalidArgumentException(\"Block entity container slot count must be between 1 and 54, got {$slotCount}\");\n\t\t\t}\n\t\t\t$this->slotCount = $slotCount;\n\t\t}\n\t}\n"
         },
         "block_tags": {
             "class": "customiesdevs\\customies\\block\\component\\BlockTagsComponent",

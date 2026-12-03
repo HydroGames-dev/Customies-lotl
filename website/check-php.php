@@ -42,8 +42,13 @@ foreach($fixtures as $fixture){
 			$conductivity=$block->getComponent('minecraft:redstone_conductivity');
 			check($conductivity instanceof \customiesdevs\customies\block\component\RedstoneConductivityComponent && $conductivity->isRedstoneConductor() && !$conductivity->allowsWireToStepDown(),'Converted redstone conductivity keeps both JSON flags');
 		}
-		if($fixture['preset']==='mining_ticks'){
-			check($block->getComponent('minecraft:destructible_by_mining')?->getValue()['value']===1.5,'1.26.70 base_time_to_destroy ticks must publish as seconds');
+		if($fixture['preset']==='mining_time'){
+			check($block->getComponent('minecraft:destructible_by_mining')?->getValue()['value']===1.5,'1.26.70 base_time_to_destroy must publish unchanged');
+		}
+		if($fixture['preset']==='format_1_26_70'){
+			check($block->getComponent('minecraft:collision_box')?->getValue()['enabled']===false,'minecraft:empty must publish a disabled collision box');
+			$entity=$block->getComponent('minecraft:block_entity');
+			check($entity instanceof \customiesdevs\customies\block\component\BlockEntityComponent && ($entity->getValueFor('1.26.70')['container']['show_ui_on_interaction']??null)===false && !isset($entity->getValueFor('1.26.60')['container']['show_ui_on_interaction']),'show_ui_on_interaction must reach 1.26.70 clients only');
 		}
 		if($fixture['preset']==='server_only'){
 			foreach(['vibration_properties','neighbor_change','enchantment_power_transmitter','jukebox_playlist_source'] as $name){

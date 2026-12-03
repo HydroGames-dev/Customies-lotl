@@ -126,19 +126,22 @@ infer arbitrary business logic or provide a Script API compatibility runtime.
 
 ## Bedrock 26.60 and 1.26.70 definitions
 
-Customies 1.11.0 handles these version-specific block fields. Generated PHP targets
+Customies handles these version-specific block fields. Generated PHP targets
 Bedrock 26.60 hosts; see [Bedrock version support](bedrock-versions.html).
 
 | Definition data | Result |
 | --- | --- |
 | `minecraft:redstone_conductivity` | `RedstoneConductivityComponent` with both flags. Keep `redstone_conductor` equal to Axolotl's rule: full, non-transparent cubes conduct |
-| `destructible_by_mining.base_time_to_destroy` (format 1.26.70, server ticks) | Converted to seconds at 20 ticks per second. Supplying it with `seconds_to_destroy` is rejected |
+| `destructible_by_mining.base_time_to_destroy` (format 1.26.70) | Sent unchanged, like `seconds_to_destroy`; Mojang's own 1.26.70 packs use the same numbers as before. Supplying both is rejected |
+| `collision_box` in format 1.26.70 | Up to 32 `min`/`max` boxes, `minecraft:unit_cube` (full box) or `minecraft:empty` (no collision). Custom voxel shapes are rejected |
+| `block_entity.container.show_ui_on_interaction` (1.26.70) | `BlockEntityComponent` parameter; sent to 1.26.70 and later clients only |
 | `vibration_properties`, `neighbor_change`, `enchantment_power_transmitter` (26.60) | Not sent to clients. The review entry names the PHP equivalent, such as `onNearbyBlockChange()` |
 | `jukebox_playlist_source` (1.26.70 preview) | Not converted; 26.60 hosts and clients do not support it |
-| More than 16 collision boxes | Rejected for 26.60. 1.26.70 hosts accept 32 |
+| More than 16 collision boxes | Rejected in files before format 1.26.70. Format 1.26.70 files may have 32; the generated PHP then needs a 1.26.70 host |
 
-Projects converted with Customies 1.9.x from format 1.26.70 packs that use
-`base_time_to_destroy` received a zero mining time. Convert them again.
+Projects converted from format 1.26.70 packs that use `base_time_to_destroy` should be
+converted again: Customies 1.9.x gave those blocks a zero mining time, and 1.10.0 and
+1.11.0 divided the number by 20.
 
 ## Script hooks
 

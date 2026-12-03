@@ -185,10 +185,16 @@ enum SoundEvent: string {
 	case CONVERT_DROWNED = "convert_to_drowned";
 	case CONVERT_MOOSHROOM = "convert_mooshroom";
 	case CONVERT_TO_FROG = "convert_to_frog";
+	/** Bedrock 1.26.70 and later; earlier clients do not know this sound. */
+	case CONVERT_TO_FROSTBITE = "convert_to_frostbite";
 	case CONVERT_TO_STRAY = "convert_to_stray";
 	case CONVERTED_TO_ZOMBIFIED = "converted_to_zombified";
+	/** Bedrock 1.26.70 and later; earlier clients do not know this sound. */
+	case CONVERT_TO_ZOMBIE = "convert_to_zombie";
 	case COPPER_WAX_OFF = "copper.wax.off";
 	case COPPER_WAX_ON = "copper.wax.on";
+	/** Bedrock 1.26.70 and later; earlier clients do not know this sound. */
+	case CRACK = "crack";
 	case CRAFTER_CRAFT = "crafter.craft";
 	case CRAFTER_DISABLE_SLOT = "crafter.disable_slot";
 	case CRAFTER_FAIL = "crafter.fail";
@@ -278,6 +284,8 @@ enum SoundEvent: string {
 	case HURT_REDUCED = "hurt.reduced";
 	case HURT_SCREAMER = "hurt.screamer";
 	case ICEBOMB_HIT = "icebomb.hit";
+	/** Bedrock 1.26.70 and later; earlier clients do not know this sound. */
+	case ICE_BALL_THROW = "ice_ball.throw";
 	case IGNITE = "ignite";
 	case IMITATE_BLAZE = "imitate.blaze";
 	case IMITATE_BOGGED = "imitate.bogged";
@@ -291,14 +299,36 @@ enum SoundEvent: string {
 	case IMITATE_ENDERDRAGON = "imitate.ender_dragon";
 	case IMITATE_ENDERMAN = "imitate.enderman";
 	case IMITATE_ENDERMITE = "imitate.endermite";
+	case IMITATE_EVOCATION_ILLAGER = "imitate.evocation_illager";
+	/** Bedrock 1.26.70 and later; earlier clients do not know this sound. */
+	case IMITATE_FROSTBITE = "imitate.frostbite";
+	case IMITATE_GHAST = "imitate.ghast";
 	case IMITATE_GUARDIAN = "imitate.guardian";
 	case IMITATE_HAPPY_GHAST = "imitate.happy_ghast";
+	case IMITATE_HUSK = "imitate.husk";
+	case IMITATE_MAGMA_CUBE = "imitate.magma_cube";
 	case IMITATE_PARCHED = "imitate.parched";
 	case IMITATE_PHANTOM = "imitate.phantom";
 	case IMITATE_PILLAGER = "imitate.pillager";
+	case IMITATE_POLAR_BEAR = "imitate.polar_bear";
 	case IMITATE_RAVAGER = "imitate.ravager";
+	case IMITATE_SHULKER = "imitate.shulker";
+	case IMITATE_SILVERFISH = "imitate.silverfish";
+	case IMITATE_SKELETON = "imitate.skeleton";
+	case IMITATE_SLIME = "imitate.slime";
+	case IMITATE_SPIDER = "imitate.spider";
+	case IMITATE_STRAY = "imitate.stray";
+	case IMITATE_VEX = "imitate.vex";
+	case IMITATE_VINDICATION_ILLAGER = "imitate.vindication_illager";
 	case IMITATE_WARDEN = "imitate.warden";
+	case IMITATE_WITCH = "imitate.witch";
+	case IMITATE_WITHER = "imitate.wither";
+	case IMITATE_WITHER_SKELETON = "imitate.wither_skeleton";
+	case IMITATE_WOLF = "imitate.wolf";
 	case IMITATE_ZOGLIN = "imitate.zoglin";
+	case IMITATE_ZOMBIE = "imitate.zombie";
+	case IMITATE_ZOMBIE_PIGMAN = "imitate.zombie_pigman";
+	case IMITATE_ZOMBIE_VILLAGER = "imitate.zombie_villager";
 	case INSERT = "insert";
 	case INSERT_ENCHANTED = "insert_enchanted";
 	case IRONGOLEM_CRACK = "irongolem.crack";
@@ -455,9 +485,12 @@ enum SoundEvent: string {
 	case RECORD_CREATOR = "record.creator";
 	case RECORD_CREATOR_MUSICBOX = "record.creator_music_box";
 	case RECORD_FAR = "record.far";
+	/** Bedrock 1.26.70 and later; earlier clients do not know this sound. */
+	case RECORD_FLURRY = "record.flurry";
 	case RECORD_LAVA_CHICKEN = "record.lava_chicken";
 	case RECORD_MALL = "record.mall";
 	case RECORD_MELLOHI = "record.mellohi";
+	case RECORD_NULL = "record.null";
 	case RECORD_OTHERSIDE = "record.otherside";
 	case RECORD_PIGSTEP = "record.pigstep";
 	case RECORD_PRECIPICE = "record.precipice";

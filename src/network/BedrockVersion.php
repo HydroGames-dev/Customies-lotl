@@ -26,10 +26,14 @@ final class BedrockVersion {
 	 * `collision_box_32`: Mojang 1.26.70 collision schema raises maxItems from 16 to 32 (preview-derived).
 	 * `collision_box_shape`: 1.26.70 hosts network `shape` (string) and `useVoxelShapes` (byte) in every
 	 *   collision_box, taken from Axolotl's bedrock-1.26.70 data_driven_blocks.nbt.
+	 * `container_show_ui`: Mojang's 1.26.70.26 container schema adds `show_ui_on_interaction` to
+	 *   block_entity containers (preview-derived; no vanilla block sends it, so the network name follows the
+	 *   other container fields).
 	 */
 	public const FEATURES = [
 		'collision_box_32' => '1.26.70',
-		'collision_box_shape' => '1.26.70'
+		'collision_box_shape' => '1.26.70',
+		'container_show_ui' => '1.26.70'
 	];
 
 	public const COLLISION_BOX_LIMIT = 16;
