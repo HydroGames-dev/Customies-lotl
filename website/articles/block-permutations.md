@@ -78,4 +78,4 @@ definition catalog, workers and join behavior.
 
 Read [block states](block-states.html) first, then
 [traits](block-traits.html) for state families maintained by placement/connectivity.
-Source: [BlockPermutation](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/block-traits-presets/src/block/permutations/BlockPermutation.php).
+Source: [BlockPermutation](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/src/block/permutations/BlockPermutation.php).

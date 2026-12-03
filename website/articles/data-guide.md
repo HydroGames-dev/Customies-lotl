@@ -68,7 +68,7 @@ fails instead of overwriting it with AIR.
 
 Customies 1.9.1 repairs stale login item registries and supplies a direct
 name-only block-item fallback; it does not reconstruct already overwritten slots.
-See the [restart investigation and runnable tests](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/block-traits-presets/docs/restart-persistence.md).
+See the [restart investigation and runnable tests](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/docs/restart-persistence.md).
 
 1. Back up the saved world, player inventories and your plugin database together.
 2. Identify an old format by identifier, schema version and expected tag types.

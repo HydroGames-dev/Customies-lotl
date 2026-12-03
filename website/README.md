@@ -36,8 +36,9 @@ One-time repository setup, if Pages is not enabled:
 1. Open repository **Settings → Pages**.
 2. Set **Build and deployment → Source → GitHub Actions**.
 3. In **Settings → Environments → github-pages**, ensure the publishing branch is
-   allowed by deployment branch rules. This work currently lives on
-   `feat/block-traits-presets`; after merging, use the default branch policy.
+   allowed by deployment branch rules. The site is published from `feat/ai-made`,
+   the main development branch; after merging into `master`, use the default
+   branch policy.
 4. Re-run the Pages workflow. Its deployment output gives the actual live URL.
 
 If a prebuilt `gh-pages` branch is provided instead, you may choose **Deploy from

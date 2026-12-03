@@ -101,7 +101,7 @@ does not establish Bedrock client rendering or prediction compatibility.
 - `tools/component-coverage.php` compares Mojang's newest block and item component
   schemas with the wrapped components, including from sparse clones and the preview
   branch. `--strict` fails on unclassified new components.
-- A [Bedrock version support record](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/block-traits-presets/docs/bedrock-version-support.md)
+- A [Bedrock version support record](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/docs/bedrock-version-support.md)
   with 26.60 coverage, server-side equivalents, Axolotl 5.51 redstone notes, 1.26.70
   preview status and an update checklist.
 
@@ -180,7 +180,7 @@ does not establish Bedrock client rendering or prediction compatibility.
   process/server restart checks. BedrockProtocol master remains
   `64eae48f05b8d1e4d474ead89711600996f1c5af`; the target stays 26.60 / protocol 2225.
 
-See the [restart investigation and test instructions](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/block-traits-presets/docs/restart-persistence.md).
+See the [restart investigation and test instructions](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/docs/restart-persistence.md).
 Sources: [Axolotl stable snapshot](https://github.com/axolotl-pm/PocketMine-MP/tree/7831952d6a970d1700ca82742ab2ac4dbe61ff80),
 [26.60 protocol snapshot](https://github.com/axolotl-pm/BedrockProtocol/tree/64eae48f05b8d1e4d474ead89711600996f1c5af).
 

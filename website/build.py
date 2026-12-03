@@ -12,7 +12,7 @@ BASE=Path(__file__).resolve().parent
 ROOT=BASE.parent
 SHOW=ROOT/'examples/CustomiesShowcase'
 REPO='https://github.com/HydroGames-dev/Customies-lotl'
-REF='feat/block-traits-presets'
+REF='feat/ai-made'
 SHOWCASE_VERSION=re.search(r'^version:\s*(\S+)',(SHOW/'plugin.yml').read_text(encoding='utf-8'),re.M)[1]
 LIBRARY_VERSION=re.search(r'^version:\s*(\S+)',(ROOT/'plugin.yml').read_text(encoding='utf-8'),re.M)[1]
 parser=argparse.ArgumentParser()
