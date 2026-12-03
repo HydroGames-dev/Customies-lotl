@@ -11,6 +11,7 @@ use pocketmine\block\Block;
 use pocketmine\data\bedrock\item\BlockItemIdMap;
 use pocketmine\data\bedrock\item\SavedItemData;
 use pocketmine\item\Item;
+use pocketmine\data\bedrock\ItemTagToIdMap;
 use pocketmine\item\StringToItemParser;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
@@ -143,6 +144,11 @@ final class CustomiesItemFactory {
 		GlobalItemDataHandlers::getDeserializer()->map($identifier, fn() => clone $item);
 		GlobalItemDataHandlers::getSerializer()->map($item, fn() => new SavedItemData($identifier));
 		StringToItemParser::getInstance()->register($identifier, fn() => clone $item);
+		// Server-side recipe tag ingredients (such as minecraft:planks) read this map, not the client item_tags list.
+		$tagsComponent = $item instanceof ItemComponents ? $item->getComponent('minecraft:tags') : null;
+		foreach($tagsComponent?->getValue()['tags'] ?? [] as $tag){
+			ItemTagToIdMap::getInstance()->addIdToTag($tag, $identifier);
+		}
 
 		// Adding item components
 		$componentBased = $item instanceof ItemComponents;

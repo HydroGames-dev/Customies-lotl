@@ -115,4 +115,13 @@ try {
 check(count($dictionary->getStates()) === $count && count(BlockPalette::getInstance()->getCustomStates()) === 17, 'a collision must not modify the palette');
 check(RuntimeCompatibility::describe()['block_network_ids'] === 'hashed', 'diagnostics must report hashed network IDs');
 
-echo "PASS: hashed block network IDs: 17 custom states use client FNV-1a hashes, vanilla IDs unchanged, collisions rejected atomically.\n";
+// Recipes that use custom block items convert to network IDs in hashed mode.
+pocketmine\timings\Timings::init();
+$recipes = new customiesdevs\customies\recipe\CustomiesRecipes(new pocketmine\crafting\CraftingManager());
+$recipes->shaped(['C'], ['C' => 'hashtest:connections'], 'hashtest:plain');
+$recipes->shapeless(['hashtest:plain'], 'hashtest:connections', 'hashtest:table');
+$packet = pocketmine\network\mcpe\cache\CraftingDataCache::getInstance()->getCache($recipes->getCraftingManager());
+$descriptor = $packet->shapedRecipes[0]->getInput()[0][0]->getDescriptor();
+check($descriptor instanceof pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor && $descriptor->getId() === 'hashtest:connections', 'custom block ingredients must convert in hashed mode');
+check(customiesdevs\customies\recipe\RecipeListener::withTableTags($packet, $recipes)->shapelessRecipes[0]->getBlockName() === 'hashtest:table', 'custom table tags in hashed mode');
+echo "PASS: hashed block network IDs: 17 custom states use client FNV-1a hashes, vanilla IDs unchanged, collisions rejected atomically, recipes convert.\n";

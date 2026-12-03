@@ -123,6 +123,9 @@ for offset,(key,label,category,description) in enumerate(extra_articles):pages.i
 # The dated version record stays in docs/ beside the other verification records; publish it unchanged.
 VERSION_RECORD='docs/bedrock-version-support.md'
 pages.insert(next(i for i,p in enumerate(pages) if p[0]=='protocol-updates')+1,('bedrock-versions','Bedrock version support','Server & compatibility','26.60 and 1.26.70 coverage, hashed block IDs, version gates and server-side equivalents.',(ROOT/VERSION_RECORD).read_text(encoding='utf-8')))
+# The recipe guide lives in docs/ with the other library guides; publish it unchanged.
+RECIPE_GUIDE='docs/recipes.md'
+pages.insert(next(i for i,p in enumerate(pages) if p[0]=='item-components')+1,('crafting-recipes','Recipes','Items','Crafting, furnace and brewing recipes, recipe files and custom crafting tables.',(ROOT/RECIPE_GUIDE).read_text(encoding='utf-8')))
 insert=next(i for i,p in enumerate(pages) if p[0]=='showcase')
 pages.insert(insert,('tools','Browser toolbox','Tools','Small local tools for authoring and reviewing Customies content.',TOOLS_LANDING))
 for offset,(key,(label,description,source)) in enumerate(TOOL_PAGES.items(),1):pages.insert(insert+offset,(key,label,'Tools',description,source))

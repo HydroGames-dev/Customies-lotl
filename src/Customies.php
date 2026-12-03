@@ -5,6 +5,7 @@ namespace customiesdevs\customies;
 
 use customiesdevs\customies\block\CustomiesBlockFactory;
 use customiesdevs\customies\network\RuntimeCompatibility;
+use customiesdevs\customies\recipe\RecipeListener;
 use customiesdevs\customies\util\RegistrationGuard;
 use customiesdevs\customies\util\Diagnostics;
 use pocketmine\plugin\PluginBase;
@@ -26,6 +27,7 @@ final class Customies extends PluginBase {
 			$this->getLogger()->warning('Registry contracts match, but this protocol has not been regression-tested. Use tools/doctor.php against the matching host source when reporting problems.');
 		}
 		$this->getServer()->getPluginManager()->registerEvents(new CustomiesListener(), $this);
+		$this->getServer()->getPluginManager()->registerEvents(new RecipeListener(), $this);
 
 		$this->getScheduler()->scheduleDelayedTask(new ClosureTask(function (): void {
 			// This task is scheduled with a 0-tick delay so it runs as soon as the server has started. Plugins should

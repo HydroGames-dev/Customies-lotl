@@ -67,6 +67,8 @@ jobs:
         run: php tools/doctor.php .compat/host
       - name: State, cache and wire codec regressions
         run: php tests/protocol.php .compat/host
+      - name: Recipes, recipe files and custom crafting tables
+        run: php tests/recipes.php .compat/host
       - name: Inventory persistence across 16 fresh processes
         run: php tests/restarts.php .compat/host
       - name: Native chest and player data across server restarts

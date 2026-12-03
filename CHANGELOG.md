@@ -4,6 +4,38 @@ Version history for this repository's published documentation branch. Library,
 website and example-plugin changes are identified separately. A passing host test
 does not establish Bedrock client rendering or prediction compatibility.
 
+## 1.12.0 · Unreleased
+
+**Areas:** library, website, compatibility
+
+### Added
+
+- `CustomiesRecipes`: shaped, shapeless, stonecutter, furnace and brewing recipes
+  for custom items. Items can be given as identifiers (including Bedrock's
+  `minecraft:wool:4` form), `Item` objects, item tags (`Ingredient::tag()`) or any
+  damage value (`Ingredient::anyMeta()`).
+- Behavior pack recipe files: `loadDirectory()`, `loadFile()` and `loadJson()` read
+  shaped, shapeless, furnace, brewing mix and brewing container recipes, with
+  comments allowed. Errors name the file and recipe; recipes the server cannot run
+  are listed with a reason instead of stopping the load.
+- Custom crafting tables: recipes registered with a table's tag are sent with that
+  tag, so they appear only in tables whose `CraftingTableComponent` lists it, and
+  the server only crafts them at such a table.
+
+### Fixed
+
+- Tags in a custom item's `ItemTagsComponent` were only sent to clients. They now
+  also apply on the server, so recipes that take a tag such as `minecraft:planks`
+  accept the item.
+
+### Verification
+
+- `tests/recipes.php` checks item lookup, tags, every recipe type, server-side
+  matching, the recipe file rules and the crafting packet built from the vanilla
+  recipes plus custom ones, on Axolotl 5.51.3, 5.51.4, 5.52.0 and the 1.26.70 build.
+  `tests/hashed-ids.php` also builds recipes with custom block items in hashed
+  network ID mode. No Bedrock client was connected.
+
 ## 1.11.0 · 2026-12-03
 
 **Areas:** library, showcase, tools, website, compatibility
