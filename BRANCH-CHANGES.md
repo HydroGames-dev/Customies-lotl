@@ -32,6 +32,11 @@ their own website page, so combining two of them conflicts in `CHANGELOG.md`,
 `README.md`, `website/build.py` and the CI workflow. Those conflicts are additive:
 keep both sides.
 
+Each branch has an example plugin under `examples/`: `CustomiesShowcase` (main code,
+on every branch), `CustomiesMultiVersion`, `CustomiesNetwork`, `CustomiesEntities`,
+`CustomiesRecipes` and `CustomiesPreview`. The website's Changelog wiki explains every
+change on every branch.
+
 ## Changes only on this branch
 
 ### Rename from `feat/block-traits-presets` (`cb324c6`)
@@ -51,6 +56,25 @@ deployments from `feat/ai-made`, or the site will not publish.
 | --- | --- |
 | New `branches.html` page (Library section, linked from the homepage). It publishes this file, with the branch map turned into a table that links every branch, its guide and its change record | The site is built from `feat/ai-made` only, so readers could not see the features on the other branches |
 | The Pages workflow also runs when `BRANCH-CHANGES.md` changes | Keeps that page current |
+
+### Fixes after 1.11.0 (`e7e175b`, `a29d305`)
+
+| Change | Why |
+| --- | --- |
+| `tools/doctor.php` takes `--server=SERVER_DATA` and reads that folder's `pocketmine.yml`; with hashed IDs on it reports `hashed` and adds `server_config`. On a host older than 5.52.0 with the setting on it exits 1 | It never read the file, so it always reported `offsets` and the 1.11.0 upgrade check could not pass |
+| A hash collision message names both states as `name[property=value,...]` | It printed binary NBT |
+| The converters no longer repeat a component's path in an error | Messages read `components.x: components.x[0]: ...` |
+| `tests/restart-server.py --port` | Several server tests can run at once |
+| `tests/hashed-ids.php` checks that the collision message names both states readably | Keeps the message from regressing to binary NBT |
+
+These are listed under `1.11.1 · Unreleased` in `CHANGELOG.md`.
+
+### Website: Changelog wiki (`fda52ff` and later)
+
+| Change | Why |
+| --- | --- |
+| A Changelog wiki section (`wiki.html` and 14 pages from `website/wiki/*.md`): every release from the first trait work to 1.11.0 and every feature branch, with the reason for each change, exact signatures, tools, tests and worked examples | The changelog says what changed; the wiki explains it |
+| `website/build.py` and `website/check.py` build and check the section; the homepage links it | Keeps it in the same build and link checks as the rest of the site |
 
 ### Stray WaterdogPE jar removed
 
