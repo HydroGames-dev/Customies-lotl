@@ -35,6 +35,11 @@ does not establish Bedrock client rendering or prediction compatibility.
   proxy's resource pack stack and logs custom block definition differences when a
   player switches server.
 - [Running behind WaterdogPE](docs/proxy.md), also on the website.
+- [CustomiesNetwork](examples/CustomiesNetwork/README.md) example: lobby, survival and
+  minigames servers with shared and own content, ready-to-copy server and WaterdogPE
+  configuration, `tools/check_network.py` to compare servers, and
+  `tests/servers.py`, which runs the three as real servers until their fingerprints
+  converge (CI).
 - `tests/proxy.php` runs several servers as separate processes in offset and hashed
   mode; `tests/restart-server.py --network-folder` checks async workers with
   imported content. Both run in CI, which also compiles the WaterdogPE plugin.

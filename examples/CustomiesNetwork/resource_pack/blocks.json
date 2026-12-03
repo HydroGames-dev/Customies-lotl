@@ -1,0 +1,28 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "cnet:hub_stone": {
+    "sound": "stone"
+  },
+  "cnet:route_sign": {
+    "sound": "stone"
+  },
+  "cnet:welcome_lamp": {
+    "sound": "stone"
+  },
+  "cnet:amber_ore": {
+    "sound": "stone"
+  },
+  "cnet:moss_brick": {
+    "sound": "stone"
+  },
+  "cnet:score_panel": {
+    "sound": "stone"
+  },
+  "cnet:arena_barrier": {
+    "sound": "stone"
+  }
+}

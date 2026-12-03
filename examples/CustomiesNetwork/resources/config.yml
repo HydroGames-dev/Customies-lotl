@@ -1,0 +1,8 @@
+# CustomiesNetwork example. Restart the server after changing this file.
+
+# Which content this server registers: lobby, survival or minigames.
+# Every set has the shared blocks and items (hub stone, route sign, travel ticket, network
+# compass) plus its own. With Customies' network-registry folder set, each server also sends
+# the other sets' blocks and items to clients, so all servers behind one proxy send the same
+# definitions.
+content-set: lobby

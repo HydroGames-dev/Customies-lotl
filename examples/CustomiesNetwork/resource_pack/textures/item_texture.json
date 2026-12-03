@@ -1,0 +1,27 @@
+{
+  "resource_pack_name": "CustomiesNetwork",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "cnet_travel_ticket": {
+      "textures": "textures/items/cnet_travel_ticket"
+    },
+    "cnet_network_compass": {
+      "textures": "textures/items/cnet_network_compass"
+    },
+    "cnet_confetti": {
+      "textures": "textures/items/cnet_confetti"
+    },
+    "cnet_lobby_badge": {
+      "textures": "textures/items/cnet_lobby_badge"
+    },
+    "cnet_amber_shard": {
+      "textures": "textures/items/cnet_amber_shard"
+    },
+    "cnet_camp_ration": {
+      "textures": "textures/items/cnet_camp_ration"
+    },
+    "cnet_team_flag": {
+      "textures": "textures/items/cnet_team_flag"
+    }
+  }
+}

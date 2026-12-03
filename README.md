@@ -24,7 +24,9 @@ arbitrary protocols or run behavior-pack JavaScript, and registers no in-game co
 Behind WaterdogPE every server must send the same custom definitions; see
 [Running behind WaterdogPE](docs/proxy.md) for the checklist, the shared
 `network-registry` folder for servers with different content, and the
-[WaterdogPE plugin](proxy/waterdogpe/README.md).
+[WaterdogPE plugin](proxy/waterdogpe/README.md). The
+[CustomiesNetwork example](examples/CustomiesNetwork/README.md) sets up three servers
+with different content behind one proxy.
 
 Register content in `onLoad()` before inventories or worlds using it are read. Keep event listeners and world-dependent work in `onEnable()`.
 Install the matching resource pack, restart and reconnect after definitions change.

@@ -8,6 +8,7 @@ parser.add_argument('--php', default='php')
 parser.add_argument('--cycles', type=int, default=12)
 parser.add_argument('--hashed-ids', action='store_true', help='enable network.block-network-ids-are-hashes (Axolotl 5.52.0+)')
 parser.add_argument('--network-folder', action='store_true', help='share a network registry folder with a simulated peer server behind a proxy')
+parser.add_argument('--port', type=int, default=19265, help='UDP port of the test server (default 19265)')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 host = args.host.resolve()
@@ -17,7 +18,7 @@ if not (host/'vendor/autoload.php').is_file() or not 2 <= args.cycles <= 100:
 data = Path(tempfile.mkdtemp(prefix='customies-server-restarts-')).resolve()
 (data/'plugins').mkdir()
 (data/'players').mkdir()
-(data/'server.properties').write_text('server-ip=127.0.0.1\nserver-port=19265\nenable-ipv6=off\nenable-query=off\nlevel-name=restart-test\nlevel-type=FLAT\nview-distance=2\nmax-players=1\nauto-save=on\n', encoding='utf-8')
+(data/'server.properties').write_text('server-ip=127.0.0.1\nserver-port='+str(args.port)+'\nenable-ipv6=off\nenable-query=off\nlevel-name=restart-test\nlevel-type=FLAT\nview-distance=2\nmax-players=1\nauto-save=on\n', encoding='utf-8')
 (data/'pocketmine.yml').write_text('settings:\n  language: eng\n  async-workers: 2\n  enable-dev-builds: true\ntransport:\n  name: raknet\nconsole:\n  enable-input: false\nanonymous-statistics:\n  enabled: false\nauto-updater:\n  enabled: false\n'+('network:\n  block-network-ids-are-hashes: true\n' if args.hashed_ids else ''), encoding='utf-8')
 subprocess.run([php, '-dphar.readonly=0', str(root/'examples/CustomiesShowcase/tools/build.php'), str(data/'plugins')], check=True, capture_output=True)
 builder = data/'build-probe.php'
@@ -45,4 +46,5 @@ for cycle in range(args.cycles):
     if json.loads((data/'restart-cycle.json').read_text()) != cycle+1:
         raise RuntimeError('Probe did not commit cycle result')
     print(f'PASS server process {cycle+1}/{args.cycles}', flush=True)
-print('Native server restart regression passed'+(' with hashed block network IDs' if args.hashed_ids else '')+(' and a shared network registry folder' if args.network_folder else '')+'; no Bedrock client was connected. Logs:', data)
+extras = [label for flag, label in ((args.hashed_ids, 'hashed block network IDs'), (args.network_folder, 'a shared network registry folder')) if flag]
+print('Native server restart regression passed'+(' with '+' and '.join(extras) if extras else '')+'; no Bedrock client was connected. Logs:', data)

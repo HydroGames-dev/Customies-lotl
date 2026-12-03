@@ -1,0 +1,22 @@
+# Merge these keys into the config.yml WaterdogPE generated (WaterdogPE 2.0.4, Minecraft 26.60).
+# Keep every other key as WaterdogPE wrote it.
+listener:
+  # Players join the lobby first. WaterdogPE's /server <name> command moves them to the others
+  # (permission waterdog.command.server.permission).
+  priorities:
+  - lobby
+servers:
+  lobby:
+    address: 127.0.0.1:19133
+  survival:
+    address: 127.0.0.1:19134
+  minigames:
+    address: 127.0.0.1:19135
+# Lets Customies log "Players join through WaterdogPE" with the network fingerprint.
+use_login_extras: true
+# WaterdogPE sends the resource packs from its own packs/ folder and never forwards the servers'
+# packs: copy CustomiesNetwork.mcpack into WaterdogPE's packs/ folder and install the
+# CustomiesProxy plugin, which adds the experiments Customies needs to WaterdogPE's pack stack.
+enable_packs: true
+force_server_packs: true
+overwrite_client_packs: false

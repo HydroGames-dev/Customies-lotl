@@ -2,9 +2,9 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'resources/**', 'proxy/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'resources/**', 'proxy/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesNetwork/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'resources/**', 'proxy/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'resources/**', 'proxy/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesNetwork/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:
@@ -81,6 +81,12 @@ jobs:
         run: php tests/proxy.php .compat/host
       - name: Server restarts with a shared network registry folder on every async worker
         run: python3 tests/restart-server.py .compat/host --cycles 2 --network-folder
+      - name: CustomiesNetwork example, three real servers sharing one registry folder (offset, and hashed where supported)
+        run: python3 examples/CustomiesNetwork/tests/servers.py .compat/host --port 19400
+      - name: CustomiesNetwork example check tool and configuration snippets parse
+        run: |
+          python3 examples/CustomiesNetwork/tools/check_network.py --help
+          php -r 'foreach(["servers/waterdogpe/config.yml", "servers/resource_packs.yml", "servers/lobby/plugins/Customies-Axolotl/config.yml", "servers/survival/plugins/Customies-Axolotl/config.yml", "servers/minigames/plugins/Customies-Axolotl/config.yml"] as $f){ if(!is_array(yaml_parse_file("examples/CustomiesNetwork/$f"))){ fwrite(STDERR, "$f\n"); exit(1); } }'
       - name: Mojang 26.60 components and command removal
         run: php tests/mc2660.php .compat/host
       - name: Bedrock version gates

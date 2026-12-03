@@ -1,0 +1,35 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Customies Network example",
+    "description": "Blocks and items of the lobby, survival and minigames example servers.",
+    "uuid": "442cfa59-531d-5863-b933-b215268e6274",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b82a55b2-f784-5114-b683-d10a45cef0c4",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HydroGames-dev"
+    ],
+    "license": "MIT"
+  }
+}

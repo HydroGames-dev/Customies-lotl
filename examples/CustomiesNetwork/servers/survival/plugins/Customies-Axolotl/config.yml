@@ -1,0 +1,11 @@
+# Customies configuration for the survival server. Restart the server after changing it.
+
+# Servers behind one Bedrock proxy, such as WaterdogPE, must send every player the same custom
+# block and item definitions: the proxy forwards only the first server's, and the client keeps
+# them when it switches server. Servers with different content need a shared registry folder:
+# each server writes its own definitions there and also sends the other servers' content.
+network-registry:
+  # The same folder on every server: an absolute path all three servers can read and write.
+  folder: "/srv/customies-network"
+  # This server's file name in that folder. Fixed and different on every server.
+  server-name: "survival"

@@ -1,0 +1,6 @@
+# Only when WaterdogPE runs with enable_packs: false. The client then receives the packs of the
+# first server it joins, so copy this file and CustomiesNetwork.mcpack into the resource_packs/
+# folder of every server.
+force_resources: true
+resource_stack:
+  - CustomiesNetwork.mcpack

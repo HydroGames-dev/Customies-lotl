@@ -1,0 +1,18 @@
+name: CustomiesNetwork
+main: customiesdevs\networkexample\NetworkPlugin
+src-namespace-prefix: customiesdevs\networkexample
+version: 1.0.0
+api: 5.51.0
+load: POSTWORLD
+depend: [Customies-Axolotl]
+author: HydroGames-dev
+description: Example content for several Customies servers behind WaterdogPE.
+commands:
+  cnet:
+    description: Show this server's network fingerprint or get its example content
+    usage: "/cnet <info|kit>"
+    permission: customiesnetwork.command
+permissions:
+  customiesnetwork.command:
+    default: op
+    description: Use /cnet

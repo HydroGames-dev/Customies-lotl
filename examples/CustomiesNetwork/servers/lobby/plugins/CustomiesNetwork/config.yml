@@ -1,0 +1,4 @@
+# CustomiesNetwork example. Restart the server after changing this file.
+
+# Which content this server registers: lobby, survival or minigames.
+content-set: lobby

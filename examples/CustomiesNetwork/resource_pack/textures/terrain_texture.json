@@ -1,0 +1,44 @@
+{
+  "resource_pack_name": "CustomiesNetwork",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "cnet_hub_stone": {
+      "textures": "textures/blocks/cnet_hub_stone"
+    },
+    "cnet_route_sign": {
+      "textures": "textures/blocks/cnet_route_sign"
+    },
+    "cnet_route_sign_front": {
+      "textures": "textures/blocks/cnet_route_sign_front"
+    },
+    "cnet_welcome_lamp": {
+      "textures": "textures/blocks/cnet_welcome_lamp"
+    },
+    "cnet_welcome_lamp_lit": {
+      "textures": "textures/blocks/cnet_welcome_lamp_lit"
+    },
+    "cnet_amber_ore": {
+      "textures": "textures/blocks/cnet_amber_ore"
+    },
+    "cnet_moss_brick": {
+      "textures": "textures/blocks/cnet_moss_brick"
+    },
+    "cnet_score_panel_0": {
+      "textures": "textures/blocks/cnet_score_panel_0"
+    },
+    "cnet_score_panel_1": {
+      "textures": "textures/blocks/cnet_score_panel_1"
+    },
+    "cnet_score_panel_2": {
+      "textures": "textures/blocks/cnet_score_panel_2"
+    },
+    "cnet_score_panel_3": {
+      "textures": "textures/blocks/cnet_score_panel_3"
+    },
+    "cnet_arena_barrier": {
+      "textures": "textures/blocks/cnet_arena_barrier"
+    }
+  }
+}

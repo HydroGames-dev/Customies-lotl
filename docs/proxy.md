@@ -59,6 +59,11 @@ WaterdogPE 2.0.4 on protocol 2225 (Minecraft 26.60).
 
 ## Servers with different content
 
+The [CustomiesNetwork example](../examples/CustomiesNetwork/README.md) is a complete
+setup of this kind: lobby, survival and minigames servers with shared and own
+content, ready-to-copy configuration for each server and WaterdogPE, and a tool that
+compares the servers' fingerprints and IDs.
+
 Set a shared folder in `plugins/Customies-Axolotl/config.yml` (or
 `plugin_data/Customies-Axolotl/config.yml` when `plugins.legacy-data-dir` is off) on
 every server:
@@ -117,6 +122,7 @@ item differences show only in the servers' fingerprints.
 ```text
 php tests/proxy.php /path/to/axolotl-with-vendor
 python3 tests/restart-server.py /path/to/axolotl-with-vendor --php php --cycles 2 --network-folder
+python3 examples/CustomiesNetwork/tests/servers.py /path/to/axolotl-with-vendor --php php --port 19400
 proxy/waterdogpe/build.sh /path/to/waterdog.jar
 ```
 
@@ -132,6 +138,12 @@ folder and a path in the server name are checked too.
 `tests/restart-server.py --network-folder` starts real Axolotl servers with a peer
 server's registry file and checks that every async worker, which encodes chunks,
 holds the main thread's palette (including the imported blocks) and custom item IDs.
+
+`examples/CustomiesNetwork/tests/servers.py` starts the example's three servers as
+separate Axolotl processes with one shared folder, restarts them until their
+fingerprints match and checks that they send identical item network IDs, block
+definitions, state network IDs and palettes, including after content is added to one
+server later.
 
 These tests do not run WaterdogPE or a Bedrock client. The proxy plugin is compiled
 against WaterdogPE's API in CI; its pack-stack and transfer hooks have not been
