@@ -1,0 +1,197 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.menagerie.prism_beetle",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.0,
+        "visible_bounds_offset": [
+          0,
+          0.3,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "shell",
+          "pivot": [
+            0,
+            4,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                2,
+                -5
+              ],
+              "size": [
+                10,
+                4,
+                11
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "shell",
+          "pivot": [
+            0,
+            3,
+            -5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                1,
+                -8
+              ],
+              "size": [
+                6,
+                3,
+                4
+              ],
+              "uv": [
+                42,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                3,
+                -10
+              ],
+              "size": [
+                2,
+                2,
+                3
+              ],
+              "uv": [
+                0,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "name": "legs",
+          "parent": "shell",
+          "pivot": [
+            0,
+            2,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                0,
+                -3
+              ],
+              "size": [
+                1,
+                3,
+                1
+              ],
+              "uv": [
+                10,
+                15
+              ]
+            },
+            {
+              "origin": [
+                -6,
+                0,
+                0
+              ],
+              "size": [
+                1,
+                3,
+                1
+              ],
+              "uv": [
+                14,
+                15
+              ]
+            },
+            {
+              "origin": [
+                -6,
+                0,
+                3
+              ],
+              "size": [
+                1,
+                3,
+                1
+              ],
+              "uv": [
+                18,
+                15
+              ]
+            },
+            {
+              "origin": [
+                5,
+                0,
+                -3
+              ],
+              "size": [
+                1,
+                3,
+                1
+              ],
+              "uv": [
+                22,
+                15
+              ]
+            },
+            {
+              "origin": [
+                5,
+                0,
+                0
+              ],
+              "size": [
+                1,
+                3,
+                1
+              ],
+              "uv": [
+                26,
+                15
+              ]
+            },
+            {
+              "origin": [
+                5,
+                0,
+                3
+              ],
+              "size": [
+                1,
+                3,
+                1
+              ],
+              "uv": [
+                30,
+                15
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

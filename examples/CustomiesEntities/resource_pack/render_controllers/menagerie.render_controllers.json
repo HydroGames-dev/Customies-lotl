@@ -1,0 +1,300 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.menagerie.mossling": {
+      "arrays": {
+        "textures": {
+          "Array.coats": [
+            "Texture.mossy",
+            "Texture.bare"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.coats[q.is_sheared ? 1 : 0]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "moss": "q.property('menagerie:moss') > 0.5"
+        }
+      ]
+    },
+    "controller.render.menagerie.ember_wisp": {
+      "arrays": {
+        "textures": {
+          "Array.heat": [
+            "Texture.heat_0",
+            "Texture.heat_1",
+            "Texture.heat_2",
+            "Texture.heat_3"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.heat[q.property('menagerie:heat')]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "embers": "q.is_ignited"
+        }
+      ]
+    },
+    "controller.render.menagerie.prism_beetle": {
+      "arrays": {
+        "textures": {
+          "Array.shells": [
+            "Texture.shell_0_mark_0",
+            "Texture.shell_0_mark_1",
+            "Texture.shell_1_mark_0",
+            "Texture.shell_1_mark_1",
+            "Texture.shell_2_mark_0",
+            "Texture.shell_2_mark_1",
+            "Texture.shell_3_mark_0",
+            "Texture.shell_3_mark_1"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.shells[q.variant * 2 + q.mark_variant]"
+      ],
+      "overlay_color": {
+        "r": "q.property('menagerie:paint') == 'crimson' ? 0.85 : (q.property('menagerie:paint') == 'amber' ? 0.95 : 0.1)",
+        "g": "q.property('menagerie:paint') == 'verdant' ? 0.75 : (q.property('menagerie:paint') == 'amber' ? 0.6 : 0.15)",
+        "b": "q.property('menagerie:paint') == 'azure' ? 0.9 : 0.1",
+        "a": "q.property('menagerie:paint') == 'natural' ? 0.0 : 0.45"
+      }
+    },
+    "controller.render.menagerie.sprout": {
+      "arrays": {
+        "textures": {
+          "Array.stages": [
+            "Texture.seedling",
+            "Texture.bud",
+            "Texture.bloom"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.stages[(q.property('menagerie:stage') == 'bloom' ? 2 : (q.property('menagerie:stage') == 'bud' ? 1 : 0))]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "bud": "q.property('menagerie:stage') != 'seedling'"
+        },
+        {
+          "petals": "q.property('menagerie:stage') == 'bloom'"
+        }
+      ]
+    },
+    "controller.render.menagerie.puffcap": {
+      "arrays": {
+        "textures": {
+          "Array.moods": [
+            "Texture.calm",
+            "Texture.puffed"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.moods[q.property('menagerie:puffed') ? 1 : 0]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "spores": "q.property('menagerie:spores')"
+        }
+      ],
+      "overlay_color": {
+        "r": 1.0,
+        "g": 0.95,
+        "b": 0.6,
+        "a": "q.is_powered ? 0.15 : 0.0"
+      }
+    },
+    "controller.render.menagerie.dusk_stalker": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.lurking",
+            "Texture.prowling"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.variant]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "crest": "q.is_illager_captain"
+        }
+      ]
+    },
+    "controller.render.menagerie.trundle": {
+      "arrays": {
+        "textures": {
+          "Array.coats": [
+            "Texture.coat_0",
+            "Texture.coat_1",
+            "Texture.coat_2"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.coats[q.skin_id]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "collar": "q.property('menagerie:tame')"
+        },
+        {
+          "saddle": "q.is_saddled"
+        },
+        {
+          "packs": "q.is_chested"
+        }
+      ]
+    },
+    "controller.render.menagerie.scuttler": {
+      "arrays": {
+        "textures": {
+          "Array.moods": [
+            "Texture.normal",
+            "Texture.flipped"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.moods[q.property('menagerie:flipped') ? 1 : 0]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "eyes": "!q.is_stunned || math.mod(q.life_time * 4, 2) < 1"
+        }
+      ]
+    },
+    "controller.render.menagerie.plinth_statue": {
+      "arrays": {
+        "textures": {
+          "Array.finishes": [
+            "Texture.stone",
+            "Texture.gilded",
+            "Texture.jade"
+          ]
+        },
+        "geometries": {
+          "Array.poses": [
+            "Geometry.pose_0",
+            "Geometry.pose_1",
+            "Geometry.pose_2",
+            "Geometry.pose_3"
+          ]
+        }
+      },
+      "geometry": "Array.poses[q.property('menagerie:pose')]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.finishes[(q.property('menagerie:finish') == 'jade' ? 2 : (q.property('menagerie:finish') == 'gilded' ? 1 : 0))]"
+      ]
+    },
+    "controller.render.menagerie.waypoint": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 0.85,
+        "a": "q.property('menagerie:glow') * 0.5"
+      }
+    },
+    "controller.render.menagerie.flicker": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    }
+  }
+}

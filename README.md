@@ -60,6 +60,9 @@ See [traits, presets, compatibility, and regression checks](docs/traits-and-pres
 
 Register entity types with properties, components, component groups, events and
 spawn eggs. See the [entity guide](docs/entities.md).
+[Customies Entities](examples/CustomiesEntities/README.md) is an example plugin with
+11 entities, a resource pack and tests that together use every entity component,
+property type and event feature.
 
 ## Showcase plugin and assets
 

@@ -1,0 +1,208 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.menagerie.scuttler",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 1.0,
+        "visible_bounds_offset": [
+          0,
+          0.3,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            4,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                2,
+                -4
+              ],
+              "size": [
+                10,
+                4,
+                8
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "claws",
+          "parent": "body",
+          "pivot": [
+            0,
+            4,
+            -4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                3,
+                -7
+              ],
+              "size": [
+                3,
+                2,
+                3
+              ],
+              "uv": [
+                36,
+                0
+              ]
+            },
+            {
+              "origin": [
+                5,
+                3,
+                -7
+              ],
+              "size": [
+                3,
+                2,
+                3
+              ],
+              "uv": [
+                48,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "legs",
+          "parent": "body",
+          "pivot": [
+            0,
+            2,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                0,
+                -2
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                0,
+                12
+              ]
+            },
+            {
+              "origin": [
+                -7,
+                0,
+                1
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                6,
+                12
+              ]
+            },
+            {
+              "origin": [
+                5,
+                0,
+                -2
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                12,
+                12
+              ]
+            },
+            {
+              "origin": [
+                5,
+                0,
+                1
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                18,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "eyes",
+          "parent": "body",
+          "pivot": [
+            0,
+            6,
+            -4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                6,
+                -4
+              ],
+              "size": [
+                1,
+                2,
+                1
+              ],
+              "uv": [
+                24,
+                12
+              ]
+            },
+            {
+              "origin": [
+                2,
+                6,
+                -4
+              ],
+              "size": [
+                1,
+                2,
+                1
+              ],
+              "uv": [
+                28,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:dusk_stalker",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "lurking": "textures/entity/menagerie/dusk_stalker_lurking",
+        "prowling": "textures/entity/menagerie/dusk_stalker_prowling"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.dusk_stalker"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.dusk_stalker"
+      ],
+      "spawn_egg": {
+        "base_color": "#2b2540",
+        "overlay_color": "#ff4d6d"
+      }
+    }
+  }
+}

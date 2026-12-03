@@ -2,9 +2,9 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesEntities/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesEntities/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:
@@ -71,6 +71,13 @@ jobs:
         run: php tests/entities.php .compat/host
       - name: Custom entities on a real server across a restart
         run: python3 tests/entity-server.py .compat/host
+      - name: Entity example definitions, component coverage and resource pack
+        run: |
+          php examples/CustomiesEntities/tests/definitions.php .compat/host
+          php examples/CustomiesEntities/tests/coverage.php .compat/host
+          python3 examples/CustomiesEntities/tests/verify_pack.py
+      - name: Entity example on a real server across a restart
+        run: python3 examples/CustomiesEntities/tests/entity-server.py .compat/host
       - name: Inventory persistence across 16 fresh processes
         run: php tests/restarts.php .compat/host
       - name: Native chest and player data across server restarts

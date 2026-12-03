@@ -1,0 +1,26 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:trundle",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "coat_0": "textures/entity/menagerie/trundle_coat_0",
+        "coat_1": "textures/entity/menagerie/trundle_coat_1",
+        "coat_2": "textures/entity/menagerie/trundle_coat_2"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.trundle"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.trundle"
+      ],
+      "spawn_egg": {
+        "base_color": "#8b6a43",
+        "overlay_color": "#c23b3b"
+      }
+    }
+  }
+}

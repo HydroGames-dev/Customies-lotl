@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:scuttler",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "normal": "textures/entity/menagerie/scuttler_normal",
+        "flipped": "textures/entity/menagerie/scuttler_flipped"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.scuttler"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.scuttler"
+      ],
+      "spawn_egg": {
+        "base_color": "#c4572e",
+        "overlay_color": "#f0d6a8"
+      }
+    }
+  }
+}

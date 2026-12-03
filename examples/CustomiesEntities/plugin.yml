@@ -1,0 +1,20 @@
+name: CustomiesEntities
+main: customiesdevs\entities\EntitiesPlugin
+src-namespace-prefix: customiesdevs\entities
+version: 1.0.0
+api: 5.51.0
+depend: [Customies-Axolotl]
+author: HydroGames-dev
+description: Eleven example custom entities that together use every Customies entity component, property type and event feature.
+commands:
+  menagerie:
+    description: List, spawn and inspect the example entities
+    usage: "/menagerie <list|info|egg|kit|spawn|inspect> [id] [amount]"
+    permission: customiesentities.command
+permissions:
+  customiesentities.command:
+    default: op
+    description: Use /menagerie
+  customiesentities.statue.pack:
+    default: op
+    description: Pack a plinth statue back into its spawn egg by hitting it while sneaking

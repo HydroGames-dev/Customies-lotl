@@ -1,0 +1,5 @@
+# Largest number of mosslings in one world. When a world has this many, feeding bone meal
+# to an adult mossling does nothing: the plugin cancels the menagerie:conceive event with
+# CustomiesEntityTriggerEvent. The bone meal is still used, because the interaction uses the
+# item before the event runs.
+max-mosslings-per-world: 24

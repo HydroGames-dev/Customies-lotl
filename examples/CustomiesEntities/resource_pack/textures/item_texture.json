@@ -1,0 +1,39 @@
+{
+  "resource_pack_name": "CustomiesEntities",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "menagerie_mossling_egg": {
+      "textures": "textures/items/menagerie/mossling_egg"
+    },
+    "menagerie_ember_wisp_egg": {
+      "textures": "textures/items/menagerie/ember_wisp_egg"
+    },
+    "menagerie_prism_beetle_egg": {
+      "textures": "textures/items/menagerie/prism_beetle_egg"
+    },
+    "menagerie_sprout_egg": {
+      "textures": "textures/items/menagerie/sprout_egg"
+    },
+    "menagerie_puffcap_egg": {
+      "textures": "textures/items/menagerie/puffcap_egg"
+    },
+    "menagerie_dusk_stalker_egg": {
+      "textures": "textures/items/menagerie/dusk_stalker_egg"
+    },
+    "menagerie_trundle_egg": {
+      "textures": "textures/items/menagerie/trundle_egg"
+    },
+    "menagerie_scuttler_egg": {
+      "textures": "textures/items/menagerie/scuttler_egg"
+    },
+    "menagerie_plinth_statue_egg": {
+      "textures": "textures/items/menagerie/plinth_statue_egg"
+    },
+    "menagerie_waypoint_egg": {
+      "textures": "textures/items/menagerie/waypoint_egg"
+    },
+    "menagerie_flicker_egg": {
+      "textures": "textures/items/menagerie/flicker_egg"
+    }
+  }
+}

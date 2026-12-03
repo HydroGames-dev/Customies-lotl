@@ -5,6 +5,7 @@ import argparse, json, subprocess, tempfile, time
 parser = argparse.ArgumentParser()
 parser.add_argument('host', type=Path)
 parser.add_argument('--php', default='php')
+parser.add_argument('--port', type=int, default=19266)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 host = args.host.resolve()
@@ -13,7 +14,7 @@ if not (host/'vendor/autoload.php').is_file():
     parser.error('Supply an installed host')
 data = Path(tempfile.mkdtemp(prefix='customies-entities-')).resolve()
 (data/'plugins').mkdir()
-(data/'server.properties').write_text('server-ip=127.0.0.1\nserver-port=19266\nenable-ipv6=off\nenable-query=off\nlevel-name=entity-test\nlevel-type=FLAT\nview-distance=2\nmax-players=1\nauto-save=off\n', encoding='utf-8')
+(data/'server.properties').write_text(f'server-ip=127.0.0.1\nserver-port={args.port}\nenable-ipv6=off\nenable-query=off\nlevel-name=entity-test\nlevel-type=FLAT\nview-distance=2\nmax-players=1\nauto-save=off\n', encoding='utf-8')
 (data/'pocketmine.yml').write_text('settings:\n  language: eng\n  async-workers: 1\n  enable-dev-builds: true\ntransport:\n  name: raknet\nconsole:\n  enable-input: false\nanonymous-statistics:\n  enabled: false\nauto-updater:\n  enabled: false\n', encoding='utf-8')
 subprocess.run([php, '-dphar.readonly=0', str(root/'examples/CustomiesShowcase/tools/build.php'), str(data/'plugins')], check=True, capture_output=True)
 builder = data/'build-probe.php'

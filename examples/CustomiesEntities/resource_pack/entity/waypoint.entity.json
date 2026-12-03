@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:waypoint",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/menagerie/waypoint"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.waypoint"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.waypoint"
+      ],
+      "spawn_egg": {
+        "base_color": "#1f3b57",
+        "overlay_color": "#7fe0ff"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:sprout",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "seedling": "textures/entity/menagerie/sprout_seedling",
+        "bud": "textures/entity/menagerie/sprout_bud",
+        "bloom": "textures/entity/menagerie/sprout_bloom"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.sprout"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.sprout"
+      ],
+      "spawn_egg": {
+        "base_color": "#7dbb55",
+        "overlay_color": "#f2a3c8"
+      }
+    }
+  }
+}

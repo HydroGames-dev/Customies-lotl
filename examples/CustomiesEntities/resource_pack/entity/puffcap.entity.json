@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:puffcap",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "calm": "textures/entity/menagerie/puffcap_calm",
+        "puffed": "textures/entity/menagerie/puffcap_puffed"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.puffcap"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.puffcap"
+      ],
+      "spawn_egg": {
+        "base_color": "#b5462f",
+        "overlay_color": "#efe6d2"
+      }
+    }
+  }
+}

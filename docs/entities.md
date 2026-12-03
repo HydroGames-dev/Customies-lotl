@@ -287,6 +287,25 @@ health is read. Timers restart when an entity loads.
 
 These hooks are registered only when a definition needs them.
 
+## Example plugin
+
+[Customies Entities](../examples/CustomiesEntities/README.md) registers 11 entities
+that together use every component class above, all four property types (synced and
+server-only) and every event feature, with a generated resource pack. Its tests
+check each entity on a real server, including interactions, timers, sensors and
+the saved state after a restart.
+
+## Server behavior notes
+
+- `minecraft:burns_in_daylight` reads the sky light the server has calculated. The
+  server only calculates light for chunks that are ticked, normally those near a
+  player, so entities in other loaded chunks do not catch fire.
+- PocketMine runs the held item's own action before `onInteract()`. A named name
+  tag renames the entity and is used up first, so an interaction with no item
+  filter then runs with an empty hand. Give such interactions an item filter.
+- Damage sensor triggers run before PocketMine's 10-tick hurt cooldown. A weaker
+  hit inside the cooldown still fires the trigger's event, then deals no damage.
+
 ## Not included
 
 - AI goals, navigation, pathfinding, targeting and riding. Move entities from PHP.

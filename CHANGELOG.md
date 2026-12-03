@@ -6,7 +6,7 @@ does not establish Bedrock client rendering or prediction compatibility.
 
 ## 1.12.0 · Unreleased
 
-**Areas:** library, website, compatibility
+**Areas:** library, entity example, website, compatibility
 
 ### Added
 
@@ -38,6 +38,10 @@ does not establish Bedrock client rendering or prediction compatibility.
   unique `rid`.
 - Entity guide (`docs/entities.md`), published in a new Entities section of the
   site.
+- Entity example plugin (`examples/CustomiesEntities`): 11 original entities that
+  together use every entity component, all four property types and every event
+  feature, with a generated resource pack, spawn eggs with lore, and its own
+  registration, coverage and two-process server tests.
 
 ### Verification
 

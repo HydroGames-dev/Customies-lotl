@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:flicker",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/menagerie/flicker"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.flicker"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.flicker"
+      ],
+      "spawn_egg": {
+        "base_color": "#fff3a0",
+        "overlay_color": "#9be37a"
+      }
+    }
+  }
+}

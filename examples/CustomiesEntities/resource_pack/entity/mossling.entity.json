@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:mossling",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "mossy": "textures/entity/menagerie/mossling_mossy",
+        "bare": "textures/entity/menagerie/mossling_bare"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.mossling"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.mossling"
+      ],
+      "spawn_egg": {
+        "base_color": "#6b5236",
+        "overlay_color": "#7fb24a"
+      }
+    }
+  }
+}

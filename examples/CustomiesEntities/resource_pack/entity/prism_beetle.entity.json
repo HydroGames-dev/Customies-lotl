@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:prism_beetle",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "shell_0_mark_0": "textures/entity/menagerie/prism_beetle_shell_0_mark_0",
+        "shell_0_mark_1": "textures/entity/menagerie/prism_beetle_shell_0_mark_1",
+        "shell_1_mark_0": "textures/entity/menagerie/prism_beetle_shell_1_mark_0",
+        "shell_1_mark_1": "textures/entity/menagerie/prism_beetle_shell_1_mark_1",
+        "shell_2_mark_0": "textures/entity/menagerie/prism_beetle_shell_2_mark_0",
+        "shell_2_mark_1": "textures/entity/menagerie/prism_beetle_shell_2_mark_1",
+        "shell_3_mark_0": "textures/entity/menagerie/prism_beetle_shell_3_mark_0",
+        "shell_3_mark_1": "textures/entity/menagerie/prism_beetle_shell_3_mark_1"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.prism_beetle"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.prism_beetle"
+      ],
+      "spawn_egg": {
+        "base_color": "#2f7f7a",
+        "overlay_color": "#e4c75a"
+      }
+    }
+  }
+}

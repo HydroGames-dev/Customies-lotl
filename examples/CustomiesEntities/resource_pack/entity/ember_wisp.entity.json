@@ -1,0 +1,27 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:ember_wisp",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "heat_0": "textures/entity/menagerie/ember_wisp_heat_0",
+        "heat_1": "textures/entity/menagerie/ember_wisp_heat_1",
+        "heat_2": "textures/entity/menagerie/ember_wisp_heat_2",
+        "heat_3": "textures/entity/menagerie/ember_wisp_heat_3"
+      },
+      "geometry": {
+        "default": "geometry.menagerie.ember_wisp"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.ember_wisp"
+      ],
+      "spawn_egg": {
+        "base_color": "#3a1d10",
+        "overlay_color": "#ff8a2a"
+      }
+    }
+  }
+}

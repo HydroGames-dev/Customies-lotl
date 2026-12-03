@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "menagerie:plinth_statue",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "stone": "textures/entity/menagerie/plinth_statue_stone",
+        "gilded": "textures/entity/menagerie/plinth_statue_gilded",
+        "jade": "textures/entity/menagerie/plinth_statue_jade"
+      },
+      "geometry": {
+        "pose_0": "geometry.menagerie.plinth_statue.pose_0",
+        "pose_1": "geometry.menagerie.plinth_statue.pose_1",
+        "pose_2": "geometry.menagerie.plinth_statue.pose_2",
+        "pose_3": "geometry.menagerie.plinth_statue.pose_3"
+      },
+      "render_controllers": [
+        "controller.render.menagerie.plinth_statue"
+      ],
+      "spawn_egg": {
+        "base_color": "#9a9a94",
+        "overlay_color": "#d4af37"
+      }
+    }
+  }
+}
