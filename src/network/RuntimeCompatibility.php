@@ -34,6 +34,10 @@ final class RuntimeCompatibility {
 				if(!(new \ReflectionClass($class))->hasProperty($name)){ $errors[] = "Missing host field $class::\$$name"; }
 			}
 		}
+		$dictionary = \pocketmine\network\mcpe\convert\BlockStateDictionary::class;
+		if(class_exists($dictionary) && method_exists($dictionary, 'useBlockNetworkIdsHashes') && !method_exists(\pocketmine\network\mcpe\convert\BlockStateDictionaryEntry::class, 'getNetworkIdHash')){
+			$errors[] = 'Host supports hashed block network IDs but BlockStateDictionaryEntry::getNetworkIdHash() is missing';
+		}
 		$constructor = class_exists(ItemTypeEntry::class) ? (new \ReflectionClass(ItemTypeEntry::class))->getConstructor() : null;
 		if($constructor === null || $constructor->getNumberOfRequiredParameters() !== 5 || $constructor->getNumberOfParameters() !== 5){
 			$errors[] = 'ItemTypeEntry requires an unsupported registry adapter';
@@ -46,6 +50,15 @@ final class RuntimeCompatibility {
 		if($errors !== []){
 			throw new \RuntimeException('Customies cannot use this host registry API: ' . implode('; ', $errors) . '. Update Axolotl and Customies together.');
 		}
+	}
+
+	/**
+	 * "hashed" when the host sends FNV-1a state hashes as block network IDs (Axolotl 5.52.0
+	 * `network.block-network-ids-are-hashes`), "offsets" for sorted palette offsets.
+	 */
+	public static function blockNetworkIdMode(): string {
+		$converter = \pocketmine\network\mcpe\convert\TypeConverter::getInstance();
+		return \customiesdevs\customies\block\BlockPalette::usesHashedNetworkIds($converter->getBlockTranslator()->getBlockStateDictionary()) ? 'hashed' : 'offsets';
 	}
 
 	/** @return array<string, mixed> */
@@ -64,6 +77,7 @@ final class RuntimeCompatibility {
 			'minecraft' => ProtocolInfo::MINECRAFT_VERSION_NETWORK,
 			'profile' => self::getProfile(ProtocolInfo::CURRENT_PROTOCOL),
 			'bedrock_features' => BedrockVersion::describe(),
+			'block_network_ids' => self::blockNetworkIdMode(),
 			'contract_errors' => self::getContractErrors(),
 			'packages' => $packages,
 			'client_validation' => 'In-game rendering and prediction must be tested separately; Customies uses the host protocol.'

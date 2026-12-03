@@ -7,6 +7,7 @@ use customiesdevs\customies\network\BlockPaletteBuilder;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\BlockTypeNames;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\network\mcpe\convert\BlockStateDictionary;
 use pocketmine\network\mcpe\convert\BlockStateDictionaryEntry;
 use pocketmine\network\mcpe\convert\BlockTranslator;
 use pocketmine\network\mcpe\convert\TypeConverter;
@@ -16,11 +17,22 @@ use ReflectionProperty;
 use RuntimeException;
 use function array_keys;
 use function count;
+use function method_exists;
 
+/**
+ * Inserts custom block states into the host's network block state dictionary.
+ *
+ * Two network ID schemes exist. By default (StartGamePacket::$blockNetworkIdsAreHashes = false) a state's network
+ * ID is its offset in the palette, sorted by the FNV-1 64-bit hash of the block name, so every custom block shifts the
+ * IDs of states that sort after it. Axolotl 5.52.0 added `network.block-network-ids-are-hashes`; with it enabled the
+ * network ID is the FNV-1a 32-bit hash of the state's sorted name/states NBT, which the client also computes for
+ * custom blocks. In that mode IDs never shift, and writing sequential offsets would make every block render as the
+ * wrong state.
+ */
 final class BlockPalette {
 	use SingletonTrait;
 
-	/** @var BlockStateDictionaryEntry[] */
+	/** @var BlockStateDictionaryEntry[] keyed by network ID */
 	private array $states = [];
 	/** @var BlockStateDictionaryEntry[] */
 	private array $customStates = [];
@@ -45,7 +57,27 @@ final class BlockPalette {
 	}
 
 	/**
-	 * Returns all block states in the palette.
+	 * Whether the host uses FNV-1a state hashes as network block IDs (Axolotl 5.52.0
+	 * `network.block-network-ids-are-hashes`). Hosts without the setting always use palette offsets.
+	 */
+	public static function usesHashedNetworkIds(?BlockStateDictionary $dictionary = null): bool {
+		$dictionary ??= TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
+		return method_exists($dictionary, 'useBlockNetworkIdsHashes') && $dictionary->useBlockNetworkIdsHashes();
+	}
+
+	/**
+	 * The network ID a client computes for $state in hashed mode: FNV-1a 32-bit over the little-endian NBT of
+	 * {name, states} with states sorted by name, as a signed int. `minecraft:unknown` is -2.
+	 */
+	public static function hashNetworkId(BlockStateDictionaryEntry $state): int {
+		if(!method_exists($state, 'getNetworkIdHash')){
+			throw new RuntimeException('This host does not support hashed block network IDs');
+		}
+		return $state->getNetworkIdHash();
+	}
+
+	/**
+	 * Returns all block states in the palette, keyed by network ID.
 	 * @return BlockStateDictionaryEntry[]
 	 */
 	public function getStates(): array {
@@ -79,51 +111,56 @@ final class BlockPalette {
 			$entries[] = new BlockStateDictionaryEntry($name, $properties->getValue(), $meta);
 		}
 		if($entries === []){ return; }
-		$this->sortWith($entries);
+		$this->rebuildWith($entries);
 		array_push($this->customStates, ...$entries);
 	}
 
 	/**
-	 * Sorts the palette's block states in the correct order, also adding the provided state to the array.
+	 * Rebuilds the dictionary with $newStates added. Nothing is written until every ID is assigned, so a hash
+	 * collision leaves the palette unchanged.
 	 * @param list<BlockStateDictionaryEntry> $newStates
 	 */
-	private function sortWith(array $newStates): void {
-		// To sort the block palette we first have to split the palette up in to groups of states. We only want to sort
-		// using the name of the block, and keeping the order of the existing states.
+	private function rebuildWith(array $newStates): void {
+		// Group states by block name, keeping the existing order within each block and appending the new states.
 		/** @var array<string, BlockStateDictionaryEntry[]> $states */
 		$states = [];
 		foreach($this->states as $state){
 			$states[$state->getStateName()][] = $state;
 		}
-		// Append the new state we are sorting with at the end to preserve existing order.
 		foreach($newStates as $newState){ $states[$newState->getStateName()][] = $newState; }
 
-		// As of 1.18.30, blocks are sorted using a fnv164 hash of their names.
+		$dictionary = $this->translator->getBlockStateDictionary();
+		$hashed = self::usesHashedNetworkIds($dictionary);
+		// As of 1.18.30, offset palettes are sorted using a FNV-1 64-bit hash of the block names. Hashed IDs do not
+		// depend on order, but keeping the same order makes both modes iterate identically.
 		$names = BlockPaletteBuilder::sortNames(array_keys($states));
 		$sortedStates = [];
 		$stateId = 0;
 		$stateDataToStateIdLookup = [];
 		foreach($names as $name){
-			// With the sorted list of names, we can now go back and add all the states for each block in the correct order.
 			foreach($states[$name] as $state){
-				$sortedStates[$stateId] = $state;
-				if(count($states[$name]) === 1){
-					$stateDataToStateIdLookup[$name] = $stateId;
-				}else{
-					$stateDataToStateIdLookup[$name][$state->getRawStateProperties()] = $stateId;
+				$id = $hashed ? self::hashNetworkId($state) : $stateId++;
+				if(isset($sortedStates[$id])){
+					$existing = $sortedStates[$id];
+					throw new RuntimeException("Block state {$state->getStateName()} {$state->getRawStateProperties()} has the same network ID hash ($id) as {$existing->getStateName()}. Rename the block or one of its states.");
 				}
-				$stateId++;
+				$sortedStates[$id] = $state;
+				if(count($states[$name]) === 1){
+					$stateDataToStateIdLookup[$name] = $id;
+				}else{
+					$stateDataToStateIdLookup[$name][$state->getRawStateProperties()] = $id;
+				}
 			}
 		}
+		$fallbackStateId = $stateDataToStateIdLookup[BlockTypeNames::INFO_UPDATE] ??
+			throw new AssumptionFailedError(BlockTypeNames::INFO_UPDATE . " should always exist");
+
 		$this->states = $sortedStates;
-		$dictionary = $this->translator->getBlockStateDictionary();
 		$this->bedrockKnownStates->setValue($dictionary, $sortedStates);
 		$this->stateDataToStateIdLookup->setValue($dictionary, $stateDataToStateIdLookup);
 		$this->idMetaToStateIdLookupCache->setValue($dictionary, null); //set this to null so pm can create a new cache
-		// Sorting changes IDs for existing blocks too. Any cached translation now refers to the old palette.
+		// Offset palettes renumber existing blocks, so cached translations refer to the old palette.
 		$this->networkIdCache->setValue($this->translator, []);
-		$this->fallbackStateId->setValue($this->translator, $stateDataToStateIdLookup[BlockTypeNames::INFO_UPDATE] ??
-			throw new AssumptionFailedError(BlockTypeNames::INFO_UPDATE . " should always exist")
-		);
+		$this->fallbackStateId->setValue($this->translator, $fallbackStateId);
 	}
 }
