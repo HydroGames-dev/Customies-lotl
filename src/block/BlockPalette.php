@@ -164,6 +164,16 @@ final class BlockPalette {
 		}
 	}
 
+	/** "name[prop=value,...]" for error messages; raw state properties are binary NBT. */
+	private static function describeState(BlockStateDictionaryEntry $state): string {
+		$properties = [];
+		foreach(BlockStateDictionaryEntry::decodeStateProperties($state->getRawStateProperties()) as $name => $tag){
+			$value = $tag->getValue();
+			$properties[] = $name . '=' . (is_bool($value) ? ($value ? 'true' : 'false') : (string) $value);
+		}
+		return $state->getStateName() . '[' . implode(',', $properties) . ']';
+	}
+
 	/**
 	 * Assigns network IDs for one dictionary without changing it.
 	 * @param array{translator: BlockTranslator, vanilla: list<BlockStateDictionaryEntry>, names: list<string>} $target
@@ -192,7 +202,7 @@ final class BlockPalette {
 				$id = $hashed ? self::hashNetworkId($state) : $offset++;
 				if(isset($keyed[$id])){
 					$existing = $keyed[$id];
-					throw new RuntimeException("Block state {$state->getStateName()} {$state->getRawStateProperties()} has the same network ID hash ($id) as {$existing->getStateName()}. Rename the block or one of its states.");
+					throw new RuntimeException('Block state ' . self::describeState($state) . " has the same network ID hash ($id) as " . self::describeState($existing) . '. Rename the block or one of its states.');
 				}
 				$keyed[$id] = $state;
 			}
