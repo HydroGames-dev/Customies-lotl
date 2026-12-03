@@ -78,7 +78,7 @@ final class PlinthStatue extends CustomiesEntity implements Specimen {
 			->addEvent('menagerie:finish_gilded', EntityEvent::create()->setProperty('menagerie:finish', 'gilded'))
 			->addEvent('menagerie:finish_jade', EntityEvent::create()->setProperty('menagerie:finish', 'jade'))
 			->addEvent('menagerie:finish_stone', EntityEvent::create()->setProperty('menagerie:finish', 'stone'))
-			// EntitiesPlugin cancels this unless the attacker has customiesentities.statue.pack.
+			// MenagerieRules cancels this unless the attacker has customiesentities.statue.pack.
 			->addEvent('menagerie:pack_up', EntityEvent::create()
 				->addGroups('menagerie:packed')
 				->run(static function(Entity $e): void {
