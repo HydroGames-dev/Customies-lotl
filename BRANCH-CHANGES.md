@@ -80,6 +80,12 @@ vanilla block sends it.
 Tested on `bedrock-1.26.70` (2259) and 26.60 hosts. No Bedrock client was connected,
 so the networked name `show_ui_on_interaction` is still unverified.
 
+### 1.11.1 fixes from `feat/ai-made` (`1e6c119`)
+
+| Change | Why |
+| --- | --- |
+| The `e7e175b` fixes from `feat/ai-made`: `tools/doctor.php --server` reads `pocketmine.yml` and reports hashed IDs; hash collision messages name both states as `name[property=value,...]`; converter errors no longer repeat a component's path; `tests/restart-server.py --port`. `tests/hashed-ids.php` checks the readable collision message | This branch is the main code plus one feature, so it takes the main code's fixes |
+
 ### Stray WaterdogPE jar removed
 
 | Change | Why |
