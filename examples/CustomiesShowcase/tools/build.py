@@ -18,7 +18,7 @@ with zipfile.ZipFile(out/'CustomiesShowcase-install.zip','w',zipfile.ZIP_DEFLATE
     for name in ['README.md','component-coverage.json','asset-preview.png','model-preview.png','LICENSE','VALIDATION.md']:
         archive.write(BASE/name,name)
     guide=(BASE.parents[1]/'docs/customies-guide.md').read_text(encoding='utf-8')
-    guide=re.sub(r'\]\((?!https?://|#)([^)]+)\)',lambda m:'](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/block-traits-presets/'+posixpath.normpath('docs/'+m[1])+')',guide)
+    guide=re.sub(r'\]\((?!https?://|#)([^)]+)\)',lambda m:'](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/'+posixpath.normpath('docs/'+m[1])+')',guide)
     archive.writestr('GUIDE.md',guide)
     archive.write(BASE/'benchmark-sample.json','benchmark-sample.json')
     archive.writestr('resource_packs/resource_packs.yml.example','force_resources: true\nresource_stack:\n  - CustomiesShowcase.mcpack\n')
