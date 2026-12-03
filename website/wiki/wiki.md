@@ -15,7 +15,7 @@ block trait work to 1.11.0, and every feature branch that is still in developmen
 | [1.9.0](wiki-1-9.html) | The Migration Lab and converter fixes |
 | [1.9.1](wiki-1-9-1.html) | Login item registries, restart persistence and the identifier fingerprint |
 | [1.10.0](wiki-1-10.html) | Redstone conductivity, Bedrock version gates and component coverage |
-| [1.11.0](wiki-1-11.html) | Hashed block network IDs, 1.26.70 readiness, texture fixes and the model texture checker |
+| [1.11.0](wiki-1-11.html) | Hashed block network IDs, 1.26.70 readiness, texture fixes, the model texture checker and the unreleased 1.11.1 fixes |
 | [Custom entities](wiki-entities.html) | `feat/entity-support`: entity definitions, properties, components, groups, events and spawn eggs |
 | [Recipes](wiki-recipes.html) | `feat/recipes`: recipe helpers, recipe files and custom crafting tables |
 | [WaterdogPE proxy](wiki-proxy.html) | `feat/waterdog-proxy`: identical IDs on every server behind a proxy |
@@ -56,6 +56,7 @@ branches each add a `1.12.0 · Unreleased` changelog section, so they conflict i
 | 2026-11-11 | `feat/multi-version` | NetherGames multi-version hosts |
 | 2026-12-03 | 1.11.0 | Hashed block network IDs and texture fixes |
 | 2026-12-03 | `feat/waterdog-proxy`, `feat/entity-support`, `feat/recipes`, `feat/preview_updates` | Proxy support, custom entities, recipes, preview data |
+| 2026-12-03 | All feature branches | Example plugins; 1.11.1 fixes (doctor `--server`, readable hash collisions) |
 
 ## Reading the API references
 
