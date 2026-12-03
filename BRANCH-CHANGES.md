@@ -32,6 +32,11 @@ their own website page, so combining two of them conflicts in `CHANGELOG.md`,
 `README.md`, `website/build.py` and the CI workflow. Those conflicts are additive:
 keep both sides.
 
+Each branch has an example plugin under `examples/`: `CustomiesShowcase` (main code,
+on every branch), `CustomiesMultiVersion`, `CustomiesNetwork`, `CustomiesEntities`,
+`CustomiesRecipes` and `CustomiesPreview`. The website's Changelog wiki explains every
+change on every branch.
+
 ## Changes only on this branch
 
 ### Multi-version support (`cd0ca2b`, 2026-11-11)
@@ -70,6 +75,29 @@ single-dictionary hosts only. No client of any version was connected; see
 | Change | Why |
 | --- | --- |
 | Same link and workflow changes as `cb324c6` on `feat/ai-made` | Keeps links pointing at the main branch after the rename |
+
+### Example plugin: CustomiesMultiVersion (`4ffeb44`)
+
+`examples/CustomiesMultiVersion` shows what each client version receives on a host
+that accepts many versions.
+
+| Change | Why |
+| --- | --- |
+| `survey_marker`: one collision box, the same for every client | The simple case |
+| `trellis_planter`: three boxes, one 24 px tall. Before 1.21.130 the client gets one enclosing box cut at 16 px | Shows the legacy collision form |
+| `sluice_gate`: states and permutations with their own collision; on older clients the enclosing box fills the gap between the posts | Shows the legacy form per state |
+| `terrace_ramp`: 32 boxes on 1.26.70 hosts, 16 elsewhere | Shows a version-gated feature |
+| `survey_staff` (13 components) and `trail_ration` (8) | Item registry packet from 1.21.60; before that, the StartGame item table and the legacy component packet |
+| `tools/inspect.php`: for each protocol the host accepts, the join packet order, each block's collision form, palette positions, runtime IDs and how items are sent (`--as` for other versions, `--hashed`, `--markdown`, `--summary`) | Lets server owners see what an old client gets |
+| `tests/content.php`, `tests/protocols.php` (every accepted protocol), `tests/server.py` (real server and its async workers) and `tests/verify_assets.py`; 6 CI steps | `protocols.php` was shown to fail when the 16 px legacy clip or the old palette order is broken |
+| `tests/restart-server.py` gains `--port` | Lets server tests run side by side |
+
+Known edge case, documented: if one BiomeDefinitionList event goes to several sessions
+and some already got the legacy component packet, they get it again. NetherGames sends
+it to one session at a time.
+
+Tested on NetherGames PocketMine-MP (32 protocols, 1.20.0 to 1.26.60), Axolotl 5.51.3,
+5.51.4, 5.52.0 and `bedrock-1.26.70`. No Bedrock client was connected.
 
 ### Stray WaterdogPE jar removed
 
