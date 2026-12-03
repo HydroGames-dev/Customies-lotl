@@ -1,0 +1,21 @@
+// Bedrock packs may contain comments, so the loader accepts JSON with comments (JSONC).
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "recipes:murky_tonic"
+    },
+    /* Only the Alchemy Bench, whose CraftingTableComponent lists this tag, shows and crafts this recipe. */
+    "tags": ["recipes:alchemy"],
+    "ingredients": [
+      { "item": "minecraft:glass_bottle", "count": 3 }, // "count" repeats an ingredient: three bottles
+      "recipes:glowcap",
+      { "item": "minecraft:water_bucket" }
+    ],
+    // A list of results: the tonics, and the bucket back, like the vanilla cake recipe.
+    "result": [
+      { "item": "recipes:murky_tonic", "count": 3 },
+      { "item": "minecraft:bucket" }
+    ]
+  }
+}

@@ -21,6 +21,17 @@ does not establish Bedrock client rendering or prediction compatibility.
 - Custom crafting tables: recipes registered with a table's tag are sent with that
   tag, so they appear only in tables whose `CraftingTableComponent` lists it, and
   the server only crafts them at such a table.
+- Recipe ingredients match by item and data value only, as on the client. A custom
+  item whose constructor sets lore no longer makes the server require that exact
+  NBT, so renamed stacks and stacks with older lore are accepted. Results keep
+  their lore.
+- Recipe files read `"minecraft:wool:4"` exactly like `{"item": "minecraft:wool",
+  "data": 4}`, so `:-1` and `:32767` accept any data value in both forms. Data
+  values written in an identifier are checked to be 0-32767.
+- `examples/CustomiesRecipes` (Moonstone Workshop): an example plugin with 16 items,
+  4 blocks, an Alchemy Bench and a Jeweller's Table, 27 PHP recipes of every kind
+  and 13 recipe files (8 loaded, 5 skipped and logged on purpose), with original
+  textures, build tools, a host test and a real server test.
 
 ### Fixed
 
@@ -35,6 +46,11 @@ does not establish Bedrock client rendering or prediction compatibility.
   recipes plus custom ones, on Axolotl 5.51.3, 5.51.4, 5.52.0 and the 1.26.70 build.
   `tests/hashed-ids.php` also builds recipes with custom block items in hashed
   network ID mode. No Bedrock client was connected.
+- `examples/CustomiesRecipes/tests/recipes.php` checks every example recipe with the
+  host's crafting manager, the custom table rules and the crafting packet;
+  `examples/CustomiesRecipes/tests/server.py` starts a real server with the example
+  and checks the startup log and live recipe state, on the same hosts (and with
+  hashed block network IDs on 5.51.4 and 5.52.0).
 
 ## 1.11.0 · 2026-12-03
 

@@ -127,7 +127,7 @@ final class RecipeItem {
 			if($data !== 0){
 				throw new InvalidArgumentException("Item '$identifier' gives a data value twice");
 			}
-			return [implode(':', [$parts[0], $parts[1]]), (int) $parts[2]];
+			[$identifier, $data] = [implode(':', [$parts[0], $parts[1]]), (int) $parts[2]];
 		}
 		if($data < 0 || $data > 32767){
 			throw new InvalidArgumentException("Data value for '$identifier' must be 0-32767, got $data");

@@ -62,6 +62,10 @@ Register crafting, stonecutter, furnace and brewing recipes for custom items, lo
 Bedrock behavior pack recipe files, and give custom crafting tables their own
 recipes. See the [recipe guide](docs/recipes.md).
 
+[Customies Recipes](examples/CustomiesRecipes/README.md) is an example plugin with
+every recipe kind, recipe files (including skipped ones), two custom crafting tables
+and an item that vanilla planks recipes accept.
+
 ## Showcase plugin and assets
 
 [Customies Showcase](examples/CustomiesShowcase/README.md) includes 73 blocks, 66 items, a resource pack, complete component specimens, and reproducible build tools.

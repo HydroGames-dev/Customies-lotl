@@ -1,0 +1,13 @@
+{
+  "format_version": "1.14.0",
+  "minecraft:recipe_material_reduction": {
+    "description": {
+      "identifier": "recipes:moonstone_reduction"
+    },
+    "tags": ["material_reducer"],
+    "input": "recipes:moonstone_block",
+    "output": [
+      { "item": "recipes:moonstone", "count": 9 }
+    ]
+  }
+}

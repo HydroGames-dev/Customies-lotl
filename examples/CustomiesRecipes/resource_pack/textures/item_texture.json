@@ -1,0 +1,54 @@
+{
+  "resource_pack_name": "CustomiesRecipes",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "recipes_raw_moonstone": {
+      "textures": "textures/items/recipes_raw_moonstone"
+    },
+    "recipes_moonstone": {
+      "textures": "textures/items/recipes_moonstone"
+    },
+    "recipes_moonstone_dust": {
+      "textures": "textures/items/recipes_moonstone_dust"
+    },
+    "recipes_glowcap": {
+      "textures": "textures/items/recipes_glowcap"
+    },
+    "recipes_roasted_glowcap": {
+      "textures": "textures/items/recipes_roasted_glowcap"
+    },
+    "recipes_cloud_pollen": {
+      "textures": "textures/items/recipes_cloud_pollen"
+    },
+    "recipes_driftwood_plank": {
+      "textures": "textures/items/recipes_driftwood_plank"
+    },
+    "recipes_murky_tonic": {
+      "textures": "textures/items/recipes_murky_tonic"
+    },
+    "recipes_moonlight_tonic": {
+      "textures": "textures/items/recipes_moonlight_tonic"
+    },
+    "recipes_moonstone_ring": {
+      "textures": "textures/items/recipes_moonstone_ring"
+    },
+    "recipes_gilded_ring": {
+      "textures": "textures/items/recipes_gilded_ring"
+    },
+    "recipes_moonstone_amulet": {
+      "textures": "textures/items/recipes_moonstone_amulet"
+    },
+    "recipes_moonstone_lens": {
+      "textures": "textures/items/recipes_moonstone_lens"
+    },
+    "recipes_jewel_case": {
+      "textures": "textures/items/recipes_jewel_case"
+    },
+    "recipes_prospector_charm": {
+      "textures": "textures/items/recipes_prospector_charm"
+    },
+    "recipes_star_chart": {
+      "textures": "textures/items/recipes_star_chart"
+    }
+  }
+}

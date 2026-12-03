@@ -24,6 +24,7 @@ use function is_file;
 use function is_int;
 use function is_string;
 use function json_decode;
+use function preg_match;
 use function sort;
 use function str_contains;
 use function str_starts_with;
@@ -94,6 +95,9 @@ final class BedrockRecipeLoader {
 			$root = json_decode(self::stripComments($json), true, 64, JSON_THROW_ON_ERROR);
 		}catch(JsonException $e){
 			throw new InvalidArgumentException("$source: invalid JSON: " . $e->getMessage(), 0, $e);
+		}catch(InvalidArgumentException $e){
+			// An unterminated /* comment: name the file like every other error.
+			throw new InvalidArgumentException("$source: " . $e->getMessage(), 0, $e);
 		}
 		if(!is_array($root) || array_is_list($root)){
 			throw new InvalidArgumentException("$source: a recipe file must contain one JSON object");
@@ -363,7 +367,7 @@ final class BedrockRecipeLoader {
 	 */
 	private function reference(mixed $value, string $where): array {
 		if(is_string($value)){
-			return [$value, 0];
+			$value = ['item' => $value];
 		}
 		if(!is_array($value) || !isset($value['item']) || !is_string($value['item'])){
 			throw new InvalidArgumentException("$where must be an item identifier or an object with 'item' or 'tag'");
@@ -371,6 +375,13 @@ final class BedrockRecipeLoader {
 		$data = $value['data'] ?? 0;
 		if(!is_int($data)){
 			throw new RecipeSkipped("$where: data values other than numbers (such as Molang) are not supported");
+		}
+		// "minecraft:wool:4" is {"item": "minecraft:wool", "data": 4}, so -1 and 32767 mean any data in both forms.
+		if(preg_match('/^([^:]+:[^:]+):(-1|\d+)$/', $value['item'], $matches) === 1){
+			if(isset($value['data'])){
+				throw new InvalidArgumentException("$where gives a data value twice");
+			}
+			return [$matches[1], (int) $matches[2]];
 		}
 		return [$value['item'], $data];
 	}

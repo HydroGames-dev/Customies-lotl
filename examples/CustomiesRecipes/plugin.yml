@@ -1,0 +1,18 @@
+name: CustomiesRecipes
+main: customiesdevs\recipes\RecipesPlugin
+src-namespace-prefix: customiesdevs\recipes
+version: 1.0.0
+api: 5.51.0
+load: POSTWORLD
+depend: [Customies-Axolotl]
+author: HydroGames-dev
+description: Moonstone Workshop, an example of every recipe kind Customies supports and of custom crafting tables.
+commands:
+  crecipes:
+    description: Show the workshop recipe counts or get the workshop items
+    usage: "/crecipes <list|kit>"
+    permission: customiesrecipes.command
+permissions:
+  customiesrecipes.command:
+    default: op
+    description: Use /crecipes

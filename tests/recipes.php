@@ -26,6 +26,7 @@ use pocketmine\block\VanillaBlocks;
 use pocketmine\crafting\CraftingManager;
 use pocketmine\crafting\CraftingManagerFromDataHelper;
 use pocketmine\crafting\FurnaceType;
+use pocketmine\crafting\MetaWildcardRecipeIngredient;
 use pocketmine\crafting\ShapelessRecipeType;
 use pocketmine\data\bedrock\ItemTagToIdMap;
 use pocketmine\event\server\DataPacketSendEvent;
@@ -55,6 +56,12 @@ final class RecipeTestItem extends Item implements ItemComponents {
 		if($tags !== []){ $this->addComponent(new ItemTagsComponent($tags)); }
 	}
 }
+final class RecipeLoreItem extends Item {
+	public function __construct(){
+		parent::__construct(new ItemIdentifier(ItemTypeIds::newId()), 'Charm');
+		$this->setLore(['Set by the constructor']);
+	}
+}
 final class RecipeForge extends Opaque implements BlockComponents {
 	use BlockComponentsTrait;
 	/** @param list<string> $tags */
@@ -70,6 +77,7 @@ $items->registerItem(static fn() => new RecipeTestItem('Ruby Ore'), 'test:ruby_o
 $items->registerItem(static fn() => new RecipeTestItem('Ruby Block'), 'test:ruby_block');
 $items->registerItem(static fn() => new RecipeTestItem('Tonic'), 'test:tonic');
 $items->registerItem(static fn() => new RecipeTestItem('Strong Tonic'), 'test:strong_tonic');
+$items->registerItem(static fn() => new RecipeLoreItem(), 'test:charm');
 $ruby = RecipeItem::get('test:ruby');
 $rubyBlock = RecipeItem::get('test:ruby_block');
 
@@ -81,6 +89,7 @@ check(RecipeItem::tryGet('minecraft:planks', 1, 1)?->equals(VanillaBlocks::SPRUC
 check(RecipeItem::tryGet('test:missing') === null && RecipeItem::tryGet('') === null, 'unknown items return null');
 expectFailure(static fn() => RecipeItem::get('test:missing'), "Unknown item 'test:missing'", 'unknown items throw');
 expectFailure(static fn() => RecipeItem::get('test:ruby', 0), 'count', 'counts are validated');
+expectFailure(static fn() => RecipeItem::get('minecraft:wool:40000'), 'must be 0-32767', 'data values in identifiers are validated');
 foreach(['awkward' => PotionType::AWKWARD, 'minecraft:potion_type:long_nightvision' => PotionType::LONG_NIGHT_VISION, 'strong_healing' => PotionType::STRONG_HEALING, 'speed' => PotionType::SWIFTNESS, 'long_speed' => PotionType::LONG_SWIFTNESS, 'decay' => PotionType::WITHER, 'slow_falling' => PotionType::SLOW_FALLING, 'fire_resistance' => PotionType::FIRE_RESISTANCE] as $name => $type){
 	check(RecipeItem::potionType($name) === $type, "potion type $name");
 }
@@ -91,6 +100,10 @@ check(ItemTagToIdMap::getInstance()->tagContainsId('minecraft:planks', 'test:rub
 check(Ingredient::tag('minecraft:planks')->accepts($ruby) && Ingredient::tag('minecraft:planks')->accepts(VanillaBlocks::OAK_PLANKS()->asItem()), 'tag ingredients accept tagged custom items');
 check(!Ingredient::tag('test:gems')->accepts($rubyBlock), 'untagged items are rejected');
 check(Ingredient::item(RecipeItem::get('test:ruby', 5))->accepts($ruby), 'ingredient counts are ignored');
+// The client matches ingredients by ID and data only; lore from a constructor must not make the server stricter.
+$charm = Ingredient::item('test:charm');
+check($charm->accepts(RecipeItem::get('test:charm')->setCustomName('Renamed')) && $charm->accepts(RecipeItem::get('test:charm')->setLore(['Older lore'])) && !$charm->accepts($ruby), 'ingredients ignore NBT such as lore and names');
+check(RecipeItem::get('test:charm')->getLore() === ['Set by the constructor'], 'results keep their lore');
 check(Ingredient::anyMeta('minecraft:iron_pickaxe')->accepts(VanillaItems::IRON_PICKAXE()->setDamage(20)), 'meta wildcards accept worn tools');
 expectFailure(static fn() => Ingredient::tag('bad tag'), 'Invalid item tag', 'tags are validated');
 
@@ -184,6 +197,11 @@ $unknown = $recipes->loadJson('{"minecraft:recipe_shapeless":{"description":{"id
 check(($unknown->getSkipped()['test:unknown'] ?? '') === "unknown item 'test:nothing'", 'unknown items skip the recipe');
 $molang = $recipes->loadJson('{"minecraft:recipe_shapeless":{"description":{"identifier":"test:molang"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:spawn_egg","data":"query.get_actor_info_id(\'minecraft:pig\')"}],"result":"test:ruby"}}');
 check(isset($molang->getSkipped()['test:molang']), 'Molang data values skip the recipe');
+$anyData = $recipes->loadJson('{"minecraft:recipe_shapeless":{"description":{"identifier":"test:any_data"},"tags":["crafting_table"],"ingredients":["minecraft:iron_pickaxe:32767","minecraft:shears:-1"],"result":"test:ruby"}}');
+$anyDataRecipe = $manager->getCraftingRecipeIndex()[count($manager->getCraftingRecipeIndex()) - 1];
+check($anyData->count() === 1 && $anyDataRecipe->getIngredientList()[0] instanceof MetaWildcardRecipeIngredient && $anyDataRecipe->getIngredientList()[1] instanceof MetaWildcardRecipeIngredient && $anyDataRecipe->getIngredientList()[0]->accepts(VanillaItems::IRON_PICKAXE()->setDamage(20)), 'identifier strings ending in :32767 or :-1 accept any data');
+expectFailure(static fn() => $recipes->loadJson('{"minecraft:recipe_shapeless":{"description":{"identifier":"test:any_result"},"tags":["crafting_table"],"ingredients":["test:ruby"],"result":"minecraft:wool:32767"}}'), 'a result needs an exact data value', 'result strings need an exact data value');
+expectFailure(static fn() => $recipes->loadJson('{"minecraft:recipe_shapeless":{"description":{"identifier":"test:twice"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:wool:4","data":4}],"result":"test:ruby"}}'), 'gives a data value twice', 'a data value cannot be given twice');
 expectFailure(static fn() => $recipes->loadJson('{"minecraft:recipe_shaped":{"description":{"identifier":"test:ruby_lantern"},"tags":["crafting_table"],"pattern":["R"],"key":{"R":"test:ruby"},"result":"test:ruby"}}', 'again.json'), "Recipe 'test:ruby_lantern' is already registered", 'identifiers are unique');
 expectFailure(static fn() => $recipes->loadJson('{"minecraft:recipe_shaped":{"description":{"identifier":"test:no_tags"},"pattern":["R"],"key":{"R":"test:ruby"},"result":"test:ruby"}}', 'broken.json'), 'broken.json (test:no_tags): tags must be a non-empty list', 'errors name the file and recipe');
 expectFailure(static fn() => $recipes->loadJson('{"minecraft:recipe_furnace":{"description":{"identifier":"test:kiln"},"tags":["kiln"],"input":"test:ruby_ore","output":"test:ruby"}}'), "unknown furnace tag 'kiln'", 'furnace JSON tags are validated');
@@ -194,6 +212,7 @@ check($recipes->loadJson('{"minecraft:recipe_shaped":{"description":{"identifier
 expectFailure(static fn() => $recipes->loadJson('[1]'), 'one JSON object', 'the root must be an object');
 expectFailure(static fn() => $recipes->loadJson('{"format_version":"1.12"}'), 'exactly one minecraft:recipe_', 'a recipe object is required');
 expectFailure(static fn() => $recipes->loadJson('{"minecraft:recipe_shaped": {'), 'invalid JSON', 'malformed JSON is reported');
+expectFailure(static fn() => $recipes->loadJson('{/* open "minecraft:recipe_shaped": {}}', 'open.json'), 'open.json: Unterminated /* comment', 'comment errors name the file');
 
 $directory = sys_get_temp_dir() . '/customies-recipes-' . bin2hex(random_bytes(4));
 mkdir($directory . '/nested', 0777, true);

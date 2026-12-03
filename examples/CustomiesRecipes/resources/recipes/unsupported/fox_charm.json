@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "recipes:fox_charm"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "minecraft:spawn_egg", "data": "query.get_actor_info_id('minecraft:fox')" },
+      "recipes:moonstone"
+    ],
+    "result": "recipes:prospector_charm"
+  }
+}

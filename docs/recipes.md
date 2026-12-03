@@ -8,6 +8,10 @@ Register recipes in your plugin's `onEnable()`, after your items and blocks. Pla
 receive the recipe list when they join, so players already online see new recipes
 after they rejoin.
 
+The [CustomiesRecipes example plugin](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/recipes/examples/CustomiesRecipes)
+uses everything on this page: every recipe kind, a folder of recipe files with
+skipped recipes, and two custom crafting tables.
+
 ## Items and ingredients
 
 Wherever a recipe takes an item, you can pass an `Item` or an identifier string:
@@ -18,9 +22,13 @@ Wherever a recipe takes an item, you can pass an `Item` or an identifier string:
 | `'minecraft:wool:4'` | A legacy data value, as Bedrock recipe files allow. |
 | `RecipeItem::get('mycontent:ruby', 4)` | An item with a count, for results. |
 | `Ingredient::tag('minecraft:planks')` | Any item with this item tag (ingredients only). |
-| `Ingredient::anyMeta('minecraft:iron_pickaxe')` | The item with any damage or data value (ingredients only). |
+| `Ingredient::anyMeta('minecraft:iron_pickaxe')` | The item with any damage or data value (ingredients only). For every wool color or wood type, use a tag. |
 
 An unknown identifier throws an `InvalidArgumentException` that names it.
+
+Ingredients match by item and data value only, as on the client. A custom item that
+sets lore or a name in its constructor is still accepted when a player renames it or
+when its saved lore is older. Results keep their lore and name.
 
 Customies items join the tags in their `ItemTagsComponent` on the server too. A ruby
 with `new ItemTagsComponent(['minecraft:planks'])` is accepted by vanilla recipes that
@@ -154,6 +162,12 @@ Rules:
   the file and the recipe. Nothing from that file is registered.
 - A recipe that names an item the server does not have, or a Molang `data` value, is
   skipped and listed in `getSkipped()`.
+- `"minecraft:wool:4"` is the same as `{"item": "minecraft:wool", "data": 4}`. A
+  `data` of `-1` or `32767`, in either form, accepts any data value in ingredients;
+  results need an exact value.
+- Items that are now one ID per variant match only the variant their old ID maps
+  to: any-data `minecraft:wool` is white wool and any-data `minecraft:log` is oak.
+  Use a tag such as `minecraft:wool` or `minecraft:logs` for every variant.
 - Recipe identifiers must be unique across everything you load.
 - Key characters that the pattern does not use are ignored.
 - `priority`, `group`, `unlock` and `assume_symmetry` are read but have no effect.

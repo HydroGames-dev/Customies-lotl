@@ -1,0 +1,23 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "recipes:moonstone_amulet"
+    },
+    "tags": ["recipes:jewellery"],
+    "group": "jewellery",
+    "priority": 0,
+    "unlock": [{ "item": "recipes:moonstone" }],
+    "pattern": [
+      " N ",
+      "N N",
+      " M "
+    ],
+    "key": {
+      "N": { "item": "minecraft:gold_nugget" },
+      "M": "recipes:moonstone",
+      "X": { "item": "minecraft:diamond" }
+    },
+    "result": { "item": "recipes:moonstone_amulet" }
+  }
+}

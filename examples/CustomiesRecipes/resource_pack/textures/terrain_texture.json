@@ -1,0 +1,32 @@
+{
+  "resource_pack_name": "CustomiesRecipes",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "recipes_moonstone_block": {
+      "textures": "textures/blocks/recipes_moonstone_block"
+    },
+    "recipes_moonstone_bricks": {
+      "textures": "textures/blocks/recipes_moonstone_bricks"
+    },
+    "recipes_alchemy_bench_top": {
+      "textures": "textures/blocks/recipes_alchemy_bench_top"
+    },
+    "recipes_alchemy_bench_side": {
+      "textures": "textures/blocks/recipes_alchemy_bench_side"
+    },
+    "recipes_alchemy_bench_bottom": {
+      "textures": "textures/blocks/recipes_alchemy_bench_bottom"
+    },
+    "recipes_jewellers_table_top": {
+      "textures": "textures/blocks/recipes_jewellers_table_top"
+    },
+    "recipes_jewellers_table_side": {
+      "textures": "textures/blocks/recipes_jewellers_table_side"
+    },
+    "recipes_jewellers_table_bottom": {
+      "textures": "textures/blocks/recipes_jewellers_table_bottom"
+    }
+  }
+}

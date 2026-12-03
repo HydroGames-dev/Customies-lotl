@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "recipes:silver_inlay"
+    },
+    "tags": ["recipes:jewellery"],
+    "ingredients": [
+      "recipes:moonstone_ring",
+      { "item": "silverworks:silver_ingot" }
+    ],
+    "result": "recipes:gilded_ring"
+  }
+}

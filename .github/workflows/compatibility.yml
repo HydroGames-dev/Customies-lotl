@@ -2,9 +2,9 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesRecipes/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesRecipes/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:
@@ -69,6 +69,13 @@ jobs:
         run: php tests/protocol.php .compat/host
       - name: Recipes, recipe files and custom crafting tables
         run: php tests/recipes.php .compat/host
+      - name: Recipes example plugin against the host's vanilla recipes
+        run: php examples/CustomiesRecipes/tests/recipes.php .compat/host
+      - name: Recipes example plugin on a real server
+        run: python3 examples/CustomiesRecipes/tests/server.py .compat/host
+      - name: Recipes example plugin on a real server with hashed block network IDs
+        if: matrix.hashed
+        run: python3 examples/CustomiesRecipes/tests/server.py .compat/host --hashed-ids
       - name: Inventory persistence across 16 fresh processes
         run: php tests/restarts.php .compat/host
       - name: Native chest and player data across server restarts

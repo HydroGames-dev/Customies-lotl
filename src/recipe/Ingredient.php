@@ -27,13 +27,16 @@ final class Ingredient {
 	}
 
 	/**
-	 * Accepts exactly this item. The count is ignored.
+	 * Accepts exactly this item. The count and NBT (custom name, lore, enchantments) are ignored, as on the client.
 	 */
 	public static function item(Item|string $item): ExactRecipeIngredient {
 		$item = $item instanceof Item ? (clone $item)->setCount(1) : RecipeItem::get($item);
 		if($item->isNull()){
 			throw new InvalidArgumentException('Recipe ingredients cannot be air');
 		}
+		// The host compares NBT when the ingredient has any, but the client matches by ID and data only. Lore set in a
+		// custom item's constructor would otherwise make the server refuse renamed stacks or stacks with older lore.
+		$item->clearNamedTag();
 		return new ExactRecipeIngredient($item);
 	}
 

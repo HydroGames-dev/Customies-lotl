@@ -1,0 +1,19 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "recipes:jewel_case"
+    },
+    "tags": ["recipes:jewellery"],
+    "pattern": [
+      "PWP",
+      "PSP"
+    ],
+    "key": {
+      "P": { "tag": "minecraft:planks" },
+      "W": "minecraft:wool:4",
+      "S": { "item": "minecraft:shears", "data": -1 }
+    },
+    "result": { "item": "recipes:jewel_case" }
+  }
+}

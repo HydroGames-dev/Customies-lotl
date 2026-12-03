@@ -1,0 +1,12 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_brewing_container": {
+    "description": {
+      "identifier": "recipes:splash_from_pollen"
+    },
+    "tags": ["brewing_stand"],
+    "input": "minecraft:potion",
+    "reagent": "recipes:cloud_pollen",
+    "output": "minecraft:splash_potion"
+  }
+}
