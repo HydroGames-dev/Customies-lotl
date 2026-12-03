@@ -51,18 +51,27 @@ print(f'PASS: {len(documents)} pages, all internal links/anchors/resources, 140 
 # Library and demo content must remain separate in navigation, search and downloads.
 showcase={'showcase','showcase-install','showcase-walkthroughs','structures','gallery','showcase-downloads','showcase-validation'}
 migration={'migration','migration-tool','migration-guide','migration-support'}
-for scope in ('customies','showcase','migration'):
+wiki={path.stem for path in (OUT.parent/'wiki').glob('*.md')}
+for scope in ('customies','showcase','migration','wiki'):
     records=json.loads((OUT/f'assets/search-{scope}.json').read_text(encoding='utf-8'))
     assert records and all(r['scope']==scope for r in records)
     assert all((r['url'].split('.html')[0] in showcase)==(scope=='showcase') for r in records)
     assert all((r['url'].split('.html')[0] in migration)==(scope=='migration') for r in records)
+    assert all((r['url'].split('.html')[0] in wiki)==(scope=='wiki') for r in records)
+# Changelog wiki: every page is published in its own section, reachable from the workspace tabs.
+assert {'wiki','wiki-tools','wiki-1-11','wiki-entities','wiki-recipes','wiki-proxy','wiki-multi-version','wiki-preview'}<=wiki
+for name in wiki:
+    page=(OUT/(name+'.html')).read_text(encoding='utf-8')
+    assert 'data-scope="wiki"' in page and 'href="wiki.html" aria-current=page' in page,name+': not in the wiki section'
+    assert '<!--' not in page.split('<article>')[1].split('</article>')[0],name+': metadata comment leaked into the page'
+assert 'href="wiki.html"' in (OUT/'index.html').read_text(encoding='utf-8')
 for name in ('index','getting-started','coding','guide','assets','performance','downloads'):
     page=(OUT/(name+'.html')).read_text(encoding='utf-8')
     assert 'data-scope="customies"' in page
     assert '/cshow give' not in page and 'CustomiesShowcase-install.zip' not in page
 assert '<canvas' not in (OUT/'index.html').read_text(encoding='utf-8')
 for name in showcase:assert 'data-scope="showcase"' in (OUT/(name+'.html')).read_text(encoding='utf-8')
-print('PASS: independent Customies/CustomiesShowcase navigation, search indexes, guides and downloads.')
+print(f'PASS: independent Customies/CustomiesShowcase/Changelog wiki navigation, search indexes ({len(wiki)} wiki pages), guides and downloads.')
 
 # Reflected documentation must track the actual wrapper sources.
 api=json.loads((OUT.parent/'api-reference.json').read_text(encoding='utf-8'))

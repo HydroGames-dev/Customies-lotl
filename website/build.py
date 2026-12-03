@@ -69,7 +69,16 @@ item_source=library_section('Every item component')
 core_walkthrough=(BASE/'walkthroughs.md').read_text(encoding='utf-8')
 complete_core='\n\n'.join([core('Install Customies','Library architecture'),coding_source,states_source,block_source,item_source,core('Component combinations','Your resource pack','Performance of the library','Server sizing','Debugging your content')])
 MIGRATION_KEYS=set(MIGRATION_PAGES)
-def scope_for(key):return 'migration' if key in MIGRATION_KEYS else 'showcase' if key in SHOWCASE_KEYS else 'customies'
+# Changelog wiki: one Markdown file per page in website/wiki, grouped in this order. The first line of each file is
+# <!-- title: ... | description: ... -->.
+WIKI_GROUPS=[
+ ('Overview',['wiki']),
+ ('Main releases',['wiki-before-1-6','wiki-1-6','wiki-1-7','wiki-1-8','wiki-1-9','wiki-1-9-1','wiki-1-10','wiki-1-11']),
+ ('Feature branches',['wiki-entities','wiki-recipes','wiki-proxy','wiki-multi-version','wiki-preview']),
+ ('Reference',['wiki-tools']),
+]
+WIKI_KEYS={key for _,keys in WIKI_GROUPS for key in keys}
+def scope_for(key):return 'migration' if key in MIGRATION_KEYS else 'showcase' if key in SHOWCASE_KEYS else 'wiki' if key in WIKI_KEYS else 'customies'
 
 SHOWCASE_KEYS={'showcase','showcase-install','showcase-walkthroughs','structures','gallery','showcase-downloads','showcase-validation'}
 pages=[
@@ -156,6 +165,17 @@ def branch_page():
            'each change on it and the reason for it; the record of `feat/ai-made` follows the table.\n\n')
     return intro+record
 pages.insert(insert+1,('branches','Development branches','Library','Features on other branches, and every change on this one with its reason.',branch_page()))
+def wiki_page(key):
+    path=BASE/'wiki'/(key+'.md')
+    if not path.is_file():raise SystemExit(f'website/wiki/{key}.md is missing')
+    source=path.read_text(encoding='utf-8')
+    head=re.match(r'<!--\s*title:\s*(.*?)\s*\|\s*description:\s*(.*?)\s*-->\s*\n',source)
+    if not head:raise SystemExit(f'website/wiki/{key}.md: the first line must be <!-- title: ... | description: ... -->')
+    return head[1],head[2],source[head.end():]
+for category,keys in WIKI_GROUPS:
+    for key in keys:
+        title,description,source=wiki_page(key)
+        pages.append((key,title,category,description,source))
 api=json.loads((BASE/'api-reference.json').read_text(encoding='utf-8'))
 descriptions={kind:table_descriptions(section('Every '+kind+' component')) for kind in ('block','item')}
 api_fixture=(SHOW/'src/ComponentCatalog.php').read_text(encoding='utf-8')
@@ -211,13 +231,13 @@ def layout(key,title,description,body):
     nxt=scope_keys[pos+1] if pos+1<len(scope_keys) else None
     pager=(f'<a href="{prev}.html"><small>Previous</small>{esc(PAGE_MAP[prev])}</a>' if prev else '<span></span>')+(f'<a href="{nxt}.html"><small>Next</small>{esc(PAGE_MAP[nxt])} →</a>' if nxt else '')
     dochead='' if key in ('index','showcase') else f'<header class="article-head"><p class="eyebrow">{brand.upper()} / {esc(title.upper())}</p><h1>{esc(title)}</h1><p class="lead">{meta}</p></header>'
-    source_path=("website/site_content.py" if key=="index" else "CHANGELOG.md" if key=="changelog" else BRANCH_RECORD if key=="branches" else VERSION_RECORD if key=="bedrock-versions" else "website/migration_pages.py" if key in MIGRATION_KEYS else "website/authoring_pages.py" if key in TOOL_PAGES else "website/articles/"+key+".md" if (BASE/"articles"/(key+".md")).exists() else "examples/CustomiesShowcase/README.md" if demo else "website/core-guide.md")
-    tabs=''.join(f'<a href="{target}.html" {"aria-current=page" if active else ""}>{label}</a>' for target,label,active in [("index","Guide",scope=="customies" and key not in TOOL_PAGES and key not in ("tools","changelog")),("tools","Build tools",key in TOOL_PAGES or key=="tools"),("migration","Migration Lab",scope=="migration"),("changelog","Changelog",key=="changelog"),("showcase","Showcase",demo)])
+    source_path=("website/site_content.py" if key=="index" else "CHANGELOG.md" if key=="changelog" else "website/wiki/"+key+".md" if key in WIKI_KEYS else BRANCH_RECORD if key=="branches" else VERSION_RECORD if key=="bedrock-versions" else "website/migration_pages.py" if key in MIGRATION_KEYS else "website/authoring_pages.py" if key in TOOL_PAGES else "website/articles/"+key+".md" if (BASE/"articles"/(key+".md")).exists() else "examples/CustomiesShowcase/README.md" if demo else "website/core-guide.md")
+    tabs=''.join(f'<a href="{target}.html" {"aria-current=page" if active else ""}>{label}</a>' for target,label,active in [("index","Guide",scope=="customies" and key not in TOOL_PAGES and key not in ("tools","changelog")),("tools","Build tools",key in TOOL_PAGES or key=="tools"),("migration","Migration Lab",scope=="migration"),("changelog","Changelog",key=="changelog"),("wiki","Changelog wiki",scope=="wiki"),("showcase","Showcase",demo)])
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} · Customies</title><meta name="description" content="{meta}"><meta name="theme-color" content="#122a29"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><script src="assets/preferences.js"></script><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/studio.css"><script src="assets/studio.js" defer></script><script src="assets/app.js" defer></script><link rel="stylesheet" href="assets/authoring.css"><script src="assets/authoring-lib.js" defer></script><script src="assets/authoring.js" defer></script>{"<script src='assets/migration.js' defer></script>" if key=='migration-tool' else ''}</head>
     <body data-page="{key}" data-scope="{scope}"><div id="reading-progress" aria-hidden="true"></div><a class="skip-link" href="#content">Skip to content</a>
     <header class="topbar"><a class="brand" href="{'showcase' if demo else 'index'}.html"><span class="brand-mark">C<span>◆</span></span><span>{brand}<small>{"EXAMPLE CONTENT PLUGIN" if demo else "GUIDE / WIKI / API"}</small></span></a><div class="top-actions"><span class="version">{version}</span><button id="reader-size" type="button" aria-label="Text size 100 percent; activate to change" title="Change reading text size">Aa</button><button id="theme-toggle" aria-label="Toggle dark theme" aria-pressed="false">◐</button><button class="search-trigger" type="button">Search docs <kbd>Ctrl K</kbd></button><a class="source-link" href="{REPO}/tree/{REF}">GitHub ↗</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu</button></div></header>
     <nav class="workspace-tabs" aria-label="Workspace"><div class="workspace-links">{tabs}</div><label class="palette-control"><span class="sr-only">Accent palette</span><select id="palette-select" aria-label="Accent palette"><option value="forest">Forest</option><option value="ocean">Ocean</option><option value="ember">Ember</option></select></label></nav>
-    <div class="site-shell"><aside class="sidebar" id="navigation"><nav class="section-switch" aria-label="Documentation section"><a href="index.html" {"aria-current=page" if scope=="customies" else ""}>Customies Guide</a><a href="showcase.html" {"aria-current=page" if demo else ""}>CustomiesShowcase</a><a href="migration.html" {"aria-current=page" if scope=="migration" else ""}>Migration Lab</a></nav><nav aria-label="Documentation">{sidebar}</nav><div class="sidebar-note"><span class="status-dot"></span> Built for Axolotl-PM<br><small>PHP behavior + Bedrock assets</small></div></aside>
+    <div class="site-shell"><aside class="sidebar" id="navigation"><nav class="section-switch" aria-label="Documentation section"><a href="index.html" {"aria-current=page" if scope=="customies" else ""}>Customies Guide</a><a href="showcase.html" {"aria-current=page" if demo else ""}>CustomiesShowcase</a><a href="migration.html" {"aria-current=page" if scope=="migration" else ""}>Migration Lab</a><a href="wiki.html" {"aria-current=page" if scope=="wiki" else ""}>Changelog wiki</a></nav><nav aria-label="Documentation">{sidebar}</nav><div class="sidebar-note"><span class="status-dot"></span> Built for Axolotl-PM<br><small>PHP behavior + Bedrock assets</small></div></aside>
     <main id="content" tabindex="-1"><div class="reading-layout"><article>{dochead}{body}<nav class="page-pager" aria-label="Page navigation">{pager}</nav><footer class="article-footer">HydroGames-dev / Customies-lotl · MIT · <a href="{REPO}/blob/{REF}/{source_path}">Section source ↗</a><br>Compatibility checks and known limits are recorded in the changelog. Verify client visuals and prediction in-game.</footer></article><aside class="on-this-page" aria-label="On this page"><p class="eyebrow">ON THIS PAGE</p>{toc}<a class="edit-link" href="{REPO}/tree/{REF}/website">Improve this site ↗</a></aside></div></main></div>
     <dialog id="search-dialog"><div class="dialog-head"><label for="site-search">Search {brand}</label><button data-close aria-label="Close search">✕</button></div><input id="site-search" type="search" placeholder="Search this section…" autocomplete="off"><p id="search-status" role="status">Type to find guides, components and examples.</p><div id="search-results"></div></dialog>
     <dialog id="model-dialog"><div class="dialog-head"><h2 id="model-title">Geometry preview</h2><button data-close aria-label="Close model preview">✕</button></div><div id="model-content"></div></dialog>
@@ -334,7 +354,7 @@ for key,title,category,description,source in pages:
     for anchor,label in re.findall(r'<h[23] id="([^"]+)">(.*?)</h[23]>',body):search.append({'title':title+' / '+plain(label),'url':key+'.html#'+anchor,'text':plain(label)})
 
 for record in search:record['scope']=scope_for(record['url'].split('.html')[0])
-for scope in ('customies','showcase','migration'):
+for scope in ('customies','showcase','migration','wiki'):
     (OUT/f'assets/search-{scope}.json').write_text(json.dumps([r for r in search if r['scope']==scope],ensure_ascii=False),encoding='utf-8')
 (OUT/'assets/search.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf-8')
 from pygments.formatters import HtmlFormatter
