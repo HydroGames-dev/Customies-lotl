@@ -17,9 +17,8 @@ final class ProjectileComponent implements ItemComponent {
 	 * Projectile Component compels the item to shoot, similarly to an arrow. 
 	 * Items with projectile component can be shot from dispensers or used as ammunition for items with the shooter item component. 
 	 * Additionally, this component sets the entity that is spawned for items that also contain the throwable component.
-	 * @param float $minimumCriticalPower Minimum launch power (0-1) the shooter must reach for a critical hit. Negative
-	 * values, such as self::NO_CRITICAL_HITS, disable critical hits. The value is always sent, so the item format default
-	 * change in 1.26.70 (0 to -1) does not change existing items.
+	 * The critical power is always sent, so the 1.26.70 change of the item format default (0 to -1) does not affect it.
+	 * @param float $minimumCriticalPower Minimum launch power (0-1) for a critical hit; negative values such as self::NO_CRITICAL_HITS disable critical hits
 	 * @param string $projectileEntity Which entity is to be fired as a projectile
 	 */
 	public function __construct(float $minimumCriticalPower, string $projectileEntity) {

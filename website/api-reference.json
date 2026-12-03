@@ -122,6 +122,19 @@
             ],
             "methods": [
                 {
+                    "name": "getValueFor",
+                    "parameters": [
+                        {
+                            "name": "version",
+                            "type": "string",
+                            "required": true,
+                            "default": null
+                        }
+                    ],
+                    "return_type": "array",
+                    "documentation": "/**\n\t * The networked form for clients on $version. From 1.26.70 every vanilla collision_box also carries an empty\n\t * voxel `shape` and `useVoxelShapes` = false; earlier clients do not read them.\n\t */"
+                },
+                {
                     "name": "addBox",
                     "parameters": [
                         {
@@ -162,7 +175,7 @@
                 "enabled": false
             },
             "source": "src/block/component/CollisionBoxComponent.php",
-            "source_sha256": "6fd4b86626369130bf7a51fb214891fef3af5d86031d9f199c28ea92bcd38181",
+            "source_sha256": "f025fc014a0ccfb5ad9250362c6833f338aeeb8172431b97064ac1add98ae7a8",
             "constructor": "\tpublic function __construct(bool $enabled = true) {\n\t\t$this->enabled = $enabled;\n\t}\n"
         },
         "connection_rule": {
@@ -770,7 +783,7 @@
                 }
             },
             "source": "src/block/component/ItemVisualComponent.php",
-            "source_sha256": "92a303e8f0a285d2badb2b6d4c608e2cfeed6d701ab72de8d35554cde31be1d2",
+            "source_sha256": "bb0c6b66725cfcb91be814e2059a8fa84cdab5c04ccbfd6b41f146e1f782fc12",
             "constructor": "\tpublic function __construct(\n\t\tprivate readonly GeometryComponent $geometry, \n\t\tprivate readonly array $materials = []\n\t) {\n\t\tMaterial::validMaterials($materials);\n\t}\n"
         },
         "leashable": {
@@ -2666,7 +2679,7 @@
                     "required": true,
                     "default": null,
                     "default_constant": null,
-                    "description": "Specifies how long a player must charge a projectile for it to critically hit"
+                    "description": "Minimum launch power (0-1) for a critical hit; negative values such as self::NO_CRITICAL_HITS disable critical hits"
                 },
                 {
                     "name": "projectileEntity",
@@ -2680,14 +2693,15 @@
             "methods": [],
             "constants": {
                 "ENTITY_ARROW": "minecraft:arrow<>",
-                "ENTITY_WINDCHARGE": "minecraft:wind_charge_projectile<>"
+                "ENTITY_WINDCHARGE": "minecraft:wind_charge_projectile<>",
+                "NO_CRITICAL_HITS": -1
             },
             "serialized_example": {
                 "minimum_critical_power": 0.25,
                 "projectile_entity": "minecraft:snowball"
             },
             "source": "src/item/component/ProjectileComponent.php",
-            "source_sha256": "3fd5c5930f551b9218aa12ea5fbb55ddf8f039e072aefa27ad9da9b3b3ef5ab1",
+            "source_sha256": "a053578cfde7938481c852bd4a4a59e95db2103f96ccf0f48b15b1405e00640b",
             "constructor": "\tpublic function __construct(float $minimumCriticalPower, string $projectileEntity) {\n\t\t$this->minimumCriticalPower = $minimumCriticalPower;\n\t\t$this->projectileEntity = $projectileEntity;\n\t}\n"
         },
         "rarity": {

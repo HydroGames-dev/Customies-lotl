@@ -4,6 +4,84 @@ Version history for this repository's published documentation branch. Library,
 website and example-plugin changes are identified separately. A passing host test
 does not establish Bedrock client rendering or prediction compatibility.
 
+## 1.11.0 · 2026-12-03
+
+**Areas:** library, showcase, tools, website, compatibility
+
+### Fixed
+
+- Custom blocks on Axolotl 5.52.0 with `network.block-network-ids-are-hashes`
+  enabled. Customies wrote palette offsets in both modes, so custom blocks, and
+  vanilla blocks sorted after them, showed as the wrong block. In hashed mode it now
+  writes the FNV-1a hash the client computes for each state; vanilla IDs no longer
+  move when custom blocks register. A hash collision stops registration with both
+  state names and leaves the palette unchanged.
+- Stretched, squeezed and flickering textures in the Showcase pack. Block faces
+  stretched the whole 16×16 texture over partial faces (2,193 faces now map one texel
+  per pixel), coplanar faces z-fought on cables, telescopes and other multi-part
+  models, flower planes smeared one texel column, and gear UVs squeezed textures. The
+  held staff gear, frost blade guard, leggings, boots and chestplate shoulder pads
+  shared face planes and flickered; their cubes now meet at edges or differ in depth.
+- `ItemVisualComponent` ignored each material's `face_dimming: false` and `isotropic`
+  flags. Defaults still send face dimming only.
+
+### Added
+
+- Bedrock 1.26.70 readiness behind version gates: on 1.26.70 hosts `collision_box`
+  also sends `shape: ""` and `useVoxelShapes: false`, matching the vanilla definitions
+  of Axolotl's 2259 host (`collision_box_shape` gate,
+  `CollisionBoxComponent::getValueFor()`). `RuntimeCompatibility` recognizes protocol
+  2259. `ProjectileComponent::NO_CRITICAL_HITS` documents the 1.26.70 meaning of a
+  negative minimum critical power.
+- `tools/doctor.php` reports `block_network_ids` (`hashed` or `offsets`).
+- `tests/hashed-ids.php` checks every custom state against an independently computed
+  client hash, vanilla stability, lookups, round trips and collisions.
+- The [model texture checker](https://hydrogames-dev.github.io/Customies-lotl/tool-model-checker.html)
+  finds stretched and out-of-texture UVs, z-fighting faces, flat cubes with two faces
+  and oversized block models in `.geo.json` files, and downloads a repaired copy with
+  position-based UVs. Its repairs of the 1.5.0 Showcase models match the hand-fixed
+  1.6.0 UVs wherever the geometry did not change.
+- Showcase 1.6.0 (resource pack 1.6.0): `tests/verify_assets.py` fails on stretched
+  UVs, UVs outside the texture, coplanar overlaps (block and gear models, at the rest
+  pose across bones) and geometry/texture size mismatches.
+
+### Changed
+
+- CI runs Axolotl 5.51.0, 5.51.3, the 5.52.0 release branch, current stable, protocol
+  master, and the 1.26.70 development branch (allowed to fail).
+- Documentation: hashed IDs and 1.26.70 in the compatibility matrix and Bedrock
+  version record, texture rules in the resource-pack guide, three new debugging
+  symptoms and an updated homepage.
+
+### Upgrading from 1.10.0
+
+- Replace the Customies PHAR and restart. The target is still Axolotl API 5.51.0 /
+  protocol 2225; no code changes are needed.
+- Before enabling `network.block-network-ids-are-hashes` on Axolotl 5.52.0, update to
+  1.11.0 and check that `tools/doctor.php` reports `"block_network_ids": "hashed"`.
+  If registration reports a hash collision, rename the block or the state.
+- Code that compares a `CollisionBoxComponent` value with exactly `boxes` and
+  `enabled` must accept `shape` and `useVoxelShapes` on 1.26.70 hosts.
+- Showcase users: install Showcase 1.6.0 with resource pack 1.6.0 and reconnect
+  clients. Run your own models through the model texture checker.
+
+### Compatibility and verification
+
+- All PHP tests pass on Axolotl 5.51.3 `155f720`, 5.52.0 `f104ac0` (offsets and
+  hashed mode), stable `938ab53` and `bedrock-1.26.70` `d520d54` (protocol 2259);
+  `tests/hashed-ids.php` skips before 5.52.0.
+- `tests/restart-server.py --hashed-ids` starts real 5.52.0 servers with hashed IDs;
+  the probe now checks that every async worker, which encodes chunks, translates the
+  custom block to the main thread's network ID. The probe plugin was split into one
+  class per file: workers could not autoload its block class, which the old run never
+  noticed because it started no worker.
+- Mojang bedrock-samples 1.26.70.26 `5da555c` and 1.27.0.20 `5258bd1` add no
+  unclassified block or item components. On the 2259 host, vanilla networked block
+  definitions differ from 26.60 only by the collision fields, `light_dampening` and
+  the removal of two vibration flags from `vanilla_block_data`.
+- No Bedrock client was connected. Hashed IDs, the collision fields and the texture
+  fixes are verified against the host's data and the asset tests, not in game.
+
 ## 1.10.0 · 2026-11-11
 
 **Areas:** library, showcase, tools, website, compatibility

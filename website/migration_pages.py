@@ -126,7 +126,7 @@ infer arbitrary business logic or provide a Script API compatibility runtime.
 
 ## Bedrock 26.60 and 1.26.70 definitions
 
-Customies 1.10.0 handles these version-specific block fields. Generated PHP targets
+Customies 1.11.0 handles these version-specific block fields. Generated PHP targets
 Bedrock 26.60 hosts; see [Bedrock version support](bedrock-versions.html).
 
 | Definition data | Result |

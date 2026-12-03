@@ -9,7 +9,9 @@ is an example; it is not a dependency of your project.
 This branch targets **Axolotl API 5.51.0**, **Minecraft Bedrock 26.60** and **protocol
 2225**. Use the host's matching PHP distribution. Automated checks currently use
 PHP 8.4; the [compatibility matrix](protocol-updates.html) lists exact commits.
-Customies uses the host protocol and does not translate older clients.
+Axolotl 5.52.0, including its hashed block network IDs, and the 1.26.70 development
+branch also pass the test suite. Customies uses the host protocol and does not
+translate older clients.
 
 ### Install the library and your plugin
 
@@ -132,6 +134,23 @@ Create the three corresponding PNGs. Paths omit `.png`; identifiers must match
 exactly, including case. Block geometry typically uses model pixels, with 16 pixels
 per cell; PHP AABBs use block units. Scaling a model does not change server collision.
 
+### Keep textures sharp and stable
+
+Most texture glitches come from the geometry file, not the PNG:
+
+- Give every block face a `uv_size` equal to the face size (16 for a full face), so
+  each texel stays 1/16 of a block. A full 16×16 texture on a 10-pixel face squashes
+  texels; a UV beyond the texture samples the next texture in the terrain atlas.
+- Never let two cubes put faces in the same plane facing the same way. They z-fight
+  and flicker as the camera moves. Make cubes meet at an edge, or change one depth.
+- Use one face for flat cross planes (plants, grates). `alpha_test` and `blend`
+  turn off back-face culling, so a second face in the same place flickers.
+- Keep block models within 30 × 30 × 30 pixels, overlapping their own block.
+
+The [model texture checker](tool-model-checker.html) finds all four in a `.geo.json`
+file and writes a repaired copy with position-based UVs, as Blockbench's relative
+auto-UV does.
+
 Animated materials use vertically stacked square frames and a flipbook definition.
 Select the animated tile with a state permutation; let the client advance frames.
 No repeating PHP task is needed for purely visual animation. Match attachable bone
@@ -183,6 +202,9 @@ pack downloads plus game traffic. A RAM upgrade will not fix CPU, disk or client
 | Symptom | Check |
 | --- | --- |
 | Missing texture/model | Atlas key, path/case, geometry identifier, material slot and accepted pack version |
+| Stretched, smeared or bleeding texture | Per-face `uv_size` against face size and UV bounds; run the [model texture checker](tool-model-checker.html) |
+| Flickering faces | Coplanar faces of two cubes, or both faces of a flat plane with `alpha_test`/`blend` |
+| Custom blocks show as other blocks | Axolotl 5.52 `network.block-network-ids-are-hashes` with Customies 1.10 or older; update Customies and check `block_network_ids` in `tools/doctor.php` |
 | Visual shape differs from collision | PHP AABBs, model pixel/block-unit conversion and every relevant state |
 | Item advertises an action but does nothing | Appropriate base class and authoritative use/event hook |
 | State changes disappear | Write the updated block to the world; validate persistence and cloning |

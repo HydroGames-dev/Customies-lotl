@@ -243,13 +243,16 @@ generator now follows these rules, and `tests/verify_assets.py` fails if a model
 | Each face's `uv_size` equals the face size (1 texel per 1/16 block), at the position the face occupies in the block | Pixels of different sizes on one block; a 10-pixel-wide face squeezes the whole 16-pixel texture |
 | UVs stay inside the 16x16 texture | Bits of unrelated textures bleed in from the terrain atlas |
 | No two cubes in a bone share a plane with overlapping faces facing the same way | Z-fighting: faces flicker between two textures as the camera moves |
+| Held items and armor: no two cubes share a plane at the rest pose, across bones too | The staff gear, sword guard, armor legs, boot wings and shoulder pads flickered where they overlapped |
 | Crossed plants use zero-thickness planes with one face and `alpha_test` | Thin boxes smear one texel column along their edges, and paired faces z-fight |
 | Geometry `texture_width`/`texture_height` matches the bound PNG | Every UV scales wrongly on held items and armor |
 
 Up/down faces are written flipped and X is mirrored, matching Blockbench's Bedrock
 export, so models round-trip through Blockbench unchanged. The website's
-[Model checker](https://hydrogames-dev.github.io/Customies-lotl/model-checker.html)
-applies the same checks and fixes to your own `.geo.json` files.
+[model texture checker](https://hydrogames-dev.github.io/Customies-lotl/tool-model-checker.html)
+applies the same checks and fixes to your own `.geo.json` files; run on the 1.5.0 block
+models, its repairs match the regenerated 1.6.0 UVs exactly wherever the geometry did
+not change.
 
 ## Component laboratory: what is implemented
 
