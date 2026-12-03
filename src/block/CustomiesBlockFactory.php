@@ -12,6 +12,7 @@ use customiesdevs\customies\block\permutations\Permutations;
 use customiesdevs\customies\block\traits\BlockTraits;
 use customiesdevs\customies\item\CreativeInventoryInfo;
 use customiesdevs\customies\item\CustomiesItemFactory;
+use customiesdevs\customies\network\BlockPaletteBuilder;
 use customiesdevs\customies\task\AsyncRegisterBlocksTask;
 use customiesdevs\customies\util\NBT;
 use customiesdevs\customies\util\RegistrationGuard;
@@ -41,8 +42,12 @@ final class CustomiesBlockFactory {
 	 * @phpstan-var array<string, array{(Closure(): Block), (Closure(BlockStateWriter): Block), (Closure(Block): BlockStateReader)}>
 	 */
 	private array $blockFuncs = [];
-	/** @var BlockPaletteEntry[] */
-	private array $blockPaletteEntries = [];
+	/** @var array<string, BlockPaletteEntry> Definitions without vanilla_block_data, in registration order */
+	private array $definitions = [];
+	/** @var list<BlockPaletteEntry>|null Definitions as sent, rebuilt when a block registers */
+	private ?array $blockPaletteEntries = null;
+	/** @var array<string, list<CompoundTag>> Blocks other servers behind the proxy register: their palette states */
+	private array $networkOnly = [];
 	/** @var array<string, Block> Map of block identifiers to block instances */
 	private array $customBlocks = [];
 	private bool $workerHookAdded = false;
@@ -56,8 +61,16 @@ final class CustomiesBlockFactory {
 		if($this->workerHookAdded){ return; }
 		$server = Server::getInstance();
 		$blocks = $this->blockFuncs;
-		$server->getAsyncPool()->addWorkerStartHook(static function (int $worker) use ($server, $blocks): void {
-			$server->getAsyncPool()->submitTaskToWorker(new AsyncRegisterBlocksTask($blocks), $worker);
+		// Workers also need the states of blocks only other servers register (offset IDs depend on them) and the
+		// final item network IDs.
+		$networkStates = [];
+		foreach($this->networkOnly as $states){
+			foreach($states as $meta => $state){ $networkStates[] = [AsyncRegisterBlocksTask::encodeState($state), $meta]; }
+		}
+		$itemIds = [];
+		foreach(CustomiesItemFactory::getInstance()->getItemTableEntries() as $entry){ $itemIds[$entry->getStringId()] = $entry->getNumericId(); }
+		$server->getAsyncPool()->addWorkerStartHook(static function (int $worker) use ($server, $blocks, $networkStates, $itemIds): void {
+			$server->getAsyncPool()->submitTaskToWorker(new AsyncRegisterBlocksTask($blocks, $networkStates, $itemIds), $worker);
 		});
 		$this->workerHookAdded = true;
 	}
@@ -76,11 +89,70 @@ final class CustomiesBlockFactory {
 	}
 
 	/**
-	 * Returns all the block palette entries that need to be sent to the client.
+	 * Returns all the block palette entries that need to be sent to the client, in the client's palette order.
+	 *
+	 * Each carries vanilla_block_data.block_id 10000 + its position in that order, so servers with the same blocks
+	 * send the same StartGame definitions whatever order they registered in; proxies such as WaterdogPE forward only
+	 * the first server's.
 	 * @return BlockPaletteEntry[]
 	 */
 	public function getBlockPaletteEntries(): array {
+		if($this->blockPaletteEntries === null){
+			$entries = [];
+			foreach(BlockPaletteBuilder::sortNames(array_keys($this->definitions)) as $position => $name){
+				$root = clone $this->definitions[$name]->getStates()->getRoot();
+				$root->setTag("vanilla_block_data", CompoundTag::create()->setInt("block_id", 10000 + $position));
+				$entries[] = new BlockPaletteEntry($name, new CacheableNbt($root));
+			}
+			$this->blockPaletteEntries = $entries;
+		}
 		return $this->blockPaletteEntries;
+	}
+
+	/** Whether $identifier is only sent to clients for another server behind the proxy. */
+	public function isNetworkOnly(string $identifier): bool {
+		return isset($this->networkOnly[$identifier]);
+	}
+
+	/**
+	 * The definition of a locally registered block as other servers need it: its palette entry without
+	 * vanilla_block_data and its states in palette order. @internal
+	 * @return array{CompoundTag, list<CompoundTag>}|null
+	 */
+	public function getNetworkDefinition(string $identifier): ?array {
+		if(!isset($this->definitions[$identifier]) || isset($this->networkOnly[$identifier])){ return null; }
+		$states = [];
+		foreach(BlockPalette::getInstance()->getCustomStates() as $state){
+			if($state->getStateName() !== $identifier){ continue; }
+			$properties = CompoundTag::create();
+			foreach($state->generateStateData()->getStates() as $name => $value){ $properties->setTag($name, $value); }
+			$states[] = CompoundTag::create()->setString(BlockStateData::TAG_NAME, $identifier)->setTag(BlockStateData::TAG_STATES, $properties);
+		}
+		return [clone $this->definitions[$identifier]->getStates()->getRoot(), $states];
+	}
+
+	/**
+	 * Adds the client definition of a block another server behind the proxy registers: its palette entry and its
+	 * states, which also move vanilla blocks' offset network IDs. Worlds here never contain it. @internal
+	 * @param list<CompoundTag> $states {name, states} compounds in that server's palette order
+	 */
+	public function registerNetworkBlock(string $identifier, CompoundTag $definition, array $states): void {
+		RegistrationGuard::validateIdentifier($identifier);
+		if(isset($this->definitions[$identifier])){ throw new InvalidArgumentException("Block already registered: " . $identifier); }
+		if($states === []){ throw new InvalidArgumentException("Block $identifier needs at least one state"); }
+		$paletteStates = [];
+		foreach(array_values($states) as $meta => $state){
+			if($state->getString(BlockStateData::TAG_NAME, '') !== $identifier || $state->getCompoundTag(BlockStateData::TAG_STATES) === null){
+				throw new InvalidArgumentException("Block $identifier has a state for another block or without states");
+			}
+			$paletteStates[] = [$state, $meta];
+		}
+		BlockPalette::getInstance()->insertStates($paletteStates);
+		$definition = clone $definition;
+		$definition->removeTag("vanilla_block_data");
+		$this->definitions[$identifier] = new BlockPaletteEntry($identifier, new CacheableNbt($definition));
+		$this->blockPaletteEntries = null;
+		$this->networkOnly[$identifier] = array_values($states);
 	}
 
 	/**
@@ -110,7 +182,8 @@ final class CustomiesBlockFactory {
 		}
 
 		if($block instanceof BlockTraits){ $block->initializeTraits(); }
-		CustomiesItemFactory::getInstance()->assertCanRegister($identifier, $block->getTypeId());
+		if(isset($this->definitions[$identifier])){ throw new InvalidArgumentException("Block already registered: " . $identifier); }
+		CustomiesItemFactory::getInstance()->assertCanRegister($identifier);
 
 		$nbtTag = CompoundTag::create();
 		$componentsTag = CompoundTag::create();
@@ -218,13 +291,8 @@ final class CustomiesBlockFactory {
 		GlobalBlockStateHandlers::getDeserializer()->map($identifier, $deserializer);
 		// Registers the block to creative inventory
 		CreativeInventoryInfo::registerCreativeInfo($block, $creativeInfo);
-		$this->blockPaletteEntries[] = new BlockPaletteEntry($identifier, new CacheableNbt($nbtTag));
+		$this->definitions[$identifier] = new BlockPaletteEntry($identifier, new CacheableNbt($nbtTag));
+		$this->blockPaletteEntries = null;
 		$this->blockFuncs[$identifier] = [$blockFunc, $serializer, $deserializer];
-
-		$i = count($this->blockPaletteEntries) - 1;
-		$entry = $this->blockPaletteEntries[$i];
-		$root = clone $entry->getStates()->getRoot();
-		$root->setTag("vanilla_block_data", CompoundTag::create()->setInt("block_id", 10000 + $i));
-		$this->blockPaletteEntries[$i] = new BlockPaletteEntry($entry->getName(), new CacheableNbt($root));
 	}
 }

@@ -15,9 +15,9 @@ try{
 		if(proc_close($process) !== 0){ throw new RuntimeException("Restart $cycle failed:\n$output\n$errors"); }
 		if(!str_contains($output, 'PASS')){ throw new RuntimeException('Fixture did not finish'); }
 	}
-	echo "Restart regression passed: 16 fresh processes; changed type IDs/order; saved slots/NBT/states, block-item fallback, stale registry packets and wire inventory round trips.\n";
+	echo "Restart regression passed: 16 fresh processes; changed type IDs/order with unchanged network IDs; saved slots/NBT/states, block-item fallback, stale registry packets and wire inventory round trips.\n";
 }finally{
 	// Only these exact files are created by this test.
-	foreach(['inventory.nbt', 'ids.json'] as $file){ if(is_file($directory . '/' . $file)){ unlink($directory . '/' . $file); } }
+	foreach(['inventory.nbt', 'ids.json', 'network-ids.json'] as $file){ if(is_file($directory . '/' . $file)){ unlink($directory . '/' . $file); } }
 	rmdir($directory);
 }

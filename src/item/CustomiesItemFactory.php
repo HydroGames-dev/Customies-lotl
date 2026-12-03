@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace customiesdevs\customies\item;
 
 use Closure;
+use customiesdevs\customies\network\ItemNetworkIds;
 use customiesdevs\customies\util\NBT;
 use customiesdevs\customies\util\RegistrationGuard;
 use InvalidArgumentException;
@@ -21,6 +22,7 @@ use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\world\format\io\GlobalItemDataHandlers;
 use ReflectionClass;
+use function array_filter;
 use function array_values;
 
 final class CustomiesItemFactory {
@@ -71,6 +73,10 @@ final class CustomiesItemFactory {
 
 	/** @var array<string, ItemTypeEntry> */
 	private array $itemTableEntries = [];
+	/** @var array<string, true> Items other servers behind the proxy register; this server only sends their definitions. */
+	private array $networkOnly = [];
+	/** @var array<string, int> Network IDs fixed by plan(); other identifiers keep clear of them. */
+	private array $plannedIds = [];
 
 	/**
 	 * Get a custom item from its identifier. An exception will be thrown if the item is not registered.
@@ -97,14 +103,22 @@ final class CustomiesItemFactory {
 		return array_values($this->itemTableEntries);
 	}
 
-	/** Validate before changing any global registries. Block registration uses this too. @internal */
-	public function assertCanRegister(string $identifier, int $networkId): void {
+	/** Whether $identifier is only sent to clients for another server behind the proxy. */
+	public function isNetworkOnly(string $identifier): bool {
+		return isset($this->networkOnly[$identifier]);
+	}
+
+	/**
+	 * Validate before changing any global registries. Block registration uses this too. $networkId is checked when
+	 * given; Customies chooses network IDs itself (see ItemNetworkIds). @internal
+	 */
+	public function assertCanRegister(string $identifier, ?int $networkId = null): void {
 		RegistrationGuard::assertOpen($identifier);
 		RegistrationGuard::validateIdentifier($identifier);
 		if(StringToItemParser::getInstance()->parse($identifier) !== null){
 			throw new InvalidArgumentException("Item '$identifier' already has a parser alias. Check duplicate content plugins before registering it.");
 		}
-		if($networkId < -32768 || $networkId > 32767){
+		if($networkId !== null && ($networkId < -32768 || $networkId > 32767)){
 			throw new InvalidArgumentException("Item '$identifier' has network ID $networkId outside the signed 16-bit registry range.");
 		}
 		foreach(TypeConverter::getInstance()->getItemTypeDictionary()->getEntries() as $entry){
@@ -112,6 +126,74 @@ final class CustomiesItemFactory {
 				throw new InvalidArgumentException("Item '$identifier' conflicts with registered item '{$entry->getStringId()}' (network ID {$entry->getNumericId()}). Allocate a unique type ID.");
 			}
 		}
+	}
+
+	/** The network ID $identifier gets now: its planned ID, else its hash slot or the next free one. */
+	private function allocateNetworkId(string $identifier): int {
+		$dictionary = TypeConverter::getInstance()->getItemTypeDictionary();
+		$planned = $this->plannedIds[$identifier] ?? null;
+		$reserved = array_flip($this->plannedIds);
+		return ItemNetworkIds::next($planned ?? ItemNetworkIds::preferred($identifier), static function(int $id) use ($dictionary, $reserved, $identifier): bool {
+			if(isset($reserved[$id]) && $reserved[$id] !== $identifier){ return true; }
+			try {
+				$dictionary->fromIntId($id);
+				return true;
+			} catch(\InvalidArgumentException){
+				return false;
+			}
+		});
+	}
+
+	/**
+	 * Reassigns every custom network ID from the sorted set of custom identifiers (see ItemNetworkIds::plan()), so
+	 * servers with the same content send the same IDs whatever order it registered in. Customies calls this once at
+	 * startup, before any client joins; workers receive the result. Returns identifier => network ID. @internal
+	 * @param array<string, int>|null $plan a plan computed elsewhere (async workers), or null to compute it here
+	 * @return array<string, int>
+	 */
+	public function planNetworkIds(?array $plan = null): array {
+		if($plan === null){
+			$vanilla = [];
+			foreach(TypeConverter::getInstance()->getItemTypeDictionary()->getEntries() as $entry){
+				if(!isset($this->itemTableEntries[$entry->getStringId()])){ $vanilla[$entry->getNumericId()] = true; }
+			}
+			$plan = ItemNetworkIds::plan(array_keys($this->itemTableEntries), static fn(int $id): bool => isset($vanilla[$id]));
+		}
+		$this->plannedIds = $plan;
+		$replacements = [];
+		foreach($this->itemTableEntries as $identifier => $entry){
+			$id = $plan[$identifier] ?? null;
+			if($id === null || $id === $entry->getNumericId()){ continue; }
+			$replacements[$identifier] = self::withNetworkId($entry, $id);
+		}
+		if($replacements !== []){
+			$this->replaceInDictionary($replacements);
+			foreach($replacements as $identifier => $entry){ $this->itemTableEntries[$identifier] = $entry; }
+		}
+		return $plan;
+	}
+
+	/**
+	 * Adds the client definition of an item another server behind the proxy registers. Players never hold it here;
+	 * it is sent so that a client which joins this server first knows the item on the others. @internal
+	 */
+	public function registerNetworkItem(string $identifier, bool $componentBased, int $version, CompoundTag $nbt): void {
+		RegistrationGuard::validateIdentifier($identifier);
+		if(isset($this->itemTableEntries[$identifier])){ throw new InvalidArgumentException("Item already registered: " . $identifier); }
+		$entry = self::withNetworkId(new ItemTypeEntry($identifier, 0, $componentBased, $version, new CacheableNbt($nbt)), $this->allocateNetworkId($identifier));
+		$this->replaceInDictionary([$identifier => $entry]);
+		$this->itemTableEntries[$identifier] = $entry;
+		$this->networkOnly[$identifier] = true;
+	}
+
+	/** A copy of $entry under network ID $id; component NBT carries the ID too. */
+	private static function withNetworkId(ItemTypeEntry $entry, int $id): ItemTypeEntry {
+		$nbt = $entry->getComponentNbt()->getRoot();
+		if($nbt->getTag('id') !== null){
+			$nbt = clone $nbt;
+			$nbt->setInt('id', $id);
+		}
+		return new ItemTypeEntry($entry->getStringId(), $id, $entry->isComponentBased(), $entry->getVersion(), new CacheableNbt($nbt));
 	}
 
 	/**
@@ -135,8 +217,9 @@ final class CustomiesItemFactory {
 		if(!$item instanceof Item){
 			throw new InvalidArgumentException("Class returned from closure is not a Item");
 		}
-		$itemId = $item->getTypeId();
-		$this->assertCanRegister($identifier, $itemId);
+		$this->assertCanRegister($identifier);
+		// The client's ID comes from the identifier, not PocketMine's type ID, so it is the same on every server.
+		$itemId = $this->allocateNetworkId($identifier);
 		// Build before mapping, so malformed component data cannot leave a half-registered item.
 		$nbt = $this->createItemNbt($item, $identifier, $itemId, $creativeInfo);
 
@@ -156,8 +239,8 @@ final class CustomiesItemFactory {
 			$componentBased ? 1 : 0,
 			new CacheableNbt($nbt)
 		);
+		$this->replaceInDictionary([$identifier => $entry]);
 		$this->itemTableEntries[$identifier] = $entry;
-		$this->registerCustomItemMapping($identifier, $itemId, $entry);
 	}
 
 	/**
@@ -220,30 +303,36 @@ final class CustomiesItemFactory {
 	}
 
 	/**
-	 * Registers a custom item ID to the required mappings in the global ItemTypeDictionary instance.
-	 * This allows the item to be recognized and used within the game.
-	 * @param string $identifier The string identifier for the item, usually in the format "namespace:item_name"
-	 * @param int $itemId The numerical ID to be assigned to the item
-	 * @param ItemTypeEntry $entry The ItemTypeEntry instance representing the item
+	 * Maps custom entries into the host's ItemTypeDictionary, replacing earlier mappings of the same identifiers. All
+	 * old IDs are released before new ones are claimed, so two entries can swap IDs.
+	 * @param array<string, ItemTypeEntry> $entries identifier => entry
 	 */
-	private function registerCustomItemMapping(string $identifier, int $itemId, ItemTypeEntry $entry): void {
+	private function replaceInDictionary(array $entries): void {
 		$dictionary = TypeConverter::getInstance()->getItemTypeDictionary();
 		$reflection = new ReflectionClass($dictionary);
-
 		$intToString = $reflection->getProperty("intToStringIdMap");
+		$stringToInt = $reflection->getProperty("stringToIntMap");
+		$itemTypes = $reflection->getProperty("itemTypes");
 		/** @var array<int, string> $intToStringValue */
 		$intToStringValue = $intToString->getValue($dictionary);
-		$intToString->setValue($dictionary, $intToStringValue + [$itemId => $identifier]);
-
-		$stringToInt = $reflection->getProperty("stringToIntMap");
-		 /** @var array<string, int> $stringToIntValue */
+		/** @var array<string, int> $stringToIntValue */
 		$stringToIntValue = $stringToInt->getValue($dictionary);
-		$stringToInt->setValue($dictionary, $stringToIntValue + [$identifier => $itemId]);
-
-		$itemTypes = $reflection->getProperty("itemTypes");
-		 /** @var ItemTypeEntry[] $itemTypesValue */
+		/** @var ItemTypeEntry[] $itemTypesValue */
 		$itemTypesValue = $itemTypes->getValue($dictionary);
-		$itemTypesValue[] = $entry;
+
+		foreach($entries as $identifier => $entry){
+			$old = $stringToIntValue[$identifier] ?? null;
+			if($old !== null && ($intToStringValue[$old] ?? null) === $identifier){ unset($intToStringValue[$old]); }
+		}
+		foreach($entries as $identifier => $entry){
+			$intToStringValue[$entry->getNumericId()] = $identifier;
+			$stringToIntValue[$identifier] = $entry->getNumericId();
+		}
+		$itemTypesValue = array_values(array_filter($itemTypesValue, static fn(ItemTypeEntry $e): bool => !isset($entries[$e->getStringId()])));
+		foreach($entries as $entry){ $itemTypesValue[] = $entry; }
+
+		$intToString->setValue($dictionary, $intToStringValue);
+		$stringToInt->setValue($dictionary, $stringToIntValue);
 		$itemTypes->setValue($dictionary, $itemTypesValue);
 	}
 
@@ -255,16 +344,16 @@ final class CustomiesItemFactory {
 	 */
 	public function registerBlockItem(string $identifier, Block $block): void {
 		if(isset($this->itemTableEntries[$identifier])){ throw new InvalidArgumentException("Item already registered: " . $identifier); }
-		$itemId = $block->getIdInfo()->getBlockTypeId();
-		$this->assertCanRegister($identifier, $itemId);
+		$this->assertCanRegister($identifier);
+		$itemId = $this->allocateNetworkId($identifier);
 		// Some plugin inventories retain only Name/meta/NBT instead of a Block tag.
 		// Native full block-state data still goes through the block deserializer.
 		GlobalItemDataHandlers::getDeserializer()->map($identifier, static fn() => $block->asItem());
 		StringToItemParser::getInstance()->registerBlock($identifier, fn() => clone $block);
 		$entry = new ItemTypeEntry($identifier, $itemId, false, 2, new CacheableNbt(CompoundTag::create()));
 
+		$this->replaceInDictionary([$identifier => $entry]);
 		$this->itemTableEntries[$identifier] = $entry;
-		$this->registerCustomItemMapping($identifier, $itemId, $entry);
 
 		$blockItemIdMap = BlockItemIdMap::getInstance();
 		$reflection = new ReflectionClass($blockItemIdMap);

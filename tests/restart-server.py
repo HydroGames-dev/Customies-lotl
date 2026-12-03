@@ -7,6 +7,7 @@ parser.add_argument('host', type=Path)
 parser.add_argument('--php', default='php')
 parser.add_argument('--cycles', type=int, default=12)
 parser.add_argument('--hashed-ids', action='store_true', help='enable network.block-network-ids-are-hashes (Axolotl 5.52.0+)')
+parser.add_argument('--network-folder', action='store_true', help='share a network registry folder with a simulated peer server behind a proxy')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 host = args.host.resolve()
@@ -23,6 +24,15 @@ builder = data/'build-probe.php'
 # One class per file, as in a real plugin: async workers autoload the block class when they register custom blocks.
 builder.write_text('<?php\n$p = new Phar($argv[1]); $p->setStub("<?php __HALT_COMPILER();"); $p->addFromString("plugin.yml", "name: RestartProbe\\nmain: customiesdevs\\\\restarttest\\\\RestartProbe\\nsrc-namespace-prefix: customiesdevs\\\\restarttest\\nversion: 1.0.0\\napi: 5.51.0\\ndepend: [Customies-Axolotl, CustomiesShowcase]\\n"); foreach(glob($argv[2] . "/*.php") as $file){ $p->addFile($file, "src/" . basename($file)); }', encoding='utf-8')
 subprocess.run([php, '-dphar.readonly=0', str(builder), str(data/'plugins/RestartProbe.phar'), str(root/'tests/restart-probe')], check=True, capture_output=True)
+if args.network_folder:
+    # Another server behind the same proxy, with content this server does not register (tests/proxy-node.php).
+    (data/'network').mkdir()
+    spec = {'name': 'peer', 'folder': str(data/'network'), 'hashed': args.hashed_ids, 'reverse': False, 'shift': 0,
+            'content': ['proxy:item_1', 'proxy:item_360', 'proxy:wand', 'proxy:lamp', 'proxy:pillar', 'proxy:b_rune', 'proxy:b_slab']}
+    subprocess.run([php, str(root/'tests/proxy-node.php'), str(host), json.dumps(spec), str(data/'peer.json')], check=True, capture_output=True)
+    # pocketmine.yml keeps plugins.legacy-data-dir at its default (true): plugin data lives next to the phars.
+    (data/'plugins/Customies-Axolotl').mkdir()
+    (data/'plugins/Customies-Axolotl/config.yml').write_text('network-registry:\n  folder: '+json.dumps(str(data/'network'))+'\n  server-name: restart\n', encoding='utf-8')
 print('Isolated restart test data:', data, flush=True)
 for cycle in range(args.cycles):
     # Explicit plugin path: Axolotl's default is relative to cwd, not --data.
@@ -35,4 +45,4 @@ for cycle in range(args.cycles):
     if json.loads((data/'restart-cycle.json').read_text()) != cycle+1:
         raise RuntimeError('Probe did not commit cycle result')
     print(f'PASS server process {cycle+1}/{args.cycles}', flush=True)
-print('Native server restart regression passed'+(' with hashed block network IDs' if args.hashed_ids else '')+'; no Bedrock client was connected. Logs:', data)
+print('Native server restart regression passed'+(' with hashed block network IDs' if args.hashed_ids else '')+(' and a shared network registry folder' if args.network_folder else '')+'; no Bedrock client was connected. Logs:', data)

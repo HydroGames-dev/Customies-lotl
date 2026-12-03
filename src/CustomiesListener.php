@@ -19,6 +19,16 @@ use function count;
 
 final class CustomiesListener implements Listener {
 
+	/**
+	 * Experiments every client needs. "data_driven_items" is required for custom blocks to render in-game; without it
+	 * custom blocks appear as the UPDATE texture block. A proxy that serves its own resource pack stack must add them
+	 * too (see proxy/waterdogpe).
+	 */
+	public const EXPERIMENTS = [
+		"data_driven_items" => true,
+		"upcoming_creator_features" => true
+	];
+
 	/** @var BlockPaletteEntry[] */
 	private array $cachedBlockPalette = [];
 	private int $cachedPaletteSize = -1;
@@ -33,12 +43,7 @@ final class CustomiesListener implements Listener {
 	private array $cachedItems = [];
 
 	public function __construct() {
-		$this->experiments = new Experiments([
-			// "data_driven_items" is required for custom blocks to render in-game.
-			// With this disabled, custom blocks will appear as the UPDATE texture block.
-			"data_driven_items" => true,
-			"upcoming_creator_features" => true
-		], true);
+		$this->experiments = new Experiments(self::EXPERIMENTS, true);
 	}
 
 	/** @priority HIGHEST */

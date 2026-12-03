@@ -8,6 +8,7 @@ use customiesdevs\customies\block\CustomiesBlockFactory;
 use customiesdevs\customies\block\states\BlockStates;
 use customiesdevs\customies\entity\CustomiesEntityFactory;
 use customiesdevs\customies\item\CustomiesItemFactory;
+use customiesdevs\customies\network\NetworkRegistry;
 use customiesdevs\customies\network\RuntimeCompatibility;
 
 final class Diagnostics {
@@ -24,7 +25,11 @@ final class Diagnostics {
 			'custom_block_states' => $blocks === [] ? 0 : count(BlockPalette::getInstance()->getCustomStates()),
 			'custom_item_entries' => count(CustomiesItemFactory::getInstance()->getItemTableEntries()),
 			'identifier_fingerprint' => hash('sha256', json_encode($identifiers, JSON_THROW_ON_ERROR)),
-			'custom_entities' => count(CustomiesEntityFactory::getInstance()->getRegisteredIdentifiers())
+			'custom_entities' => count(CustomiesEntityFactory::getInstance()->getRegisteredIdentifiers()),
+			// What a client receives at login; servers behind one proxy (WaterdogPE) must report the same value.
+			'network_fingerprint' => NetworkRegistry::fingerprint(),
+			'network_only_blocks' => count(array_filter($blocks, static fn($entry): bool => CustomiesBlockFactory::getInstance()->isNetworkOnly($entry->getName()))),
+			'network_only_items' => count(array_filter(CustomiesItemFactory::getInstance()->getItemTableEntries(), static fn($entry): bool => CustomiesItemFactory::getInstance()->isNetworkOnly($entry->getStringId())))
 		];
 	}
 

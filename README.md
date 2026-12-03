@@ -21,6 +21,11 @@ limits follow the host's Minecraft version; see the
 [Bedrock version support record](docs/bedrock-version-support.md). The host handles protocol negotiation. This library does not translate
 arbitrary protocols or run behavior-pack JavaScript, and registers no in-game commands.
 
+Behind WaterdogPE every server must send the same custom definitions; see
+[Running behind WaterdogPE](docs/proxy.md) for the checklist, the shared
+`network-registry` folder for servers with different content, and the
+[WaterdogPE plugin](proxy/waterdogpe/README.md).
+
 Register content in `onLoad()` before inventories or worlds using it are read. Keep event listeners and world-dependent work in `onEnable()`.
 Install the matching resource pack, restart and reconnect after definitions change.
 See the [compatibility matrix](https://hydrogames-dev.github.io/Customies-lotl/protocol-updates.html)

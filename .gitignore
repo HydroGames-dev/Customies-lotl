@@ -7,3 +7,4 @@ website/__pycache__/
 website/preview/
 website/node_modules/
 tests/__pycache__/
+proxy/waterdogpe/build/

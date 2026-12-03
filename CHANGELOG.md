@@ -4,6 +4,57 @@ Version history for this repository's published documentation branch. Library,
 website and example-plugin changes are identified separately. A passing host test
 does not establish Bedrock client rendering or prediction compatibility.
 
+## 1.12.0 · Unreleased
+
+**Areas:** library, tools, website, compatibility
+
+### Fixed
+
+- Custom items and blocks behind WaterdogPE and other Bedrock proxies. The proxy
+  gives the client the custom block definitions and item registry of the first
+  server only. Item network IDs were PocketMine type IDs and `block_id` values
+  followed registration order, so servers with the same content but a different
+  plugin load order, or another plugin adding items first, sent other IDs; after a
+  server switch items showed as other items and blocks as other blocks. Item network
+  IDs now come from the identifier (FNV-1a slot between 8192 and 32767, assigned
+  over the sorted identifier set so hash collisions resolve the same way on every
+  server), and `block_id` and the StartGame definition order follow the client
+  palette order. Async workers receive the main thread's final item IDs.
+
+### Added
+
+- `network-registry` in a new `config.yml`: servers with different content share a
+  folder, write their own definitions there and send the other servers' blocks and
+  items as client-only content, so every server sends the same definitions.
+  Unreadable, foreign-protocol and other-mode files are skipped with a warning.
+- A network fingerprint, logged at startup and reported as
+  `Diagnostics::report()['network_fingerprint']` with `network_only_blocks` and
+  `network_only_items`. Servers behind one proxy must report the same value.
+- Customies logs once when players join through WaterdogPE (`use_login_extras`).
+- `proxy/waterdogpe`: a WaterdogPE plugin that adds the Customies experiments to the
+  proxy's resource pack stack and logs custom block definition differences when a
+  player switches server.
+- [Running behind WaterdogPE](docs/proxy.md), also on the website.
+- `tests/proxy.php` runs several servers as separate processes in offset and hashed
+  mode; `tests/restart-server.py --network-folder` checks async workers with
+  imported content. Both run in CI, which also compiles the WaterdogPE plugin.
+
+### Migration
+
+- Custom item network IDs change once. Saved items use string identifiers and are
+  unaffected; plugins that built packets from `Item::getTypeId()` for custom items
+  must use `TypeConverter`'s item dictionary instead.
+- Every server behind one proxy must run this version.
+
+### Verification
+
+`tests/proxy.php` and the server restart test, with and without `--network-folder`,
+pass on Axolotl 5.51.3 and the 1.26.70 development branch (offsets) and on 5.52.0 and
+stable 26.60 (offsets and hashed). Sorting item IDs by registration order, numbering
+`block_id` by registration order, or leaving out the imported states or item IDs on
+async workers makes them fail. WaterdogPE and a Bedrock client were not run; the
+proxy plugin is compiled against WaterdogPE 2.0.4's API only.
+
 ## 1.11.0 · 2026-12-03
 
 **Areas:** library, showcase, tools, website, compatibility

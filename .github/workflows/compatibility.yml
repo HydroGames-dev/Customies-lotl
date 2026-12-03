@@ -2,9 +2,9 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'resources/**', 'proxy/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'resources/**', 'proxy/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:
@@ -74,6 +74,13 @@ jobs:
       - name: Server restarts with hashed block network IDs on every async worker
         if: matrix.hashed
         run: python3 tests/restart-server.py .compat/host --cycles 2 --hashed-ids
+      - name: Server restarts with hashed block network IDs and a shared network registry folder
+        if: matrix.hashed
+        run: python3 tests/restart-server.py .compat/host --cycles 2 --hashed-ids --network-folder
+      - name: Servers behind one proxy (WaterdogPE) send identical registries
+        run: php tests/proxy.php .compat/host
+      - name: Server restarts with a shared network registry folder on every async worker
+        run: python3 tests/restart-server.py .compat/host --cycles 2 --network-folder
       - name: Mojang 26.60 components and command removal
         run: php tests/mc2660.php .compat/host
       - name: Bedrock version gates
@@ -94,3 +101,23 @@ jobs:
           php website/check-php.php .compat/host .compat/authoring.json
           node website/migration.test.cjs --fixtures .compat/migration.json
           php website/check-migration.php .compat/host .compat/migration.json
+
+  waterdogpe-plugin:
+    runs-on: ubuntu-22.04
+    name: WaterdogPE companion plugin / Java 17
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Download pinned WaterdogPE 2.0.4 snapshot (protocol 2225 / 26.60)
+        run: |
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/waterdog.jar" https://repo.waterdog.dev/snapshots/dev/waterdog/waterdogpe/waterdog/2.0.4-SNAPSHOT/waterdog-2.0.4-20261105.080012-156.jar
+          echo "1f10bbe4ba32b0cd11289ed3bf45d46c8d23803f  $RUNNER_TEMP/waterdog.jar" | sha1sum --check
+      - name: Compile against the WaterdogPE API
+        run: proxy/waterdogpe/build.sh "$RUNNER_TEMP/waterdog.jar" "$RUNNER_TEMP/CustomiesProxy.jar"
+      - name: Block definition comparison
+        run: |
+          javac -Xlint:all -Werror -d "$RUNNER_TEMP/test" proxy/waterdogpe/src/customiesdevs/customies/proxy/BlockDefinitions.java proxy/waterdogpe/test/BlockDefinitionsTest.java
+          java -cp "$RUNNER_TEMP/test" BlockDefinitionsTest

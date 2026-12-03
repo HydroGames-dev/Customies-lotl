@@ -76,9 +76,12 @@ independent servers against the same isolated world and player-data directory.
 It reloads a real chest tile and a placed custom block through the native world
 provider, reads/writes a synthetic player's data through
 `DatFilePlayerDataProvider`, checks all Showcase definitions and the actual packet
-event, and checks that every async worker translates the placed custom block to the
-main thread's network ID before shutting down cleanly. With `--hashed-ids` the
-servers run Axolotl 5.52.0's `network.block-network-ids-are-hashes`. It never uses the
+event, and checks that every async worker translates the placed custom block and a
+vanilla chest to the main thread's network IDs, holds the same palette and uses the
+same custom item network IDs before shutting down cleanly. With `--hashed-ids` the
+servers run Axolotl 5.52.0's `network.block-network-ids-are-hashes`. With
+`--network-folder` a simulated peer server behind a proxy writes its registry file
+first, and the servers import its blocks and items (see [proxy guide](proxy.md)). It never uses the
 operator's world. The probe keeps one class per file because async workers autoload
 the block class when they register custom blocks.
 The temporary directory and per-cycle logs are printed and retained for review.

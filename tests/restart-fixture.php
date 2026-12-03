@@ -55,6 +55,14 @@ foreach($registrations as $name){
 ksort($ids);
 if($cycle > 0){ verify(json_decode(file_get_contents($directory . '/ids.json'), true, flags: JSON_THROW_ON_ERROR) !== $ids, 'Fixture must change runtime IDs between restarts'); }
 file_put_contents($directory . '/ids.json', json_encode($ids, JSON_THROW_ON_ERROR));
+// Client network IDs come from the identifiers, so they survive changed type IDs and registration order. Servers
+// behind a proxy rely on this: the client keeps the first server's item registry.
+$factory->planNetworkIds();
+$networkIds = [];
+foreach($factory->getItemTableEntries() as $entry){ $networkIds[$entry->getStringId()] = $entry->getNumericId(); }
+ksort($networkIds);
+if($cycle > 0){ verify(json_decode(file_get_contents($directory . '/network-ids.json'), true, flags: JSON_THROW_ON_ERROR) === $networkIds, 'Network IDs must not change with type IDs or registration order'); }
+file_put_contents($directory . '/network-ids.json', json_encode($networkIds, JSON_THROW_ON_ERROR));
 
 $nbt = new BigEndianNbtSerializer();
 if($cycle === 0){
@@ -130,10 +138,10 @@ $replacement->setPackets([ItemRegistryPacket::create([$other, $stale])]);
 $listener->onDataPacketSend($replacement);
 verify(in_array($other, $replacement->getPackets()[0]->getEntries(), true) && !in_array($foreign, $replacement->getPackets()[0]->getEntries(), true), 'Same-size item snapshot changes invalidate cache');
 try{
-	\customiesdevs\customies\network\ItemRegistryBuilder::build([new ItemTypeEntry('foreign:conflict', $ids['restart:wand'], false, 0, new CacheableNbt(CompoundTag::create()))], $factory->getItemTableEntries());
+	\customiesdevs\customies\network\ItemRegistryBuilder::build([new ItemTypeEntry('foreign:conflict', $networkIds['restart:wand'], false, 0, new CacheableNbt(CompoundTag::create()))], $factory->getItemTableEntries());
 	throw new LogicException('Accepted conflicting numeric IDs');
 }catch(UnexpectedValueException){}
-$conflictPacket = ItemRegistryPacket::create([new ItemTypeEntry('foreign:conflict', $ids['restart:wand'], false, 0, new CacheableNbt(CompoundTag::create()))]);
+$conflictPacket = ItemRegistryPacket::create([new ItemTypeEntry('foreign:conflict', $networkIds['restart:wand'], false, 0, new CacheableNbt(CompoundTag::create()))]);
 $conflictEvent = new DataPacketSendEvent([], [$conflictPacket]);
 $listener->onDataPacketSend($conflictEvent);
 verify($conflictEvent->isCancelled(), 'Conflicting plugin snapshot cancels login without throwing into the server event loop');

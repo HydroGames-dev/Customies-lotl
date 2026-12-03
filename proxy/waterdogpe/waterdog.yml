@@ -1,0 +1,4 @@
+name: CustomiesProxy
+version: 1.0.0
+author: CustomiesDevs
+main: customiesdevs.customies.proxy.CustomiesProxy
