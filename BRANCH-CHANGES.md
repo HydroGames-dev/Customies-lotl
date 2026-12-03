@@ -34,9 +34,9 @@ keep both sides.
 
 ## Changes only on this branch
 
-### Preview data (`0c17c03`, this session)
+### Preview data (`0c17c03`)
 
-You chose this branch to track the newest preview data: Axolotl's
+This branch tracks the newest preview data: Axolotl's
 `bedrock-1.26.70` branch (protocol 2259) and Mojang's 1.26.70 and 1.27.0.20 preview
 schemas.
 
@@ -67,13 +67,13 @@ vanilla block sends it.
 
 | Change | Why |
 | --- | --- |
-| Added `BRANCH-CHANGES.md` | You asked for a list of every change on each branch with the reason for it, kept in that branch |
+| Added `BRANCH-CHANGES.md` | One place per branch that lists every change on it and the reason for it |
 
 ## Not on this branch
 
 Multi-version hosts, WaterdogPE support, custom entities and recipe helpers.
 
-## Shared: the 1.11.0 update (made in this session)
+## Shared: the 1.11.0 update
 
 Commits `8fa5053` to `8540d64` on `claude/customies-bedrock-updates-38f3t5`. Every
 branch except `master` and `feat/block-traits-presets` contains them.
@@ -83,7 +83,7 @@ branch except `master` and `feat/block-traits-presets` contains them.
 | **Hashed block network IDs.** `BlockPalette` writes the FNV-1a hash of each block state when Axolotl 5.52.0 runs with `network.block-network-ids-are-hashes`, and palette offsets otherwise. IDs are worked out before anything is written; a hash collision stops registration with both state names and leaves the palette unchanged | In hashed mode Customies still wrote offsets, so custom blocks, and every vanilla block sorted after them, showed as the wrong block |
 | `tools/doctor.php` reports `block_network_ids` (`hashed` or `offsets`) | So server owners can check the mode before turning hashed IDs on |
 | `tests/hashed-ids.php` compares every custom and vanilla state with a hash computed independently, the way the client does | Proves the fix. It fails on the old `BlockPalette` and skips on hosts before 5.52.0 |
-| **Showcase textures.** Block faces now take the part of the texture that matches their position (2,193 faces), overlapping same-facing faces were removed (36 models), the glow flower uses crossed planes, and held item and armor rigs map one texel per model pixel. Resource pack and Showcase 1.6.0 | You reported glitchy textures. The causes were faces stretching a whole 16×16 texture over part of a block, faces in the same plane flickering (z-fighting) and a smeared texel column. Textures are unchanged; only the models are |
+| **Showcase textures.** Block faces now take the part of the texture that matches their position (2,193 faces), overlapping same-facing faces were removed (36 models), the glow flower uses crossed planes, and held item and armor rigs map one texel per model pixel. Resource pack and Showcase 1.6.0 | Textures looked glitchy in game. The causes were faces stretching a whole 16×16 texture over part of a block, faces in the same plane flickering (z-fighting) and a smeared texel column. Textures are unchanged; only the models are |
 | **Held items and armor.** Staff gear, frost blade guard, leggings, boots and chestplate shoulder pads no longer share face planes | Those faces flickered in hand and on the body |
 | `examples/CustomiesShowcase/tests/verify_assets.py` fails on stretched UVs, UVs outside the texture, coplanar faces and size mismatches | So the same problems cannot come back unnoticed |
 | `ItemVisualComponent` sends each material's `face_dimming` and `isotropic` flags | They were ignored; every material got face dimming only |
@@ -99,7 +99,7 @@ restarts. No Bedrock client was connected.
 
 ## Shared: earlier work from `feat/block-traits-presets`
 
-These commits were made before this session and are committed under the repository
+These commits predate the 1.11.0 update and are committed under the repository
 owner's name. Every branch except `master` contains them. Reasons come from the
 changelog where it gives one; the commits before 1.6.0 have titles only, so for those
 the table gives their purpose.
