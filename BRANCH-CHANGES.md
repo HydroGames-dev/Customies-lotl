@@ -32,6 +32,11 @@ their own website page, so combining two of them conflicts in `CHANGELOG.md`,
 `README.md`, `website/build.py` and the CI workflow. Those conflicts are additive:
 keep both sides.
 
+Each branch has an example plugin under `examples/`: `CustomiesShowcase` (main code,
+on every branch), `CustomiesMultiVersion`, `CustomiesNetwork`, `CustomiesEntities`,
+`CustomiesRecipes` and `CustomiesPreview`. The website's Changelog wiki explains every
+change on every branch.
+
 ## Changes only on this branch
 
 ### WaterdogPE support (`2463900`)
@@ -60,6 +65,28 @@ plugin is compiled against the WaterdogPE 2.0.4 API only.
 | Change | Why |
 | --- | --- |
 | Same link and workflow changes as `cb324c6` on `feat/ai-made` | Keeps links pointing at the main branch after the rename |
+
+### Example plugin: CustomiesNetwork (`ced4540`)
+
+`examples/CustomiesNetwork` is one plugin for three servers behind WaterdogPE.
+
+| Change | Why |
+| --- | --- |
+| `content-set` in `config.yml` picks lobby, survival or minigames. All three share `hub_stone`, `route_sign` (4 cardinal states), `travel_ticket` and `network_compass`; each adds its own (`welcome_lamp` with a bool state, `score_panel` with a 0-3 range) | Servers behind one proxy usually differ in content; this is the case the network registry folder solves |
+| Writes `network-report.json` after startup; `/cnet info` and `/cnet kit` | Lets admins compare servers |
+| `servers/`: per-server Customies and plugin config, `server.properties` lines, WaterdogPE settings (`servers`, `use_login_extras`, packs) and `resource_packs.yml` | Ready-to-copy setup |
+| `tools/check_network.py` prints each server's fingerprint and IDs and lists every mismatch (exit 0 match, 1 mismatch, 2 missing report) | Finds the servers that need a restart |
+| `tests/servers.py` starts three real servers on `--port`, `--port`+1 and `--port`+2 and restarts them until the fingerprints converge, then covers content added later, a retired server, running without the folder and the `plugin_data` layout; CI step | Proves the folder works with real processes |
+| `tests/restart-server.py` gains `--port` | Lets the example and restart tests run side by side |
+
+### `Diagnostics::inspect()` for client-only blocks (`119359d`)
+
+| Change | Why |
+| --- | --- |
+| `inspect()` describes a block imported from another server: `network_only: true`, `class: null` and the states read from its definition. Items and local blocks gain `network_only` too | It threw `Custom block ... is not registered` for such blocks. Found while building the example; `tests/proxy.php` now checks it |
+
+Tested on Axolotl 5.51.3, 5.52.0, stable and `bedrock-1.26.70` (offsets, and hashed
+where supported). WaterdogPE and a Bedrock client were not run.
 
 ### Stray WaterdogPE jar removed
 
