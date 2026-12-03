@@ -30,6 +30,8 @@ does not establish Bedrock client rendering or prediction compatibility.
 - A network fingerprint, logged at startup and reported as
   `Diagnostics::report()['network_fingerprint']` with `network_only_blocks` and
   `network_only_items`. Servers behind one proxy must report the same value.
+  `Diagnostics::inspect()` gains `network_only`; for another server's block it reads
+  the states from the block's definition and returns `class: null`.
 - Customies logs once when players join through WaterdogPE (`use_login_extras`).
 - `proxy/waterdogpe`: a WaterdogPE plugin that adds the Customies experiments to the
   proxy's resource pack stack and logs custom block definition differences when a

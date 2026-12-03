@@ -20,6 +20,7 @@ use customiesdevs\customies\item\ItemComponents;
 use customiesdevs\customies\item\ItemComponentsTrait;
 use customiesdevs\customies\item\component\MaxStackSizeComponent;
 use customiesdevs\customies\network\NetworkRegistry;
+use customiesdevs\customies\util\Diagnostics;
 use pocketmine\block\{BlockBreakInfo, BlockIdentifier, BlockTypeIds, BlockTypeInfo, Opaque};
 use pocketmine\event\server\DataPacketSendEvent;
 use pocketmine\item\{Item, ItemIdentifier, ItemTypeIds};
@@ -110,6 +111,7 @@ file_put_contents($output, json_encode([
 	'palette' => hash('sha256', implode("\n", $palette)),
 	'custom_states' => $custom,
 	'network_only' => $networkOnly,
+	'inspect' => array_combine(array_keys($sentBlocks), array_map(static fn(string $name): array => Diagnostics::inspect($name), array_keys($sentBlocks))),
 	'type_ids' => $typeIds,
 	'hashed' => BlockPalette::usesHashedNetworkIds()
 ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));

@@ -105,13 +105,16 @@ try {
 		check(count($a2['blocks']) === 4 && count($a2['items']) === 9, "$mode: the union must hold 4 blocks and 9 items, got " . count($a2['blocks']) . '/' . count($a2['items']));
 		check($a2['network_only'] === ['blocks' => ['proxy:b_slab'], 'items' => ['proxy:b_rune', 'proxy:b_slab']], "$mode: lobby's client-only content: " . json_encode($a2['network_only']));
 		check($b2['network_only'] === ['blocks' => ['proxy:a_tile'], 'items' => ['proxy:a_gem', 'proxy:a_tile']], "$mode: survival's client-only content: " . json_encode($b2['network_only']));
+		// Diagnostics::inspect() describes another server's block from its definition, with the same states.
+		check($b2['inspect']['proxy:a_tile']['network_only'] === true && $b2['inspect']['proxy:a_tile']['class'] === null && $a2['inspect']['proxy:a_tile']['network_only'] === false, "$mode: inspect() must mark client-only blocks: " . json_encode($b2['inspect']['proxy:a_tile']));
+		check($b2['inspect']['proxy:a_tile']['states'] !== [] && $b2['inspect']['proxy:a_tile']['states'] === $a2['inspect']['proxy:a_tile']['states'], "$mode: inspect() states of a client-only block: " . json_encode([$a2['inspect']['proxy:a_tile']['states'], $b2['inspect']['proxy:a_tile']['states']]));
 		// Exported files hold local content only, so importing never feeds back.
 		$lobby = json_decode((string) file_get_contents($folder . '/lobby.json'), true);
 		$exported = array_column($lobby['blocks'], 'name');
 		sort($exported);
 		check($exported === ['proxy:a_tile', 'proxy:lamp', 'proxy:pillar'], "$mode: lobby must export exactly its own blocks: " . json_encode($exported));
 		check(!in_array('proxy:b_rune', array_column($lobby['items'], 'name'), true), "$mode: lobby exported an imported item");
-		$checks += 9;
+		$checks += 11;
 
 		// 3. Broken, foreign and mismatched files are ignored with a warning; the server still starts.
 		file_put_contents($folder . '/broken.json', '{"format": 1, "server": "broken"');
