@@ -103,6 +103,14 @@ FACE_DIMS={'north':(0,1),'south':(0,1),'east':(2,1),'west':(2,1),'up':(0,2),'dow
 FACE_AXES={'north':(2,-1),'south':(2,1),'west':(0,-1),'east':(0,1),'down':(1,-1),'up':(1,1)}
 def bounds(c):
     o,s=c['origin'],c['size'];return [min(o[i],o[i]+s[i]) for i in range(3)],[max(o[i],o[i]+s[i]) for i in range(3)]
+def coplanar_overlaps(name,cubes):
+    for i,(t1,lo,hi,c1) in enumerate(cubes):
+        for t2,lo2,hi2,c2 in cubes[i+1:]:
+            if t1!=t2:continue
+            for face,(axis,sign) in FACE_AXES.items():
+                if face not in c1['uv'] or face not in c2['uv']:continue
+                if (hi[axis] if sign>0 else lo[axis])!=(hi2[axis] if sign>0 else lo2[axis]):continue
+                check(not all(min(hi[k],hi2[k])-max(lo[k],lo2[k])>0 for k in range(3) if k!=axis),f'{name}: coplanar {face} faces z-fight')
 faces=0
 for path in sorted((PACK/'models/blocks').glob('*.json')):
     geometry=json.loads(path.read_text())['minecraft:geometry'][0]
@@ -119,22 +127,26 @@ for path in sorted((PACK/'models/blocks').glob('*.json')):
                 check([abs(v) for v in uv['uv_size']]==expected,f'{path.name}: {face} UV {uv["uv_size"]} stretches a {expected} face')
                 for start,size in zip(uv['uv'],uv['uv_size']):check(0<=min(start,start+size) and max(start,start+size)<=16,f'{path.name}: {face} UV leaves the texture')
             if not c.get('rotation'):cubes.append((transform,)+tuple(bounds(c))+(c,))
-    for i,(t1,lo,hi,c1) in enumerate(cubes):
-        for t2,lo2,hi2,c2 in cubes[i+1:]:
-            if t1!=t2:continue
-            for face,(axis,sign) in FACE_AXES.items():
-                if face not in c1['uv'] or face not in c2['uv']:continue
-                if (hi[axis] if sign>0 else lo[axis])!=(hi2[axis] if sign>0 else lo2[axis]):continue
-                check(not all(min(hi[k],hi2[k])-max(lo[k],lo2[k])>0 for k in range(3) if k!=axis),f'{path.name}: coplanar {face} faces z-fight')
+    coplanar_overlaps(path.name,cubes)
 gear=0
 for path in sorted((PACK/'models/entity').glob('*.json')):
     geometry=json.loads(path.read_text())['minecraft:geometry'][0];desc=geometry['description']
+    # In the rest pose, cubes of different bones share a transform unless a bone or cube between them is rotated.
+    # Animated bones (legs, arms, spinning gears) also rest at that pose, so their faces must not coincide either.
+    by_name={b['name']:b for b in geometry['bones']};cubes=[]
     for bone in geometry['bones']:
+        chain=[];at=bone
+        while at:
+            if any(at.get('rotation',[0,0,0])):chain.insert(0,(tuple(at['rotation']),tuple(at.get('pivot',[0,0,0]))))
+            at=by_name.get(at.get('parent'))
         for c in bone['cubes']:
+            key=tuple(chain)+(((tuple(c['rotation']),tuple(c.get('pivot',[0,0,0]))),) if any(c.get('rotation',[0,0,0])) else ())
+            cubes.append((key,)+tuple(bounds(c))+(c,))
             for face,uv in c['uv'].items():
                 gear+=1;a,b=FACE_DIMS[face]
                 check(uv['uv_size']==[min(16,max(1,abs(c['size'][a]))),min(16,max(1,abs(c['size'][b])))],f'{path.name}: {face} gear UV must match the face size')
                 check(uv['uv'][0]+uv['uv_size'][0]<=desc['texture_width'] and uv['uv'][1]+uv['uv_size'][1]<=desc['texture_height'],f'{path.name}: gear UV leaves the texture')
+    coplanar_overlaps(path.name,cubes)
 for path in (PACK/'attachables').glob('*.json'):
     desc=json.loads(path.read_text())['minecraft:attachable']['description']
     geometry=models[desc['geometry']['default']]['description']
