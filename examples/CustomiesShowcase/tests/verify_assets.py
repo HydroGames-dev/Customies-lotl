@@ -93,3 +93,51 @@ for f in flipbooks:
     raw=(PACK/(f['flipbook_texture']+'.png')).read_bytes()
     check(struct.unpack('>II',raw[16:24])==(16,128),'Flipbook must have eight square frames')
 print(f'PASS: {len(flipbooks)} animated state-driven block textures.')
+
+# Texture glitch guards. Each failure here is visible in game:
+# - a face whose UV size differs from the face size stretches or squashes texels (mixed pixel sizes);
+# - a UV outside its texture samples neighbouring textures in the terrain atlas (bleeding);
+# - coplanar faces facing the same way z-fight (flicker as the camera moves);
+# - geometry texture_width/height different from the bound PNG scales every UV.
+FACE_DIMS={'north':(0,1),'south':(0,1),'east':(2,1),'west':(2,1),'up':(0,2),'down':(0,2)}
+FACE_AXES={'north':(2,-1),'south':(2,1),'west':(0,-1),'east':(0,1),'down':(1,-1),'up':(1,1)}
+def bounds(c):
+    o,s=c['origin'],c['size'];return [min(o[i],o[i]+s[i]) for i in range(3)],[max(o[i],o[i]+s[i]) for i in range(3)]
+faces=0
+for path in sorted((PACK/'models/blocks').glob('*.json')):
+    geometry=json.loads(path.read_text())['minecraft:geometry'][0]
+    desc=geometry['description']
+    check((desc['texture_width'],desc['texture_height'])==(16,16),f'{path.name}: block geometry must use 16x16 texture space')
+    cubes=[]
+    for bone in geometry['bones']:
+        transform=(tuple(bone.get('rotation',[0,0,0])),tuple(bone.get('pivot',[0,0,0])))
+        for c in bone['cubes']:
+            check(isinstance(c.get('uv'),dict),f'{path.name}: block cubes need per-face UVs')
+            for face,uv in c['uv'].items():
+                faces+=1;a,b=FACE_DIMS[face]
+                expected=[min(16,abs(c['size'][a])),min(16,abs(c['size'][b]))]
+                check([abs(v) for v in uv['uv_size']]==expected,f'{path.name}: {face} UV {uv["uv_size"]} stretches a {expected} face')
+                for start,size in zip(uv['uv'],uv['uv_size']):check(0<=min(start,start+size) and max(start,start+size)<=16,f'{path.name}: {face} UV leaves the texture')
+            if not c.get('rotation'):cubes.append((transform,)+tuple(bounds(c))+(c,))
+    for i,(t1,lo,hi,c1) in enumerate(cubes):
+        for t2,lo2,hi2,c2 in cubes[i+1:]:
+            if t1!=t2:continue
+            for face,(axis,sign) in FACE_AXES.items():
+                if face not in c1['uv'] or face not in c2['uv']:continue
+                if (hi[axis] if sign>0 else lo[axis])!=(hi2[axis] if sign>0 else lo2[axis]):continue
+                check(not all(min(hi[k],hi2[k])-max(lo[k],lo2[k])>0 for k in range(3) if k!=axis),f'{path.name}: coplanar {face} faces z-fight')
+gear=0
+for path in sorted((PACK/'models/entity').glob('*.json')):
+    geometry=json.loads(path.read_text())['minecraft:geometry'][0];desc=geometry['description']
+    for bone in geometry['bones']:
+        for c in bone['cubes']:
+            for face,uv in c['uv'].items():
+                gear+=1;a,b=FACE_DIMS[face]
+                check(uv['uv_size']==[min(16,max(1,abs(c['size'][a]))),min(16,max(1,abs(c['size'][b])))],f'{path.name}: {face} gear UV must match the face size')
+                check(uv['uv'][0]+uv['uv_size'][0]<=desc['texture_width'] and uv['uv'][1]+uv['uv_size'][1]<=desc['texture_height'],f'{path.name}: gear UV leaves the texture')
+for path in (PACK/'attachables').glob('*.json'):
+    desc=json.loads(path.read_text())['minecraft:attachable']['description']
+    geometry=models[desc['geometry']['default']]['description']
+    raw=(PACK/(desc['textures']['default']+'.png')).read_bytes()
+    check(struct.unpack('>II',raw[16:24])==(geometry['texture_width'],geometry['texture_height']),f'{path.name}: geometry texture size must match the bound PNG')
+print(f'PASS: {faces} block faces and {gear} gear faces keep one texel per pixel inside their texture; no coplanar overlaps.')

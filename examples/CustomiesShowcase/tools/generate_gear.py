@@ -8,8 +8,15 @@ def write(path,obj):
     target=PACK/path;target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(json.dumps(obj,indent=2)+'\n',encoding='utf-8')
 
+FACE_DIMENSIONS={'north':(0,1),'south':(0,1),'east':(2,1),'west':(2,1),'up':(0,2),'down':(0,2)}
 def cube(origin,size):
-    return {'origin':origin,'size':size,'uv':{f:{'uv':[0,0],'uv_size':[16,16]} for f in ['north','south','east','west','up','down']}}
+    # One texel per model pixel, centred in a 16x16 cell of the sheet. Mapping a whole cell onto every face
+    # stretched the pattern differently on each face (a 2x14 handle face showed a squashed 16x16 cell).
+    uv={}
+    for face,(a,b) in FACE_DIMENSIONS.items():
+        w,h=[min(16,max(1,abs(size[i]))) for i in (a,b)]
+        uv[face]={'uv':[round((16-w)/2,3),round((16-h)/2,3)],'uv_size':[w,h]}
+    return {'origin':origin,'size':size,'uv':uv}
 
 def bone(name,pivot=(0,0,0),cubes=(),parent=None,**extra):
     result={'name':name,'pivot':list(pivot),'cubes':[cube(o,s) for o,s in cubes],**extra}
