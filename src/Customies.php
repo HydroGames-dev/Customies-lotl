@@ -50,7 +50,7 @@ final class Customies extends PluginBase {
 
 		$this->getScheduler()->scheduleDelayedTask(new ClosureTask(function () use ($folder, $serverName): void {
 			// This task is scheduled with a 0-tick delay so it runs as soon as the server has started. Plugins should
-			// register their custom blocks and entities in onEnable() before this is executed
+			// register their custom blocks, items and entities in onLoad() before this is executed
 			// Add other servers' definitions and fix item network IDs before workers copy the palette.
 			$warn = fn(string $message) => $this->getLogger()->warning($message);
 			try {

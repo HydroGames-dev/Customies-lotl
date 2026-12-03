@@ -26,7 +26,8 @@ off by default. With it on, network block IDs are FNV-1a 32-bit hashes of each s
 sorted name/states NBT, which the client computes for custom blocks too. Customies
 1.11.0 writes those hashes in hashed mode and palette offsets otherwise. Hash
 collisions stop registration with both state names and leave the palette unchanged.
-`tools/doctor.php` reports the mode as `block_network_ids`; `tests/hashed-ids.php`
+`tools/doctor.php HOST --server=SERVER_DATA` reports the mode a server's `pocketmine.yml`
+selects as `block_network_ids`; `tests/hashed-ids.php`
 checks every custom state against an independent hash.
 
 Customies 1.10 and earlier wrote offsets in both modes. Do not enable the setting with
