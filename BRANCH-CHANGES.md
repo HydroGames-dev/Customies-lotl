@@ -35,6 +35,11 @@ their own website page, so combining two of them conflicts in `CHANGELOG.md`,
 `README.md`, `website/build.py` and the CI workflow. Those conflicts are additive:
 keep both sides.
 
+Each branch has an example plugin under `examples/`: `CustomiesShowcase` (main code,
+on every branch), `CustomiesMultiVersion`, `CustomiesNetwork`, `CustomiesEntities`,
+`CustomiesRecipes` and `CustomiesPreview`. The website's Changelog wiki explains every
+change on every branch.
+
 ## Changes on this branch: the 1.11.0 update
 
 Commits `8fa5053` to `8540d64`. Every other branch except `master` and
