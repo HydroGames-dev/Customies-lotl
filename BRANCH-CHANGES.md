@@ -32,6 +32,11 @@ their own website page, so combining two of them conflicts in `CHANGELOG.md`,
 `README.md`, `website/build.py` and the CI workflow. Those conflicts are additive:
 keep both sides.
 
+Each branch has an example plugin under `examples/`: `CustomiesShowcase` (main code,
+on every branch), `CustomiesMultiVersion`, `CustomiesNetwork`, `CustomiesEntities`,
+`CustomiesRecipes` and `CustomiesPreview`. The website's Changelog wiki explains every
+change on every branch.
+
 ## Changes only on this branch
 
 ### Preview data (`0c17c03`)
@@ -56,6 +61,24 @@ No 1.27 profile was added: no Axolotl branch targets 1.27 yet.
 Tested on Axolotl 5.51.3, 5.51.4, 5.52.0 and `bedrock-1.26.70`. Whether 1.26.70
 clients read `show_ui_on_interaction` under this name is unverified, because no
 vanilla block sends it.
+
+### Example plugin: CustomiesPreview (`8c600a4`)
+
+`examples/CustomiesPreview` uses each 1.26.70 feature on this branch and falls back on
+26.60 hosts.
+
+| Change | Why |
+| --- | --- |
+| Rime Dome registers as many collision boxes as the host allows (`getMaxBoxes()`: 32 on 1.26.70, 16 on 26.60), with a matching generated model | Shows the 32-box limit and its fallback |
+| Frost Locker: `BlockEntityComponent(..., showUiOnInteraction: false)`. On 1.26.70 hosts using it opens a form menu; on 26.60 it opens the `LockerTile` inventory as a server window. Items are saved in the tile either way | Shows the new container field |
+| Rime Chime, Ice Ball, Icebreaker and Frostbite Whistle play the six new 1.26.70 sounds, with older sounds on 26.60 (`PreviewSounds::pick`); Echo Chime plays the older `IMITATE_*` sounds | Shows the version-gated sounds |
+| Four blocks converted from format 1.26.70 and 1.26.60 JSON in `definitions/` by `website/authoring-lib.js` into `converted/`: 32 boxes, the 16-box fallback, `minecraft:unit_cube`, `minecraft:empty` and `base_time_to_destroy`; `tools/convert.cjs --check` reports stale output | Shows the converter changes on real files |
+| Startup log of the active version gates (`VersionReport`), README, deterministic Pillow art, build tools | A complete plugin |
+| `tests/verify.php` and `tests/preview-server.py` (two server processes); 3 CI steps | Proves both host versions |
+| **Fixed (docs):** the version record said the 2259 host renumbers the sounds after `convert_to_stray`. Only ID 614 changes (`ice_ball.break` becomes `convert_to_frostbite`); 615-619 are new | Found while checking the sound IDs |
+
+Tested on `bedrock-1.26.70` (2259) and 26.60 hosts. No Bedrock client was connected,
+so the networked name `show_ui_on_interaction` is still unverified.
 
 ### Stray WaterdogPE jar removed
 
