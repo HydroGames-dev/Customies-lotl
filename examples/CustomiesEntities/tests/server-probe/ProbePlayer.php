@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace customiesdevs\menagerietest;
 
+use pocketmine\entity\animation\Animation;
 use pocketmine\entity\effect\EffectManager;
 use pocketmine\entity\Entity;
 use pocketmine\entity\EntitySizeInfo;
@@ -24,6 +25,8 @@ use pocketmine\world\World;
 final class ProbePlayer extends Player {
 	/** @var list<string> */
 	public array $messages = [];
+	/** @var list<class-string<Animation>> Animations broadcast for this player; there is no session to send them to. */
+	public array $animations = [];
 
 	public static function create(World $world, bool $operator, \Logger $logger): self {
 		$player = (new \ReflectionClass(self::class))->newInstanceWithoutConstructor();
@@ -71,6 +74,10 @@ final class ProbePlayer extends Player {
 	public function use(Entity $entity): bool {
 		$this->standBefore($entity);
 		return $this->interactEntity($entity, $entity->getPosition());
+	}
+
+	public function broadcastAnimation(Animation $animation, ?array $targets = null): void {
+		$this->animations[] = $animation::class;
 	}
 
 	public function sendMessage(Translatable|string $message): void {

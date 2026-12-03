@@ -408,17 +408,16 @@ final class MenagerieProbe extends PluginBase {
 				$dealt = $before - $p->getHealth();
 				$this->verify($dealt >= 1.0 - 1e-6 && $dealt <= 3.0 + 1e-6, "puffed hits deal 1 less (dealt $dealt)");
 				$this->verify($p->getProperty('menagerie:strikes') === 2, 'strikes counted');
-				// A weaker hit inside the 10-tick hurt cooldown: PocketMine cancels it after the damage sensor ran.
+				// A weaker hit inside the 10-tick hurt cooldown: PocketMine cancels it, and the damage sensor skips it.
 				$health = $p->getHealth();
 				$weak = new EntityDamageByEntityEvent($wisp, $p, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 1.0);
 				$p->attack($weak);
 				$this->verify($weak->isCancelled() && $p->getHealth() === $health, 'the hurt cooldown cancels a weaker hit');
-				if($p->getProperty('menagerie:strikes') === 3){
-					$this->observations[] = 'damage_sensor events also run for a hit that the hurt cooldown then cancels';
-				}
+				$this->verify($p->getProperty('menagerie:strikes') === 2, 'a hit the hurt cooldown cancels fires no damage sensor event');
 				$player = $this->player();
 				$player->hold(VanillaItems::BOWL());
 				$this->verify($player->use($p) && $player->held()->equals(VanillaItems::MUSHROOM_STEW(), false, false), 'a bowl becomes stew (transform_to_item)');
+				$this->verify(in_array(\pocketmine\entity\animation\ArmSwingAnimation::class, $player->animations, true), 'the interaction swings the player\'s arm (swing defaults to true)');
 				$this->verify($p->getProperty('menagerie:spores') === false, 'harvesting used the spores');
 				$player->hold(VanillaItems::SHEARS());
 				$this->verify(!$player->use($p) && $player->held()->getDamage() === 0, 'no trimming without spores');
