@@ -99,6 +99,12 @@ it to one session at a time.
 Tested on NetherGames PocketMine-MP (32 protocols, 1.20.0 to 1.26.60), Axolotl 5.51.3,
 5.51.4, 5.52.0 and `bedrock-1.26.70`. No Bedrock client was connected.
 
+### 1.11.1 fixes from `feat/ai-made` (`513e636`)
+
+| Change | Why |
+| --- | --- |
+| The `e7e175b` fixes from `feat/ai-made`: `tools/doctor.php --server` reads `pocketmine.yml` and reports hashed IDs; hash collision messages name both states as `name[property=value,...]`; converter errors no longer repeat a component's path; `tests/restart-server.py --port` (this branch already had it). `tests/hashed-ids.php` checks the readable collision message | This branch is the main code plus one feature, so it takes the main code's fixes |
+
 ### Stray WaterdogPE jar removed
 
 | Change | Why |
