@@ -59,3 +59,5 @@ See [traits, presets, compatibility, and regression checks](docs/traits-and-pres
 ## Showcase plugin and assets
 
 [Customies Showcase](examples/CustomiesShowcase/README.md) includes 73 blocks, 66 items, a resource pack, complete component specimens, and reproducible build tools.
+
+[CustomiesPreview](examples/CustomiesPreview/README.md) shows the Bedrock 1.26.70 features behind version gates (32 collision boxes, `showUiOnInteraction: false`, the new sounds, format 1.26.70 conversions) and what 26.60 hosts do instead.

@@ -29,6 +29,11 @@ does not establish Bedrock client rendering or prediction compatibility.
 - `tools/component-coverage.php --beta` lists beta-only components it knows about
   (`minecraft:climbable`, and the `flammable.infinite_burning` field) as
   "beta, not wrapped" instead of new.
+- `examples/CustomiesPreview`, an example plugin for these features with their 26.60
+  fallbacks: a block with as many collision boxes as the host allows (32 or 16), a
+  container with `showUiOnInteraction: false` that opens a PHP menu, the six new sounds
+  and older `IMITATE_*` sounds, four blocks converted from format 1.26.70 and 1.26.60
+  files by the website converter, and a startup log of the active gates.
 
 ### Fixed
 
@@ -38,6 +43,9 @@ does not establish Bedrock client rendering or prediction compatibility.
   2259 host networks them unchanged. Convert affected packs again.
 - `tools/component-coverage.php --beta` found no beta item schema: the file is named
   `Item Components (Beta).json`.
+- The version record said the 2259 host renumbers the sounds after `convert_to_stray`.
+  Only ID 614 changes, from `ice_ball.break` to `convert_to_frostbite`; the other five
+  new sounds take 615–619.
 
 ### Verification
 
@@ -47,6 +55,10 @@ does not establish Bedrock client rendering or prediction compatibility.
 - Run on Axolotl 5.51.3, 5.51.4, 5.52.0 and the `bedrock-1.26.70` branch
   (protocol 2259). No Bedrock client was used: whether 1.26.70 clients honour
   `show_ui_on_interaction` under this name is unverified.
+- `examples/CustomiesPreview/tests/verify.php` registers the example on each host and
+  checks box counts, the `show_ui_on_interaction` field and every sent sound against
+  the host's sound list; `tests/preview-server.py` starts real servers that reload the
+  blocks and the container's items from world storage.
 
 ## 1.11.0 · 2026-12-03
 

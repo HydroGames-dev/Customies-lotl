@@ -1,0 +1,10 @@
+{
+  "kind": "block",
+  "identifier": "preview:hoarfrost_spikes",
+  "class": "contenthoarfrostspikeslegacy\\HoarfrostSpikesLegacy",
+  "state_combinations": 1,
+  "converted_components": 8,
+  "review": [
+    "Server break hardness is initialized to 1.0; tune BlockBreakInfo, tool requirements, drops and explosion policy for your game."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "CustomiesPreview",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "preview_ice_ball": {
+      "textures": "textures/items/preview_ice_ball"
+    },
+    "preview_icebreaker": {
+      "textures": "textures/items/preview_icebreaker"
+    },
+    "preview_frostbite_whistle": {
+      "textures": "textures/items/preview_frostbite_whistle"
+    }
+  }
+}

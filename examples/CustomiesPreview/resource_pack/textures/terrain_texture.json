@@ -1,0 +1,35 @@
+{
+  "resource_pack_name": "CustomiesPreview",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "preview_rime_dome": {
+      "textures": "textures/blocks/preview_rime_dome"
+    },
+    "preview_rime_bricks": {
+      "textures": "textures/blocks/preview_rime_bricks"
+    },
+    "preview_powder_drift": {
+      "textures": "textures/blocks/preview_powder_drift"
+    },
+    "preview_hoarfrost": {
+      "textures": "textures/blocks/preview_hoarfrost"
+    },
+    "preview_frost_locker_side": {
+      "textures": "textures/blocks/preview_frost_locker_side"
+    },
+    "preview_frost_locker_front": {
+      "textures": "textures/blocks/preview_frost_locker_front"
+    },
+    "preview_frost_locker_top": {
+      "textures": "textures/blocks/preview_frost_locker_top"
+    },
+    "preview_rime_chime": {
+      "textures": "textures/blocks/preview_rime_chime"
+    },
+    "preview_echo_chime": {
+      "textures": "textures/blocks/preview_echo_chime"
+    }
+  }
+}

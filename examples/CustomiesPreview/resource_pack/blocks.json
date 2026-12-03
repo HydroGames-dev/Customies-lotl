@@ -1,0 +1,24 @@
+{
+  "format_version": [1, 1, 0],
+  "preview:rime_dome": {
+    "sound": "snow"
+  },
+  "preview:frost_locker": {
+    "sound": "wood"
+  },
+  "preview:rime_chime": {
+    "sound": "glass"
+  },
+  "preview:echo_chime": {
+    "sound": "glass"
+  },
+  "preview:hoarfrost_spikes": {
+    "sound": "glass"
+  },
+  "preview:rime_bricks": {
+    "sound": "stone"
+  },
+  "preview:powder_drift": {
+    "sound": "snow"
+  }
+}

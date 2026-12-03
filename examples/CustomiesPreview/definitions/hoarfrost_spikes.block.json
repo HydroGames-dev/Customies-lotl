@@ -1,0 +1,153 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "preview:hoarfrost_spikes"
+    },
+    "components": {
+      "minecraft:display_name": "Hoarfrost Spikes",
+      "minecraft:geometry": "geometry.preview.hoarfrost_spikes_32",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "preview_hoarfrost"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "min": [1, 0, 1],
+          "max": [5, 3, 5]
+        },
+        {
+          "min": [1.5, 3, 1.5],
+          "max": [4.5, 6, 4.5]
+        },
+        {
+          "min": [2, 6, 2],
+          "max": [4, 9, 4]
+        },
+        {
+          "min": [2.5, 9, 2.5],
+          "max": [3.5, 12, 3.5]
+        },
+        {
+          "min": [6, 0, 1],
+          "max": [10, 2, 5]
+        },
+        {
+          "min": [6.5, 2, 1.5],
+          "max": [9.5, 4, 4.5]
+        },
+        {
+          "min": [7, 4, 2],
+          "max": [9, 6, 4]
+        },
+        {
+          "min": [7.5, 6, 2.5],
+          "max": [8.5, 8, 3.5]
+        },
+        {
+          "min": [11, 0, 1],
+          "max": [15, 4, 5]
+        },
+        {
+          "min": [11.5, 4, 1.5],
+          "max": [14.5, 8, 4.5]
+        },
+        {
+          "min": [12, 8, 2],
+          "max": [14, 12, 4]
+        },
+        {
+          "min": [12.5, 12, 2.5],
+          "max": [13.5, 16, 3.5]
+        },
+        {
+          "min": [1, 0, 6],
+          "max": [5, 2, 10]
+        },
+        {
+          "min": [1.5, 2, 6.5],
+          "max": [4.5, 4, 9.5]
+        },
+        {
+          "min": [2, 4, 7],
+          "max": [4, 6, 9]
+        },
+        {
+          "min": [2.5, 6, 7.5],
+          "max": [3.5, 8, 8.5]
+        },
+        {
+          "min": [6, 0, 6],
+          "max": [10, 4, 10]
+        },
+        {
+          "min": [6.5, 4, 6.5],
+          "max": [9.5, 8, 9.5]
+        },
+        {
+          "min": [7, 8, 7],
+          "max": [9, 12, 9]
+        },
+        {
+          "min": [7.5, 12, 7.5],
+          "max": [8.5, 16, 8.5]
+        },
+        {
+          "min": [11, 0, 7],
+          "max": [15, 3, 11]
+        },
+        {
+          "min": [11.5, 3, 7.5],
+          "max": [14.5, 6, 10.5]
+        },
+        {
+          "min": [12, 6, 8],
+          "max": [14, 9, 10]
+        },
+        {
+          "min": [12.5, 9, 8.5],
+          "max": [13.5, 12, 9.5]
+        },
+        {
+          "min": [1, 0, 11],
+          "max": [5, 3, 15]
+        },
+        {
+          "min": [1.5, 3, 11.5],
+          "max": [4.5, 6, 14.5]
+        },
+        {
+          "min": [2, 6, 12],
+          "max": [4, 9, 14]
+        },
+        {
+          "min": [2.5, 9, 12.5],
+          "max": [3.5, 12, 13.5]
+        },
+        {
+          "min": [6, 0, 11],
+          "max": [10, 2, 15]
+        },
+        {
+          "min": [6.5, 2, 11.5],
+          "max": [9.5, 4, 14.5]
+        },
+        {
+          "min": [7, 4, 12],
+          "max": [9, 6, 14]
+        },
+        {
+          "min": [7.5, 6, 12.5],
+          "max": [8.5, 8, 13.5]
+        }
+      ],
+      "minecraft:selection_box": true,
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 1.0
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#bfe6f7"
+    }
+  }
+}

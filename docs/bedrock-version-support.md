@@ -117,7 +117,7 @@ and never sent the vibration flags.
 | Format 1.26.70 `collision_box` boxes use `min`/`max` (0–16) instead of `origin`/`size` | The converter accepts both and notes the field names that do not match the file's format |
 | `destructible_by_mining` at format 1.26.70 renames `seconds_to_destroy` to `base_time_to_destroy` | Sent unchanged as `value`. Mojang's schema calls the number server ticks, but Mojang's own 1.26.70 packs keep the old values (`calcite_stairs` 0.75, `packed_ice_brick_slab` 0.5) and the 2259 host networks them unchanged. Customies 1.10.0 and 1.11.0 divided the number by 20; convert those packs again |
 | Block entity `container.show_ui_on_interaction` (default true) | `BlockEntityComponent` parameter `showUiOnInteraction`, behind the `container_show_ui` gate. No vanilla block sends it, so the networked name follows the other container fields and is unverified |
-| Six new sounds: `convert_to_frostbite`, `convert_to_zombie`, `crack`, `ice_ball.throw`, `record.flurry`, `imitate.frostbite` | Added to `SoundEvent` and marked 1.26.70 and later; 26.60 clients do not know them. The 2259 host renumbers the sounds after `convert_to_stray` and drops `ice_ball.break` |
+| Six new sounds: `convert_to_frostbite`, `convert_to_zombie`, `crack`, `ice_ball.throw`, `record.flurry`, `imitate.frostbite` | Added to `SoundEvent` and marked 1.26.70 and later; 26.60 clients do not know them. In the 2259 host's `level_sound_id_map.json`, ID 614 changes from `ice_ball.break` to `convert_to_frostbite` and the other five take 615–619; no other ID changes. Mojang's 1.26.70 list drops `ice_ball.break`, which `SoundEvent` never had. Sound fields and `LevelSoundEventPacket` carry names, not IDs. [CustomiesPreview](../examples/CustomiesPreview/README.md) falls back to older sounds on 26.60 hosts |
 | `PassengerOfBlockData` gains `blockType` and `packUUID` | Host codec change; Customies does not build this packet |
 | Item `projectile.minimum_critical_power` defaults to -1; negative values disable critical hits | Customies always sends the value; `ProjectileComponent::NO_CRITICAL_HITS` is -1 |
 | `jukebox_playlist_source` (Upcoming Creator Features) | Not wrapped. The converter reports it |
@@ -125,6 +125,11 @@ and never sent the vibration flags.
 
 The 2259 branch does not have the hashed block network ID support of Axolotl 5.52.0, so
 `tests/hashed-ids.php` skips there.
+
+The [CustomiesPreview example](../examples/CustomiesPreview/README.md) uses each
+1.26.70 change with its 26.60 fallback: a 32- or 16-box block, a container with
+`showUiOnInteraction: false`, the new sounds, and blocks converted from format 1.26.70
+files. Its startup log lists which gates are active on the host.
 
 ## 1.27.0.20 preview
 

@@ -1,0 +1,89 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "preview:hoarfrost_spikes"
+    },
+    "components": {
+      "minecraft:display_name": "Hoarfrost Spikes",
+      "minecraft:geometry": "geometry.preview.hoarfrost_spikes_16",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "preview_hoarfrost"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [3, 0, -7],
+          "size": [4, 6, 4]
+        },
+        {
+          "origin": [4, 6, -6],
+          "size": [2, 6, 2]
+        },
+        {
+          "origin": [-2, 0, -7],
+          "size": [4, 4, 4]
+        },
+        {
+          "origin": [-1, 4, -6],
+          "size": [2, 4, 2]
+        },
+        {
+          "origin": [-7, 0, -7],
+          "size": [4, 8, 4]
+        },
+        {
+          "origin": [-6, 8, -6],
+          "size": [2, 8, 2]
+        },
+        {
+          "origin": [3, 0, -2],
+          "size": [4, 4, 4]
+        },
+        {
+          "origin": [4, 4, -1],
+          "size": [2, 4, 2]
+        },
+        {
+          "origin": [-2, 0, -2],
+          "size": [4, 8, 4]
+        },
+        {
+          "origin": [-1, 8, -1],
+          "size": [2, 8, 2]
+        },
+        {
+          "origin": [-7, 0, -1],
+          "size": [4, 6, 4]
+        },
+        {
+          "origin": [-6, 6, 0],
+          "size": [2, 6, 2]
+        },
+        {
+          "origin": [3, 0, 3],
+          "size": [4, 6, 4]
+        },
+        {
+          "origin": [4, 6, 4],
+          "size": [2, 6, 2]
+        },
+        {
+          "origin": [-2, 0, 3],
+          "size": [4, 4, 4]
+        },
+        {
+          "origin": [-1, 4, 4],
+          "size": [2, 4, 2]
+        }
+      ],
+      "minecraft:selection_box": true,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.0
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#bfe6f7"
+    }
+  }
+}

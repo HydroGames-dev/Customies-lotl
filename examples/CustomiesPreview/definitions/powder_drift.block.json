@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "preview:powder_drift"
+    },
+    "components": {
+      "minecraft:display_name": "Powder Drift",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "preview_powder_drift",
+          "render_method": "blend"
+        }
+      },
+      "minecraft:collision_box": "minecraft:empty",
+      "minecraft:selection_box": true,
+      "minecraft:light_dampening": 1,
+      "minecraft:replaceable": {},
+      "minecraft:map_color": "#f0f8fc",
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 1.0
+      }
+    }
+  }
+}

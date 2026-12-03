@@ -1,0 +1,23 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Customies Preview - Frost Specimens",
+    "description": "Original textures and models for the Bedrock 1.26.70 preview specimens.",
+    "uuid": "fec65e6b-3099-5b4c-8665-b25362a3cf3c",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 60]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a658fb17-cff2-5b28-a8a4-018dcd560cec",
+      "version": [1, 0, 0]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HydroGames-dev"
+    ],
+    "license": "MIT"
+  }
+}
