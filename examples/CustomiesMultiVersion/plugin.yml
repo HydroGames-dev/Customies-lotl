@@ -1,0 +1,18 @@
+name: CustomiesMultiVersion
+main: customiesdevs\multiversion\MultiVersionPlugin
+src-namespace-prefix: customiesdevs\multiversion
+version: 1.0.0
+api: 5.51.0
+load: POSTWORLD
+depend: [Customies-Axolotl]
+author: HydroGames-dev
+description: Blocks and items that show what Customies sends to clients of different Bedrock versions.
+commands:
+  mvshow:
+    description: Give the multi-version examples or show what your client version receives
+    usage: "/mvshow <kit|client>"
+    permission: customiesmultiversion.command
+permissions:
+  customiesmultiversion.command:
+    default: op
+    description: Use the multi-version example command

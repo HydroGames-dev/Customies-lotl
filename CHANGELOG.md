@@ -26,6 +26,13 @@ does not establish Bedrock client rendering or prediction compatibility.
   version's own palette file, runtime IDs, item round trips and encoded join packets.
 - Clients older than 1.26.70 on a 1.26.70 multi-version host get `collision_box` without
   the `shape` and `useVoxelShapes` fields added in 1.11.0.
+- [CustomiesMultiVersion](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/multi-version/examples/CustomiesMultiVersion)
+  example: four blocks and two items that each hit a version difference (several collision
+  boxes, permutations, a 32-box feature gated to 1.26.70 hosts, items with many components),
+  and `tools/inspect.php`, which lists every protocol a host accepts and what each receives:
+  collision form, item packet, palette position and runtime ID. Its tests pass on all five
+  tested hosts, including a real server whose async workers translate a custom block with
+  the oldest client's palette.
 
 ### Fixed
 

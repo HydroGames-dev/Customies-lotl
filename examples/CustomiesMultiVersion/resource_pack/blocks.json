@@ -1,0 +1,23 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "mvshow:survey_marker": {
+    "sound": "stone",
+    "textures": "mvshow_survey_marker"
+  },
+  "mvshow:trellis_planter": {
+    "sound": "stone",
+    "textures": "mvshow_trellis_planter"
+  },
+  "mvshow:sluice_gate": {
+    "sound": "wood",
+    "textures": "mvshow_sluice_gate"
+  },
+  "mvshow:terrace_ramp": {
+    "sound": "stone",
+    "textures": "mvshow_terrace_ramp"
+  }
+}

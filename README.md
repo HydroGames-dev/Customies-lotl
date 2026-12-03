@@ -61,3 +61,5 @@ See [traits, presets, compatibility, and regression checks](docs/traits-and-pres
 ## Showcase plugin and assets
 
 [Customies Showcase](examples/CustomiesShowcase/README.md) includes 73 blocks, 66 items, a resource pack, complete component specimens, and reproducible build tools.
+
+[Customies Multi-Version](examples/CustomiesMultiVersion/README.md) shows what each Bedrock client version receives on multi-version hosts: four blocks and two items that each hit a version difference, and `tools/inspect.php`, which lists every accepted protocol with its collision form, item packet, palette position and runtime ID.

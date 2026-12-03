@@ -2,9 +2,9 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesMultiVersion/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesMultiVersion/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:
@@ -99,6 +99,22 @@ jobs:
         run: |
           php examples/CustomiesShowcase/tests/shapes.php .compat/host
           git diff --exit-code -- website/shape-fixtures.json
+      - name: Multi-version example definitions and assets
+        run: |
+          php examples/CustomiesMultiVersion/tests/content.php .compat/host
+          python3 examples/CustomiesMultiVersion/tests/verify_assets.py
+      - name: Multi-version example for every accepted protocol
+        run: php -d memory_limit=2G examples/CustomiesMultiVersion/tests/protocols.php .compat/host
+      - name: Multi-version example with hashed block network IDs
+        if: matrix.hashed
+        run: php -d memory_limit=2G examples/CustomiesMultiVersion/tests/protocols.php .compat/host --hashed
+      - name: Multi-version example on a real server and its async workers
+        run: python3 examples/CustomiesMultiVersion/tests/server.py .compat/host
+      - name: Multi-version example on a real server with hashed block network IDs
+        if: matrix.hashed
+        run: python3 examples/CustomiesMultiVersion/tests/server.py .compat/host --hashed-ids
+      - name: Multi-version example inspection summary
+        run: php -d memory_limit=2G examples/CustomiesMultiVersion/tools/inspect.php .compat/host --summary
       - name: Install pinned migration parser and archive tools
         run: npm ci --prefix website --ignore-scripts
       - name: Generated PHP classes against the host

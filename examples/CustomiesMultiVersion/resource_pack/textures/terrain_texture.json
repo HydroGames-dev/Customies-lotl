@@ -1,0 +1,20 @@
+{
+  "resource_pack_name": "CustomiesMultiVersion",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "mvshow_survey_marker": {
+      "textures": "textures/blocks/mvshow_survey_marker"
+    },
+    "mvshow_trellis_planter": {
+      "textures": "textures/blocks/mvshow_trellis_planter"
+    },
+    "mvshow_sluice_gate": {
+      "textures": "textures/blocks/mvshow_sluice_gate"
+    },
+    "mvshow_terrace_ramp": {
+      "textures": "textures/blocks/mvshow_terrace_ramp"
+    }
+  }
+}

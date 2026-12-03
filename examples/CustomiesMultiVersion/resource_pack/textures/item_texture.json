@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "CustomiesMultiVersion",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "mvshow_survey_staff": {
+      "textures": "textures/items/mvshow_survey_staff"
+    },
+    "mvshow_trail_ration": {
+      "textures": "textures/items/mvshow_trail_ration"
+    }
+  }
+}

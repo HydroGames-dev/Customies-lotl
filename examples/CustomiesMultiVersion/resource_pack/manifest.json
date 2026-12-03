@@ -1,0 +1,35 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Customies Multi-Version Example",
+    "description": "Original textures and models for the CustomiesMultiVersion example plugin.",
+    "uuid": "827732fb-f038-5b8a-a925-e5e0d4c1ab05",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      20,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "450615f4-88ab-5e02-bd89-d6d601a8b749",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "HydroGames-dev"
+    ],
+    "license": "MIT"
+  }
+}

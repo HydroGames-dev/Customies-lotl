@@ -53,6 +53,18 @@ and logs an error instead of failing the player's login.
 The gates are `item_registry_packet` and `collision_box_list` in `BedrockVersion`, next to
 `collision_box_32` and `collision_box_shape`.
 
+## Example
+
+[CustomiesMultiVersion](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/multi-version/examples/CustomiesMultiVersion)
+registers blocks with several collision boxes and permutations, a ramp whose box count is
+gated to 1.26.70 hosts, and two items with many components. Its `tools/inspect.php` prints,
+for every protocol a host accepts, the join packet order, each block's collision form,
+palette positions, runtime IDs and where each item's definition travels:
+
+```text
+php -d memory_limit=2G examples/CustomiesMultiVersion/tools/inspect.php /path/to/host --summary
+```
+
 ## Limits
 
 - No Bedrock client of any version was connected. The checks below cover the server's
