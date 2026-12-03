@@ -2,7 +2,7 @@ name: Customies documentation
 
 on:
   push:
-    branches: [master, main, feat/block-traits-presets]
+    branches: [master, main, feat/ai-made]
     paths:
       - 'CHANGELOG.md'
       - 'website/**'

@@ -128,7 +128,7 @@ Passing a constructor test verifies the wrapper, not every client/host feature.
 
 ## Implementation and references
 
-- [Customies implementation](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/block-traits-presets/{api['source']})
+- [Customies implementation](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/{api['source']})
 - [Official {kind} component index]({official})
 - [Metadata versus PHP behavior](getting-started.html#library-architecture)
 

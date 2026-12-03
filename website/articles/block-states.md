@@ -91,5 +91,5 @@ and lifecycle guarantees. Avoid adding states after registration.
 | Two block clones change together | Shared mutable state objects in a custom implementation |
 
 Next: [Block traits](block-traits.html) and [Block permutations](block-permutations.html).
-Implementation: [BlockState](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/block-traits-presets/src/block/states/BlockState.php),
-[state lifecycle](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/block-traits-presets/src/block/states/BlockStatesTrait.php).
+Implementation: [BlockState](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/src/block/states/BlockState.php),
+[state lifecycle](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/src/block/states/BlockStatesTrait.php).
