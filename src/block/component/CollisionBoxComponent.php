@@ -28,6 +28,14 @@ final class CollisionBoxComponent implements BlockComponent {
 	}
 
 	public function getValue(): array {
+		return $this->getValueFor(BedrockVersion::host());
+	}
+
+	/**
+	 * The networked form for clients on $version. From 1.26.70 every vanilla collision_box also carries an empty
+	 * voxel `shape` and `useVoxelShapes` = false; earlier clients do not read them.
+	 */
+	public function getValueFor(string $version): array {
 		$boxes = [];
 		foreach($this->enabled ? $this->boxes : [] as $box){
 			$boxes[] = $box->toNbtArray();
@@ -36,10 +44,15 @@ final class CollisionBoxComponent implements BlockComponent {
 		if($this->enabled && $boxes === []){
 			$boxes[] = Box::defaultBox()->toNbtArray();
 		}
-		return [
+		$value = [
 			"boxes" => $boxes === [] ? new ListTag() : $boxes,
 			"enabled" => $this->enabled
 		];
+		if(BedrockVersion::supports('collision_box_shape', $version)){
+			$value["shape"] = "";
+			$value["useVoxelShapes"] = false;
+		}
+		return $value;
 	}
 
 	/**

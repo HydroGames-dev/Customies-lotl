@@ -16,7 +16,7 @@ $manifest = yaml_parse_file(dirname(__DIR__) . '/plugin.yml');
 check(!isset($manifest['commands']) && !isset($manifest['permissions']), 'library must not register commands or permissions');
 check((new ReflectionMethod(customiesdevs\customies\Customies::class, 'onCommand'))->getDeclaringClass()->getName() === pocketmine\plugin\PluginBase::class, 'library command override must be removed');
 check($manifest['api'] === '5.51.0', '26.60 library requires Axolotl API 5.51.0');
-check(pocketmine\network\mcpe\protocol\ProtocolInfo::CURRENT_PROTOCOL === 2225, '26.60 fixture must use the actual 2225 codec');
+check(pocketmine\network\mcpe\protocol\ProtocolInfo::CURRENT_PROTOCOL >= 2225, '26.60 fixture needs the 2225 codec or newer');
 
 function rejects2660(Closure $action, string $message): void {
 	try { $action(); } catch(InvalidArgumentException){ return; }
@@ -47,10 +47,11 @@ $collision->addBoxes([$box]);
 check(count($collision->getValue()['boxes']) === 3, 'bulk append must preserve earlier boxes');
 rejects2660(static fn() => $collision->addBoxes([$box, 'invalid']), 'accepted invalid box list');
 check(count($collision->getValue()['boxes']) === 3, 'invalid bulk append must be atomic');
-check(B\CollisionBoxComponent::getMaxBoxes() === 16 && customiesdevs\customies\network\BedrockVersion::getCollisionBoxLimit() === 16, '26.60 clients accept at most sixteen collision boxes');
-$limit = (new B\CollisionBoxComponent())->addBoxes(array_fill(0, 16, $box));
-rejects2660(static fn() => $limit->addBox($box), 'accepted more than sixteen boxes');
-check(count($limit->getValue()['boxes']) === 16, 'overflow must preserve the valid box list');
+$maxBoxes = customiesdevs\customies\network\BedrockVersion::isAtLeast('1.26.70') ? 32 : 16;
+check(B\CollisionBoxComponent::getMaxBoxes() === $maxBoxes && customiesdevs\customies\network\BedrockVersion::getCollisionBoxLimit() === $maxBoxes, "clients on this host accept at most $maxBoxes collision boxes");
+$limit = (new B\CollisionBoxComponent())->addBoxes(array_fill(0, $maxBoxes, $box));
+rejects2660(static fn() => $limit->addBox($box), "accepted more than $maxBoxes boxes");
+check(count($limit->getValue()['boxes']) === $maxBoxes, 'overflow must preserve the valid box list');
 $disabled = NBT::getTagType((new B\CollisionBoxComponent(false))->addBox($box)->getValue());
 check($disabled->getListTag('boxes') instanceof ListTag && count($disabled->getListTag('boxes')) === 0 && $disabled->getByte('enabled') === 0, 'disabled collisions need an empty NBT list, not an empty box placeholder');
 $collisionTag = NBT::getTagType($collision->getValue());
@@ -64,6 +65,11 @@ foreach(pocketmine\network\mcpe\cache\StaticPacketCache::getInstance()->getBlock
 	if($native === null || $native->getByte('enabled') === 0){ continue; }
 	check($native->getTag('enabled') instanceof ByteTag && $native->getListTag('boxes') !== null, 'host collision envelope must match wrapper');
 	foreach($native->getListTag('boxes') as $nativeBox){ foreach(array_keys($expected) as $key){ check($nativeBox->getTag($key) instanceof FloatTag, 'host min/max must use the same float fields'); } }
+	// The envelope (enabled, boxes, and from 1.26.70 shape/useVoxelShapes) must carry the same fields and tag types.
+	$wrapperEnvelope = NBT::getTagType((new B\CollisionBoxComponent())->addBox($box)->getValue());
+	$fieldTypes = static fn(CompoundTag $tag): array => array_map(static fn($t) => $t::class, $tag->getValue());
+	$nativeTypes = $fieldTypes($native); $wrapperTypes = $fieldTypes($wrapperEnvelope); ksort($nativeTypes); ksort($wrapperTypes);
+	check($nativeTypes === $wrapperTypes, 'collision_box fields must match the host: ' . json_encode($nativeTypes));
 	$canonicalChecked = true; break;
 }
 check($canonicalChecked, '26.60 fixture must contain a real collision definition');

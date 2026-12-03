@@ -13,6 +13,7 @@ final class RuntimeCompatibility {
 	public static function getProfile(int $protocol): string {
 		return match($protocol){
 			2225 => '26.60 (stable API target)',
+			2259 => '26.70 (Axolotl bedrock-1.26.70 development branch; codec and fixtures checked, not a release target)',
 			default => 'unverified host protocol'
 		};
 	}

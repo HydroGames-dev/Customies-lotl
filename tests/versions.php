@@ -14,6 +14,7 @@ function rejectsVersion(Closure $action, string $message): void {
 	throw new RuntimeException($message);
 }
 
+use customiesdevs\customies\block\properties\Material;
 use customiesdevs\customies\block\component\CollisionBoxComponent;
 use customiesdevs\customies\network\BedrockVersion;
 use customiesdevs\customies\network\RuntimeCompatibility;
@@ -52,6 +53,23 @@ check(BedrockVersion::host() === ProtocolInfo::MINECRAFT_VERSION_NETWORK, 'gates
 check(CollisionBoxComponent::getMaxBoxes() === BedrockVersion::getCollisionBoxLimit(), 'collision component must use the host gate');
 check(RuntimeCompatibility::describe()['bedrock_features'] === BedrockVersion::describe(), 'doctor report must list version gates');
 check(BedrockVersion::describe('1.26.70')['collision_box_32']['enabled'] && !BedrockVersion::describe('1.26.60')['collision_box_32']['enabled'], 'describe() reports per-version state');
+
+// 1.26.70 clients receive the voxel-shape fields vanilla sends; 26.60 clients keep the two-field form.
+$collision = (new CollisionBoxComponent())->addBox(customiesdevs\customies\block\properties\Box::defaultBox());
+check(array_keys($collision->getValueFor('1.26.60')) === ['boxes', 'enabled'], '26.60 collision envelope is unchanged');
+$withShape = $collision->getValueFor('1.26.70');
+check($withShape['shape'] === '' && $withShape['useVoxelShapes'] === false, '1.26.70 collision envelope adds an empty voxel shape');
+check(customiesdevs\customies\util\NBT::getTagType($withShape)->getTag('useVoxelShapes') instanceof pocketmine\nbt\tag\ByteTag, 'useVoxelShapes is a byte');
+check(array_keys((new CollisionBoxComponent(false))->getValueFor('1.27.0')) === ['boxes', 'enabled', 'shape', 'useVoxelShapes'], 'disabled collisions carry the same fields');
+check($collision->getValue() === $collision->getValueFor(BedrockVersion::host()), 'getValue() follows the host version');
+
+// Item visual materials keep their own face dimming and random UV rotation flags.
+$itemVisual = static fn(Material $m): int => (new customiesdevs\customies\block\component\ItemVisualComponent(new customiesdevs\customies\block\component\GeometryComponent(), [$m]))->getValue()['materialInstancesDescription']['materials'][$m->getTarget()]['packed_bools']->getValue();
+check($itemVisual(new Material(Material::TARGET_ALL, 'stone')) === Material::FACE_DIMMING, 'default item visual flags are unchanged');
+check($itemVisual(new Material(Material::TARGET_ALL, 'stone', face_dimming: false)) === 0, 'item visual must honor face_dimming: false');
+check($itemVisual(new Material(Material::TARGET_ALL, 'stone', isotropic: true)) === (Material::FACE_DIMMING | Material::RANDOMIZE_UV_ROTATION), 'item visual must honor isotropic');
+$projectile = (new customiesdevs\customies\item\component\ProjectileComponent(customiesdevs\customies\item\component\ProjectileComponent::NO_CRITICAL_HITS, 'minecraft:arrow'))->getValue();
+check($projectile['minimum_critical_power'] === -1.0, 'projectiles can disable critical hits explicitly');
 
 // Building 32 boxes must work exactly when the host allows it, and fail with the host's version otherwise.
 $box = customiesdevs\customies\block\properties\Box::defaultBox();

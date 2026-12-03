@@ -77,7 +77,9 @@ $different = new T\BlockPaletteEntry('other:replacement', new T\CacheableNbt(Com
 $changed->blockPalette = [$different];
 $listener->onDataPacketSend(new DataPacketSendEvent([], [$changed]));
 check(in_array($different, $changed->blockPalette, true) && !in_array($external, $changed->blockPalette, true), 'same-size incoming palette changes must invalidate join cache');
-$stack = ResourcePackStackPacket::create([], false, ProtocolInfo::MINECRAFT_VERSION_NETWORK, new T\Experiments(['third_party_feature' => true], true), false);
+// 1.26.70 replaced the bool useVanillaEditorPacks with an int editorPackTypes bitmask.
+$editorPacks = (string) (new ReflectionMethod(ResourcePackStackPacket::class, 'create'))->getParameters()[4]->getType() === 'int' ? 0 : false;
+$stack = ResourcePackStackPacket::create([], false, ProtocolInfo::MINECRAFT_VERSION_NETWORK, new T\Experiments(['third_party_feature' => true], true), $editorPacks);
 $listener->onDataPacketSend(new DataPacketSendEvent([], [$stack]));
 $decodedStack = roundTrip($stack);
 check($decodedStack->experiments->getExperiments() === $decodedStart->levelSettings->experiments->getExperiments(), 'resource stack and join experiments agree');
