@@ -182,7 +182,7 @@
       setup.push('$this->addTrait('+phpTrait+');');
     }
     if(stateProduct>65536)error('Combined states and traits exceed 65,536 authoring variants.');
-    const mapped=(map,path)=>{if(!obj(map))error(path+': expected a component map.');const out=[];for(const [k,v] of Object.entries(map)){try{const expression=adapter(kind,k,v,notes,path+'.'+k);if(expression)out.push(expression);}catch(e){error(path+'.'+k+': '+e.message);}}return out;};
+    const mapped=(map,path)=>{if(!obj(map))error(path+': expected a component map.');const out=[];for(const [k,v] of Object.entries(map)){try{const expression=adapter(kind,k,v,notes,path+'.'+k);if(expression)out.push(expression);}catch(e){const where=path+'.'+k;error(e.message.startsWith(where)?e.message:where+': '+e.message);}}return out;};
     components.push(...mapped(c,'components'));
     if(data.permutations!==undefined){
       if(kind!=='block'||!Array.isArray(data.permutations)||data.permutations.length>256)error('Use at most 256 block permutations.');

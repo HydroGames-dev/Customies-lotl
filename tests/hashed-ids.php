@@ -110,7 +110,7 @@ try {
 	BlockPalette::getInstance()->insertState(CompoundTag::create()->setString(BlockStateData::TAG_NAME, 'hashtest:plain')->setTag(BlockStateData::TAG_STATES, CompoundTag::create()));
 	throw new LogicException('accepted a colliding state');
 } catch(RuntimeException $e){
-	check(str_contains($e->getMessage(), 'network ID hash'), 'collision message must name the hash');
+	check(str_contains($e->getMessage(), 'network ID hash') && substr_count($e->getMessage(), 'hashtest:plain[]') === 2, 'collision message must name the hash and both states readably: ' . $e->getMessage());
 }
 check(count($dictionary->getStates()) === $count && count(BlockPalette::getInstance()->getCustomStates()) === 17, 'a collision must not modify the palette');
 check(RuntimeCompatibility::describe()['block_network_ids'] === 'hashed', 'diagnostics must report hashed network IDs');
