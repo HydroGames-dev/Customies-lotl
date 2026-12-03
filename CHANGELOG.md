@@ -60,6 +60,25 @@ does not establish Bedrock client rendering or prediction compatibility.
   the host's sound list; `tests/preview-server.py` starts real servers that reload the
   blocks and the container's items from world storage.
 
+## 1.11.1 · Unreleased
+
+**Areas:** library, tools, website, tests
+
+### Fixed
+
+- `tools/doctor.php` takes `--server=SERVER_DATA` and reads that folder's
+  `pocketmine.yml`. With `network.block-network-ids-are-hashes` on, it sets up hashed
+  IDs the way the server does and reports `"block_network_ids": "hashed"`, plus a
+  `server_config` entry. In 1.11.0 it never read the file and always reported
+  `offsets`, so the 1.11.0 upgrade check could not pass. On a host older than Axolotl
+  5.52.0 with the setting on, it says the host lacks hashed IDs and exits with 1.
+- A block network ID hash collision names both states as `name[property=value,...]`.
+  In 1.11.0 the message held the states' binary NBT.
+- The block and item converters no longer repeat a component's path in an error
+  message when the inner error already starts with it.
+- `tests/restart-server.py` takes `--port` (default 19265), so several restart tests
+  can run at once.
+
 ## 1.11.0 · 2026-12-03
 
 **Areas:** library, showcase, tools, website, compatibility
@@ -95,8 +114,9 @@ does not establish Bedrock client rendering or prediction compatibility.
 - The [model texture checker](https://hydrogames-dev.github.io/Customies-lotl/tool-model-checker.html)
   finds stretched and out-of-texture UVs, z-fighting faces, flat cubes with two faces
   and oversized block models in `.geo.json` files, and downloads a repaired copy with
-  position-based UVs. Its repairs of the 1.5.0 Showcase models match the hand-fixed
-  1.6.0 UVs wherever the geometry did not change.
+  position-based UVs. With UV repair set to "Rewrite every face from its position",
+  its repairs of the 1.5.0 Showcase models match the hand-fixed 1.6.0 UVs wherever
+  the geometry did not change; the default setting changes only faces with problems.
 - Showcase 1.6.0 (resource pack 1.6.0): `tests/verify_assets.py` fails on stretched
   UVs, UVs outside the texture, coplanar overlaps (block and gear models, at the rest
   pose across bones) and geometry/texture size mismatches.
@@ -114,7 +134,9 @@ does not establish Bedrock client rendering or prediction compatibility.
 - Replace the Customies PHAR and restart. The target is still Axolotl API 5.51.0 /
   protocol 2225; no code changes are needed.
 - Before enabling `network.block-network-ids-are-hashes` on Axolotl 5.52.0, update to
-  1.11.0 and check that `tools/doctor.php` reports `"block_network_ids": "hashed"`.
+  1.11.0 and check that `tools/doctor.php /path/to/axolotl --server=/path/to/server`
+  reports `"block_network_ids": "hashed"` (`--server` reads that server's
+  `pocketmine.yml`; added after 1.11.0, older doctors always report `offsets`).
   If registration reports a hash collision, rename the block or the state.
 - Code that compares a `CollisionBoxComponent` value with exactly `boxes` and
   `enabled` must accept `shape` and `useVoxelShapes` on 1.26.70 hosts.

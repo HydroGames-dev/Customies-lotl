@@ -204,7 +204,7 @@ pack downloads plus game traffic. A RAM upgrade will not fix CPU, disk or client
 | Missing texture/model | Atlas key, path/case, geometry identifier, material slot and accepted pack version |
 | Stretched, smeared or bleeding texture | Per-face `uv_size` against face size and UV bounds; run the [model texture checker](tool-model-checker.html) |
 | Flickering faces | Coplanar faces of two cubes, or both faces of a flat plane with `alpha_test`/`blend` |
-| Custom blocks show as other blocks | Axolotl 5.52 `network.block-network-ids-are-hashes` with Customies 1.10 or older; update Customies and check `block_network_ids` in `tools/doctor.php` |
+| Custom blocks show as other blocks | Axolotl 5.52 `network.block-network-ids-are-hashes` with Customies 1.10 or older; update Customies and check `block_network_ids` from `tools/doctor.php HOST --server=SERVER_DATA` |
 | Visual shape differs from collision | PHP AABBs, model pixel/block-unit conversion and every relevant state |
 | Item advertises an action but does nothing | Appropriate base class and authoritative use/event hook |
 | State changes disappear | Write the updated block to the world; validate persistence and cloning |

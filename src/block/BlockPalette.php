@@ -115,6 +115,16 @@ final class BlockPalette {
 		array_push($this->customStates, ...$entries);
 	}
 
+	/** "name[prop=value,...]" for error messages; raw state properties are binary NBT. */
+	private static function describeState(BlockStateDictionaryEntry $state): string {
+		$properties = [];
+		foreach(BlockStateDictionaryEntry::decodeStateProperties($state->getRawStateProperties()) as $name => $tag){
+			$value = $tag->getValue();
+			$properties[] = $name . '=' . (is_bool($value) ? ($value ? 'true' : 'false') : (string) $value);
+		}
+		return $state->getStateName() . '[' . implode(',', $properties) . ']';
+	}
+
 	/**
 	 * Rebuilds the dictionary with $newStates added. Nothing is written until every ID is assigned, so a hash
 	 * collision leaves the palette unchanged.
@@ -142,7 +152,7 @@ final class BlockPalette {
 				$id = $hashed ? self::hashNetworkId($state) : $stateId++;
 				if(isset($sortedStates[$id])){
 					$existing = $sortedStates[$id];
-					throw new RuntimeException("Block state {$state->getStateName()} {$state->getRawStateProperties()} has the same network ID hash ($id) as {$existing->getStateName()}. Rename the block or one of its states.");
+					throw new RuntimeException('Block state ' . self::describeState($state) . " has the same network ID hash ($id) as " . self::describeState($existing) . '. Rename the block or one of its states.');
 				}
 				$sortedStates[$id] = $state;
 				if(count($states[$name]) === 1){

@@ -23,6 +23,7 @@ for(const bad of ['class','Vector3','B','ContentPlugin',"X');exit();//",''] )ass
 assert.throws(()=>A.parse('['.repeat(34)+'0'+']'.repeat(34)),/depth/);
 assert.throws(()=>A.parse('x'.repeat(131073)),/128/);
 assert.throws(()=>A.parse('{"x":1e999}'),/finite/);
+assert.throws(()=>A.convert(JSON.stringify({format_version:'1.21.60','minecraft:block':{description:{identifier:'demo:x'},components:{'minecraft:collision_box':{origin:[0,0,0],size:[-1,1,1]}}}})),e=>e.message==='components.minecraft:collision_box[0]: sizes must be positive.');
 assert.throws(()=>A.parse('{"x":9007199254740993}'),/safely/);
 assert.throws(()=>A.visualize('{"collision":{"min":[0,0,0],"max":[17,8,8]}}'),/bounds/);
 assert.throws(()=>A.visualize('{"selection":[{},{}]}'),/single/);
