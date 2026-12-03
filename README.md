@@ -7,17 +7,18 @@ is a library dependency; CustomiesShowcase is an optional example project.
 ## Start here
 
 - [Guide and API reference](https://hydrogames-dev.github.io/Customies-lotl/): installation, concepts, 75 component references and tested examples.
-- [Build tools](https://hydrogames-dev.github.io/Customies-lotl/tools.html): configurable item/block generation, collision/selection previews and native JSON conversion.
+- [Build tools](https://hydrogames-dev.github.io/Customies-lotl/tools.html): configurable item/block generation, collision/selection previews, native JSON conversion and a model texture checker that repairs stretched or flickering faces.
 - [Migration Lab](https://hydrogames-dev.github.io/Customies-lotl/migration.html): bring scripts, JSON and pack archives into a PHP migration project.
 - [Changelog](CHANGELOG.md): concrete changes, migration requirements and verification.
 - [Downloads](https://hydrogames-dev.github.io/Customies-lotl/downloads.html): library and optional example bundles.
 
 ## Current target
 
-Customies 1.10.0 targets Axolotl API 5.51.0 and Minecraft Bedrock 26.60 / protocol
-2225. Version-dependent limits follow the host's Minecraft version; see the
-[Bedrock version support record](docs/bedrock-version-support.md) for 26.60
-coverage and the 1.26.70 preview. On multi-version hosts such as NetherGames
+Customies 1.11.0 targets Axolotl API 5.51.0 and Minecraft Bedrock 26.60 / protocol
+2225. It supports Axolotl 5.52.0's hashed block network IDs and passes its tests on
+Axolotl's 1.26.70 development branch (protocol 2259). Version-dependent fields and
+limits follow the host's Minecraft version; see the
+[Bedrock version support record](docs/bedrock-version-support.md). On multi-version hosts such as NetherGames
 PocketMine-MP, Customies serves every accepted client version (1.20.0 to 1.26.60); see
 [multi-version servers](docs/multi-version.md). The host handles protocol negotiation. This library does not translate
 arbitrary protocols or run behavior-pack JavaScript, and registers no in-game commands.

@@ -8,8 +8,15 @@ def write(path,obj):
     target=PACK/path;target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(json.dumps(obj,indent=2)+'\n',encoding='utf-8')
 
+FACE_DIMENSIONS={'north':(0,1),'south':(0,1),'east':(2,1),'west':(2,1),'up':(0,2),'down':(0,2)}
 def cube(origin,size):
-    return {'origin':origin,'size':size,'uv':{f:{'uv':[0,0],'uv_size':[16,16]} for f in ['north','south','east','west','up','down']}}
+    # One texel per model pixel, centred in a 16x16 cell of the sheet. Mapping a whole cell onto every face
+    # stretched the pattern differently on each face (a 2x14 handle face showed a squashed 16x16 cell).
+    uv={}
+    for face,(a,b) in FACE_DIMENSIONS.items():
+        w,h=[min(16,max(1,abs(size[i]))) for i in (a,b)]
+        uv[face]={'uv':[round((16-w)/2,3),round((16-h)/2,3)],'uv_size':[w,h]}
+    return {'origin':origin,'size':size,'uv':uv}
 
 def bone(name,pivot=(0,0,0),cubes=(),parent=None,**extra):
     result={'name':name,'pivot':list(pivot),'cubes':[cube(o,s) for o,s in cubes],**extra}
@@ -54,19 +61,22 @@ for slot in ['helmet','chestplate','leggings','boots']:
         offsets={'head':'armor_offset.helmet'};layer='helmet'
     elif slot=='chestplate':
         add_cubes(bones,'body',[([-4.5,12,-2.5],[9,12,5])])
-        add_cubes(bones,'rightArm',[([-8.5,19,-2.5],[5,4,5])]);add_cubes(bones,'leftArm',[([3.5,19,-2.5],[5,4,5])])
+        # Shoulder pads are 0.25 deeper than the body on each side, so their front and back faces never share the body's planes.
+        add_cubes(bones,'rightArm',[([-8.5,19,-2.75],[5,4,5.5])]);add_cubes(bones,'leftArm',[([3.5,19,-2.75],[5,4,5.5])])
         bones += [bone('satellite_l',(6,25,0),[([5,25,-1],[2,2,2])],parent='body'),bone('satellite_r',(-6,25,0),[([-7,25,-1],[2,2,2])],parent='body')]
         action=idle({'satellite_l':{'rotation':{'0.0':[0,0,0],'2.0':[0,360,0]},'position':{'0.0':[0,0,0],'1.0':[0,1,0],'2.0':[0,0,0]}},'satellite_r':{'rotation':{'0.0':[0,0,0],'2.0':[0,-360,0]},'position':{'0.0':[0,1,0],'1.0':[0,0,0],'2.0':[0,1,0]}}})
         offsets={'body':'armor_offset.chestplate'};layer='chest'
     elif slot=='leggings':
         add_cubes(bones,'body',[([-4.5,11,-2.5],[9,3,5])])
-        add_cubes(bones,'rightLeg',[([-4.2,4,-2.4],[4.6,8,4.8])]);add_cubes(bones,'leftLeg',[([-.4,4,-2.4],[4.6,8,4.8])])
+        # The legs meet at x=0 instead of overlapping, so their front, back, top and bottom faces cannot z-fight at rest.
+        add_cubes(bones,'rightLeg',[([-4.2,4,-2.4],[4.2,8,4.8])]);add_cubes(bones,'leftLeg',[([0,4,-2.4],[4.2,8,4.8])])
         bones += [bone('knee_l',(2,6,-3),[([1,5,-3.5],[2,2,1])],parent='leftLeg'),bone('knee_r',(-2,6,-3),[([-3,5,-3.5],[2,2,1])],parent='rightLeg')]
         action=idle({'knee_l':{'scale':{'0.0':1,'1.0':1.15,'2.0':1}},'knee_r':{'scale':{'0.0':1.15,'1.0':1,'2.0':1.15}}})
         offsets={'body':'armor_offset.leggings','leftLeg':'armor_offset.left_leg','rightLeg':'armor_offset.right_leg'};layer='leg'
     else:
-        add_cubes(bones,'rightLeg',[([-4.3,0,-3],[4.8,4,6])]);add_cubes(bones,'leftLeg',[([-.5,0,-3],[4.8,4,6])])
-        bones += [bone('wing_l',(4,4,0),[([4,3,-1],[4,1,3])],parent='leftLeg'),bone('wing_r',(-4,4,0),[([-8,3,-1],[4,1,3])],parent='rightLeg')]
+        add_cubes(bones,'rightLeg',[([-4.3,0,-3],[4.3,4,6])]);add_cubes(bones,'leftLeg',[([0,0,-3],[4.3,4,6])])
+        # Wings start at the boot's outer side; overlapping it put both top faces in the same plane.
+        bones += [bone('wing_l',(4.3,4,0),[([4.3,3,-1],[4,1,3])],parent='leftLeg'),bone('wing_r',(-4.3,4,0),[([-8.3,3,-1],[4,1,3])],parent='rightLeg')]
         action=idle({'wing_l':{'rotation':{'0.0':[0,0,-12],'0.5':[0,0,12],'1.0':[0,0,-12]}},'wing_r':{'rotation':{'0.0':[0,0,12],'0.5':[0,0,-12],'1.0':[0,0,12]}}},1)
         offsets={'leftLeg':'armor_offset.left_boot','rightLeg':'armor_offset.right_boot'};layer='boot'
     model(name,bones)
@@ -77,7 +87,9 @@ for slot in ['helmet','chestplate','leggings','boots']:
 for name in ['clockwork_staff','wind_fan','frost_blade']:
     root=bone('handle',(0,0,0),[([-1,-6,-1],[2,14,2])],binding='q.item_slot_to_bone_name(context.item_slot)')
     if name=='clockwork_staff':
-        bones=[root,bone('orb',(0,12,0),[([-3,9,-3],[6,6,6])],parent='handle'),bone('gear',(0,12,0),[([-5,11,-1],[10,2,2]),([-1,7,-1],[2,10,2])],parent='handle')]
+        bones=[root,bone('orb',(0,12,0),[([-3,9,-3],[6,6,6])],parent='handle'),bone('gear',(0,12,0),[([-5,11,-1.25],[10,2,2.5]),([-1.1,7,-1.1],[2.2,10,2.2])],parent='handle')]
+        # The gear spins around Z over the handle: its bars use depths (2.5, 2.2) and a width (2.2) that differ from
+        # the handle's 2 and from each other, so no two faces share a plane at any angle.
         action=idle({'orb':{'rotation':{'0.0':[0,0,0],'2.0':[0,360,0]},'position':{'0.0':[0,0,0],'1.0':[0,1,0],'2.0':[0,0,0]}},'gear':{'rotation':{'0.0':[0,0,0],'2.0':[0,0,360]}}})
     elif name=='wind_fan':
         blades=[]
@@ -86,7 +98,8 @@ for name in ['clockwork_staff','wind_fan','frost_blade']:
         bones=[root,{'name':'blades','parent':'handle','pivot':[0,9,0],'cubes':blades}]
         action=idle({'blades':{'rotation':{'0.0':[0,0,0],'1.0':[0,0,720]}}},1)
     else:
-        root['cubes'] += [cube([-4,3,-1],[8,2,2]),cube([-1.5,5,-.6],[3,15,1.2])]
+        # The guard is deeper than the handle it crosses, so their front and back faces do not share a plane.
+        root['cubes'] += [cube([-4,3,-1.25],[8,2,2.5]),cube([-1.5,5,-.6],[3,15,1.2])]
         bones=[root,bone('frost',(0,11,0),[([-2,9,-1],[4,3,2])],parent='handle')]
         action=idle({'frost':{'scale':{'0.0':1,'1.0':1.15,'2.0':1}}})
     model(name,bones)

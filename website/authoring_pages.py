@@ -1,7 +1,7 @@
 """Customies authoring tools; all inputs stay in the browser."""
 import html, json
 
-INTRO='''<div class="wiki-callout"><strong>Create, inspect, then test</strong><p>Generate reviewable PHP and resource files locally. Target: Customies 1.9.0, Axolotl API 5.51.0 and Minecraft 26.60. Inputs stay on your device.</p></div>'''
+INTRO='''<div class="wiki-callout"><strong>Create, inspect, then test</strong><p>Generate reviewable PHP and resource files locally. Target: Customies 1.11.0, Axolotl API 5.51.0 and Minecraft 26.60 (1.26.70 limits noted where they differ). Inputs stay on your device.</p></div>'''
 
 def select(name,label,values):
     return f'<label>{label}<select name="{name}">'+''.join(f'<option value="{key}">{label}</option>' for key,label in values)+'</select></label>'
@@ -17,10 +17,12 @@ GENERATOR_OPTIONS='''<label>Lore / description<textarea name="lore" rows="3" spe
 <label data-presets="armor">Armor slot<select name="slot"><option value="slot.armor.head">Head</option><option value="slot.armor.chest">Chest</option><option value="slot.armor.legs">Legs</option><option value="slot.armor.feet">Feet</option></select></label><label data-presets="armor">Defense points<input name="protection" type="number" min="0" max="100" value="2"></label></div></details>
 <details class="generator-options" data-advanced><summary>Advanced states and components</summary><p>Use explicit state arrays and native component keys. Slabs use a fixed preset; port a custom subclass with the converter instead.</p><label data-kind="block">Additional states JSON<textarea name="states" rows="4" spellcheck="false" placeholder='{"mycontent:powered": [false, true]}'></textarea></label><label>Component overrides JSON<textarea name="components" rows="5" spellcheck="false" placeholder='{"minecraft:light_emission": 10}'></textarea></label></details>'''
 
-def scene():
-    return '''<div class="shape-stage"><canvas width="800" height="480" tabindex="0" aria-label="Interactive block shape preview. Drag or use arrow keys to orbit; plus and minus zoom."></canvas><div class="shape-legend"><span class="collision-key">Collision / client mesh</span><span class="selection-key">Selection / server</span><span class="vanilla-key">Vanilla reference</span></div></div><p class="shape-hint">Drag to orbit · Arrow keys to turn · + / − to zoom · Double-click to reset. X = east, Z = south; N marks north.</p>'''
+def scene(legend='<span class="collision-key">Collision / client mesh</span><span class="selection-key">Selection / server</span><span class="vanilla-key">Vanilla reference</span>'):
+    return '''<div class="shape-stage"><canvas width="800" height="480" tabindex="0" aria-label="Interactive block shape preview. Drag or use arrow keys to orbit; plus and minus zoom."></canvas><div class="shape-legend">'''+legend+'''</div></div><p class="shape-hint">Drag to orbit · Arrow keys to turn · + / − to zoom · Double-click to reset. X = east, Z = south; N marks north.</p>'''
 
 SAMPLE={'format_version':'1.26.60','minecraft:block':{'description':{'identifier':'mycontent:signal_lamp','states':{'mycontent:lit':[False,True]},'traits':{'minecraft:placement_direction':{'enabled_states':['minecraft:cardinal_direction']}}},'components':{'minecraft:geometry':'minecraft:geometry.full_block','minecraft:material_instances':{'*':{'texture':'signal_lamp','render_method':'opaque'}},'minecraft:light_emission':0,'minecraft:collision_box':True,'minecraft:selection_box':True},'permutations':[{'condition':"q.block_state('mycontent:lit') == true",'components':{'minecraft:light_emission':15}}]}}
+
+MODEL_SAMPLE={'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.mycontent.pedestal','texture_width':16,'texture_height':16},'bones':[{'name':'base','pivot':[0,0,0],'cubes':[{'origin':[-8,0,-8],'size':[16,4,16],'uv':{f:{'uv':[0,0],'uv_size':[16,16]} for f in ['north','south','east','west','up','down']}},{'origin':[-8,0,-8],'size':[16,4,8],'uv':{'north':{'uv':[0,12],'uv_size':[16,4]}}}]},{'name':'column','pivot':[0,0,0],'cubes':[{'origin':[-3,4,-3],'size':[6,12,6],'uv':{f:{'uv':[0,0],'uv_size':[16,16]} for f in ['north','south','east','west','up']}}]}]}]}
 
 PAGES={
 'tool-generator':('Item & block generator','Build a content class, registration plugin and resource-pack scaffolding.',INTRO+'''
@@ -50,7 +52,7 @@ commands. Add your own abilities in [PocketMine hooks](coding.html).
 Collision controls movement; selection controls targeting. Teal is collision and
 amber is selection. Use native `origin`/`size` model pixels or `min`/`max` voxel
 coordinates. Geometry X is mirrored when converting to server bounds. A collision
-array may contain 16 boxes; selection is one box or a boolean.
+array may contain 16 boxes on 26.60 and 32 from 1.26.70; selection is one box or a boolean.
 
 '''+form('shapes','''<div class="authoring-grid">'''+select('example','Shape example',[('slab','Bottom slab'),('stair','Corner stair'),('pillar','Tall pillar'),('ghost','No collision')])+select('direction','Apply cardinal rotation',[('north','North · 0°'),('west','West · 90°'),('south','South · 180°'),('east','East · 270°')])+'''</div><label>Box JSON<textarea name="source" rows="10" spellcheck="false">{
   "collision": {"origin": [-8, 0, -8], "size": [16, 8, 16]},
@@ -93,6 +95,45 @@ Use [component references](block-components.html), [item behavior](items.html)
 and [states and persistence](block-states.html) to finish the integration. Inputs
 over 128 KiB, deeply nested documents and unsafe PHP class names are rejected.
 '''),
+'tool-model-checker':('Model texture checker','Find stretched UVs, flickering faces and size errors in .geo.json files, then download a repaired copy.',INTRO+'''
+## Why custom textures glitch
+
+Most "glitchy" custom block and item textures come from the model, not the PNG:
+
+| What you see | Cause in the .geo.json | What the checker does |
+| --- | --- | --- |
+| Mixed pixel sizes, smeared or squashed texels | A face's `uv_size` differs from the face size, such as a full 16×16 texture on a 10-pixel face | Rewrites the face with a position-based UV, one texel per pixel |
+| Colours from other blocks at the edges | A UV reaches outside the texture, so it samples the next texture in the atlas | Same repair; reports entity models for manual work |
+| Flickering stripes that move with the camera | Two faces in the same plane facing the same way (z-fighting) | Removes the covered face. Partial overlaps are reported: split or move a cube |
+| Flicker on plants, glass and grates | A flat cube with both opposite faces; `alpha_test` and `blend` turn off back-face culling | Keeps one face and removes zero-area faces |
+| The block is invisible or the pack fails to load | The model is larger than 30 × 30 × 30 pixels or does not overlap its own block | Reports the axis to fix |
+
+Position-based UVs are what Blockbench's relative auto-UV writes for Bedrock blocks:
+each face samples the part of the 16×16 texture where it sits in the block, so
+neighbouring cubes continue the same pattern. The Showcase pack uses the same rule.
+
+'''+form('models','''<div class="authoring-grid">'''+select('mode','Model kind',[('block','Block (16 × 16 block texture)'),('entity','Item, attachable or entity')])+select('uv','UV repair',[('problems','Problem faces only'),('all','Rewrite every face from its position'),('none','Do not change UVs')])+select('example','Load example',[('pedestal','Pedestal with three problems'),('cross','Flower cross'),('clean','Clean slab')])+'''<label>Geometry file<input name="modelFile" type="file" accept=".json,application/json"><small>A .geo.json of at most 1 MiB, read on your device.</small></label></div><label class="check"><input type="checkbox" name="duplicates" checked> Remove covered duplicate faces, back-to-back faces of flat cubes and zero-area faces</label><label class="check"><input type="checkbox" name="buried"> Also remove faces inside other cubes (helps <code>alpha_test</code> and <code>blend</code> materials)</label><label>Geometry JSON<textarea name="source" rows="16" spellcheck="false">'''+html.escape(json.dumps(MODEL_SAMPLE,indent=2))+'''</textarea></label>''',scene('<span class="collision-key">Cube without findings</span><span class="problem-key">Cube with a finding (before repair)</span>'))+'''
+## Read the result
+
+The preview shows your model as loaded: red cubes have at least one finding, teal
+cubes have none. It ignores rotation and is not a Minecraft renderer. `model-report.json` lists
+every finding with its geometry, bone, cube and face, and every change made.
+`fixed/<name>.geo.json` is written only when something changed.
+
+- **Block** mode assumes a square texture covering one block face, as
+  `material_instances` uses. A face larger than 16 pixels cannot map one texel per
+  pixel, because Bedrock does not tile block textures; it is reported, not changed.
+- **Item, attachable or entity** mode checks UV bounds and z-fighting at the rest
+  pose. Animated bones (legs, spinning parts) rest there too, so coplanar faces
+  across bones count. Box-UV layouts are artwork, so they are never rewritten.
+- Partial overlaps need a geometry change: make the cubes meet at an edge instead
+  of overlapping, or give one cube a different depth, as the Showcase gear does.
+
+Check the result in a Bedrock client: the checker cannot see your PNG, render
+methods or animations. See [resource packs](assets.html) and
+[debugging](troubleshooting.html) for the rest of the asset pipeline, and
+Microsoft's [oversized block rules](https://learn.microsoft.com/en-us/minecraft/creator/documents/customblockoversized?view=minecraft-bedrock-stable).
+'''),
 'tool-rotation':('State & rotation workbench','Compare actual stair assets, server collision and vanilla shapes.',INTRO+'''
 ## Compare all 40 stair variants
 
@@ -125,6 +166,7 @@ Everything runs in your browser; your inputs are not uploaded.
 | [Item & block generator](tool-generator.html) | PHP classes, real base behavior, registration, plugin and pack manifests, atlases and slab geometry |
 | [Collision & selection visualizer](tool-shapes.html) | Interactive 3D boxes, cardinal rotation and local PHP bounds |
 | [Mojang JSON → Customies PHP](tool-converter.html) | Native definitions, known components, states, placement traits, permutations and a manual-review report |
+| [Model texture checker](tool-model-checker.html) | Stretched UVs, atlas bleeding, z-fighting faces and block size limits in .geo.json files, with a repaired download |
 | [State & rotation workbench](tool-rotation.html) | All 40 real stair mesh/collision/vanilla combinations |
 
 ## A useful development loop

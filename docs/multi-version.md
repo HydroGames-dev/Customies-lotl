@@ -1,4 +1,4 @@
-# Multi-version support · 2026-11-11
+# Multi-version support · 2026-12-03
 
 Some PocketMine forks accept several Bedrock client versions on one server. Customies
 detects such a host and registers its blocks and items for every client version, then
@@ -8,7 +8,7 @@ sends each client the definition formats its version reads. Nothing needs config
 
 | Host | Client versions | Customies |
 | --- | --- | --- |
-| Axolotl-PM 5.51, PocketMine-MP | One: 1.26.60, protocol 2225 | One block and one item dictionary, as before |
+| Axolotl-PM 5.51 and 5.52, PocketMine-MP | One: 1.26.60, protocol 2225 (1.26.70, protocol 2259, on Axolotl's development branch) | One block and one item dictionary, as before |
 | [NetherGames PocketMine-MP `eaa2e58`](https://github.com/NetherGamesMC/PocketMine-MP/tree/eaa2e58156e71e7a10093cffc98b02e1023f05ee) (5.51.2) | 32 protocols: 1.20.0 (589) to 1.26.60 (2225) | Per-version dictionaries and join packets |
 
 A host is treated as multi-version when `ProtocolInfo::ACCEPTED_PROTOCOL` exists and
@@ -28,6 +28,12 @@ palette by the names its client uses. Sorting by current names would shift every
 block for older clients; `tests/multiversion.php` checks the order against each version's
 own palette file.
 
+Hashed block network IDs (Axolotl 5.52.0 `network.block-network-ids-are-hashes`) are
+decided per dictionary: a dictionary in hashed mode is keyed by each state's FNV-1a hash,
+the others by palette offset. Customies assigns IDs in every dictionary before it changes
+any, so a hash collision leaves all of them as they were. NetherGames `eaa2e58` has no
+hashed mode; on Axolotl the single dictionary uses whichever mode the server sets.
+
 **Item dictionaries.** Custom items are added to every item dictionary (28 on NetherGames).
 Their network IDs start at 20329 for items and 10858 for block items, above every vanilla
 ID in all accepted versions (-1251 to 887), so one ID works everywhere. A dictionary
@@ -41,10 +47,11 @@ and logs an error instead of failing the player's login.
 | Before 1.21.60 (protocol < 776) | Custom items in the StartGame item table; item components in the legacy component packet after the biome definitions, listing component-based items only | Host protocol library (format changes at 1.21.60); Customies' own 1.21.60 port |
 | Before 1.21.130 (protocol < 898) | One `origin`/`size` collision box. Several boxes become their enclosing box; height is clipped to 16 pixels | Customies history: `origin`/`size` until 14 Nov 2025, `boxes` from 14 Dec 2025, five days after 1.21.130 shipped |
 | Below the host's collision-box limit | The first boxes, plus one box enclosing the rest | `BedrockVersion` gates |
+| Before 1.26.70, on a 1.26.70 host | `collision_box` without `shape` and `useVoxelShapes` | Axolotl 2259 host's vanilla definitions; no 1.26.70 multi-version host exists yet |
 | Every version | Custom block palette and the experiments Customies needs | Unchanged |
 
 The gates are `item_registry_packet` and `collision_box_list` in `BedrockVersion`, next to
-`collision_box_32`.
+`collision_box_32` and `collision_box_shape`.
 
 ## Limits
 
@@ -77,5 +84,7 @@ then, for each of the 32 protocols: compares the vanilla state order with that v
 own palette file, checks that names are sorted as the client sorts them, resolves custom
 and vanilla blocks to runtime IDs, round-trips custom item stacks, and encodes and decodes
 the join packets for that protocol. On single-version hosts it checks the conversion rules
-only. The server restart test also translates a custom block with the oldest client's
-palette inside an async worker. The full suite passes on both NetherGames and Axolotl.
+only. The server restart test checks that every async worker translates a custom block to
+the main thread's network ID, then translates it with the oldest client's palette inside a
+worker. The full suite passes on NetherGames `eaa2e58` and on Axolotl 5.51.3, 5.52.0
+(offsets and hashed), stable and the 1.26.70 development branch.

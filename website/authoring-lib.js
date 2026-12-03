@@ -5,10 +5,10 @@
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const php=s=>"'"+String(s).replaceAll('\\','\\\\').replaceAll("'","\\'")+"'";
   const value=v=>v===null?'null':typeof v==='boolean'?(v?'true':'false'):typeof v==='number'?String(v):typeof v==='string'?php(v):Array.isArray(v)?'['+v.map(value).join(', ')+']':'['+Object.entries(v).map(([k,x])=>php(k)+' => '+value(x)).join(', ')+']';
-  function parse(text){
-    if(typeof text!=='string'||text.length>131072)error('Use at most 128 KiB of JSON.');
+  function parse(text,maxKiB=128,maxValues=20000){
+    if(typeof text!=='string'||text.length>maxKiB*1024)error(`Use at most ${maxKiB} KiB of JSON.`);
     let d;try{d=JSON.parse(text);}catch{error('Enter valid JSON, without comments or trailing commas.');}
-    let count=0;function visit(v,depth){if(++count>20000||depth>32)error('JSON is too complex (maximum depth 32 / 20,000 values).');if(typeof v==='number'&&(!Number.isFinite(v)||(Number.isInteger(v)&&!Number.isSafeInteger(v))))error('JSON numbers must be finite and integer values must be safely representable.');if(v&&typeof v==='object')for(const x of Object.values(v))visit(x,depth+1);}visit(d,0);return d;
+    let count=0;function visit(v,depth){if(++count>maxValues||depth>32)error(`JSON is too complex (maximum depth 32 / ${maxValues.toLocaleString('en-US')} values).`);if(typeof v==='number'&&(!Number.isFinite(v)||(Number.isInteger(v)&&!Number.isSafeInteger(v))))error('JSON numbers must be finite and integer values must be safely representable.');if(v&&typeof v==='object')for(const x of Object.values(v))visit(x,depth+1);}visit(d,0);return d;
   }
   function number(v,path,min=-1e6,max=1e6,integer=false){if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max||(integer&&!Number.isSafeInteger(v)))error(`${path}: expected ${integer?'an integer':'a finite number'} from ${min} to ${max}.`);return v;}
   function text(v,path){if(typeof v!=='string'||v.length>1024)error(`${path}: expected a string of at most 1024 characters.`);return v;}
@@ -264,7 +264,7 @@ use pocketmine\\item\\ItemIdentifier;`;
     const title=kind==='block'?'Block':'Item',factory='\\customiesdevs\\customies\\'+kind+'\\Customies'+title+'Factory';
     const files={'plugin.yml':`name: ${cls}Plugin\nmain: ${ns}\\ContentPlugin\nsrc-namespace-prefix: ${ns}\nversion: 1.0.0\napi: 5.51.0\nload: POSTWORLD\ndepend: [Customies-Axolotl]\n`,['src/'+cls+'.php']:code,'src/ContentPlugin.php':`<?php\ndeclare(strict_types=1);\nnamespace ${ns};\nfinal class ContentPlugin extends \\pocketmine\\plugin\\PluginBase {\n    public function onLoad(): void {\n        $id = \\pocketmine\\${kind}\\${title}TypeIds::newId();\n        ${factory}::getInstance()->register${title}(static fn() => new ${cls}($id), ${php(id)});\n    }\n}\n`,'source.json':json(input)};
     const report={kind,identifier:id,class:ns+'\\'+cls,state_combinations:stateProduct,converted_components:components.length,review:notes};
-    files['conversion-report.json']=json(report);files['README.txt']='Target: Customies 1.10.0, Axolotl API 5.51.0, Minecraft 26.60.\nReview conversion-report.json. Component metadata is not a replacement for server gameplay.\nAdd required PNGs/geometries/attachables to a resource pack, run PHP host tests, then test a Bedrock client.\n';
+    files['conversion-report.json']=json(report);files['README.txt']='Target: Customies 1.11.0, Axolotl API 5.51.0, Minecraft 26.60.\nReview conversion-report.json. Component metadata is not a replacement for server gameplay.\nAdd required PNGs/geometries/attachables to a resource pack, run PHP host tests, then test a Bedrock client.\n';
     return {files,report};
   }
   function generate(options){
@@ -325,6 +325,198 @@ use pocketmine\\item\\ItemIdentifier;`;
     const [end,v]=header(22);v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length,true);v.setUint16(10,central.length,true);v.setUint32(12,offset-start,true);v.setUint32(16,start,true);chunks.push(end);
     const out=new Uint8Array(offset+22);let at=0;for(const b of chunks){out.set(b,at);at+=b.length;}return out;
   }
-  const api={parse,visualize,bounds,rotate,condition,adapter,identifier,className,value,php,stateDefinitions,convert,generate,zip};
+  // Geometry texture checker. Finds the causes of "glitchy" custom block and item textures in .geo.json files:
+  // stretched or out-of-texture UVs, coincident faces that z-fight (flicker), zero-area faces and oversized block
+  // models. Block repairs write position-based UVs, as Blockbench's relative auto-UV exports them.
+  const FACES=['north','south','east','west','up','down'];
+  const FACE_AXES={north:[2,-1],south:[2,1],west:[0,-1],east:[0,1],down:[1,-1],up:[1,1]};
+  const EPS=1e-4;
+  const near=(a,b)=>Math.abs(a-b)<=EPS;
+  const fmt=n=>String(Math.round(n*1000)/1000);
+  function tileSpan(a,b){if(b-a>=16)return [0,16];const shift=16*Math.floor(a/16+EPS);a-=shift;b-=shift;if(b>16){a=16-(b-a);b=16;}return [a,b];}
+  /** Position-based UV for one face: the part of a 16×16 texture matching where the face sits in the block. */
+  function faceUv(face,origin,size){
+    const [ox,oy,oz]=origin,[sx,sy,sz]=size;let [v0,v1]=tileSpan(16-(oy+sy),16-oy),u0,u1;
+    if(face==='north')[u0,u1]=tileSpan(ox+8,ox+sx+8);
+    else if(face==='south')[u0,u1]=tileSpan(8-ox-sx,8-ox);
+    else if(face==='west')[u0,u1]=tileSpan(oz+8,oz+sz+8);
+    else if(face==='east')[u0,u1]=tileSpan(8-oz-sz,8-oz);
+    else{[u0,u1]=tileSpan(8-ox-sx,8-ox);[v0,v1]=face==='up'?tileSpan(oz+8,oz+sz+8):tileSpan(8-oz-sz,8-oz);return {uv:[u1,v1],uv_size:[u0-u1,v0-v1]};}
+    return {uv:[u0,v0],uv_size:[u1-u0,v1-v0]};
+  }
+  function pair(v,path){if(!Array.isArray(v)||v.length!==2)error(path+': use two numbers.');return v.map(x=>number(x,path));}
+  const faceDims=(face,size)=>face==='north'||face==='south'?[size[0],size[1]]:face==='east'||face==='west'?[size[2],size[1]]:[size[0],size[2]];
+  const rotated=r=>Array.isArray(r)&&r.some(x=>Number(x)!==0);
+  function geometryList(doc){
+    if(!obj(doc))error('Expected a geometry JSON object.');
+    const list=[];
+    if(own(doc,'minecraft:geometry')){
+      if(!Array.isArray(doc['minecraft:geometry']))error('minecraft:geometry: expected an array of geometries.');
+      doc['minecraft:geometry'].forEach((node,i)=>{if(!obj(node))error(`minecraft:geometry[${i}]: expected an object.`);const d=obj(node.description)?node.description:{};
+        list.push({id:typeof d.identifier==='string'?d.identifier:'geometry #'+(i+1),width:number(d.texture_width??16,'texture_width',1,8192),height:number(d.texture_height??16,'texture_height',1,8192),node});});
+    }else for(const [key,node] of Object.entries(doc))if(key.startsWith('geometry.')&&obj(node))list.push({id:key.split(':')[0],width:number(node.texturewidth??64,'texturewidth',1,8192),height:number(node.textureheight??64,'textureheight',1,8192),node,legacy:true});
+    if(!list.length)error('No geometry found. Use a .geo.json file with "minecraft:geometry" (format 1.12.0 or later) or legacy "geometry.*" keys.');
+    return list;
+  }
+  /** Flattens cubes with the transform they share with other cubes (rotated ancestor bones and cube rotation). */
+  function cubesOf(geometry){
+    const bones=geometry.node.bones??[];if(!Array.isArray(bones))error(geometry.id+': bones must be an array.');
+    const byName=new Map(bones.filter(obj).map(b=>[b.name,b])),out=[];
+    bones.forEach((bone,b)=>{
+      if(!obj(bone))error(`${geometry.id}: bone ${b+1} must be an object.`);
+      const chain=[];for(let at=bone,depth=0;at&&depth<64;at=byName.get(at.parent),depth++)if(rotated(at.rotation))chain.unshift([at.rotation,at.pivot??[0,0,0]]);
+      const cubes=bone.cubes??[];if(!Array.isArray(cubes))error(`${geometry.id} › ${bone.name??b}: cubes must be an array.`);
+      cubes.forEach((cube,c)=>{
+        const where=`${geometry.id} › ${bone.name??'bone '+(b+1)} › cube ${c+1}`;if(!obj(cube))error(where+': expected an object.');
+        const origin=vector(cube.origin??[0,0,0],where+'.origin'),size=vector(cube.size??[0,0,0],where+'.size'),inflate=number(cube.inflate??0,where+'.inflate',-64,64);
+        const lo=origin.map((o,i)=>Math.min(o,o+size[i])),hi=origin.map((o,i)=>Math.max(o,o+size[i]));
+        const key=JSON.stringify(rotated(cube.rotation)?[...chain,[cube.rotation,cube.pivot??[0,0,0]]]:chain);
+        out.push({where,cube,bone,lo,hi,size:hi.map((h,i)=>h-lo[i]),outerLo:lo.map(x=>x-inflate),outerHi:hi.map(x=>x+inflate),key,rotated:key!=='[]'});
+      });
+    });
+    return out;
+  }
+  const facesOf=c=>Array.isArray(c.cube.uv)||c.cube.uv===undefined?FACES:FACES.filter(f=>obj(c.cube.uv)&&obj(c.cube.uv[f]));
+  const plane=(c,face)=>{const [axis,sign]=FACE_AXES[face];return sign>0?c.outerHi[axis]:c.outerLo[axis];};
+  const others=axis=>[0,1,2].filter(k=>k!==axis);
+  function inspect(doc,mode){
+    const findings=[],stats={geometries:0,cubes:0,faces:0},boxes=[];
+    const add=(level,where,message,fix='')=>findings.push({level,where,message,fix});
+    for(const geometry of geometryList(doc)){
+      stats.geometries++;const cubes=cubesOf(geometry),flagged=new Set();
+      const scale=[geometry.width/16,geometry.height/16];
+      if(mode==='block'&&geometry.width!==geometry.height)add('warning',geometry.id,`texture_width ${geometry.width} and texture_height ${geometry.height} differ; block textures are square, so every face is stretched on one axis.`);
+      for(const c of cubes){
+        stats.cubes++;const faces=facesOf(c);stats.faces+=faces.length;
+        if(Array.isArray(c.cube.uv)||c.cube.uv===undefined){
+          const [u,v]=Array.isArray(c.cube.uv)?c.cube.uv.map((x,i)=>number(x,c.where+'.uv['+i+']')):[0,0],[sx,sy,sz]=c.size,w=2*(sx+sz),h=sz+sy;
+          if(u<-EPS||v<-EPS||u+w>geometry.width+EPS||v+h>geometry.height+EPS){add('error',c.where,`Box UV needs a ${fmt(w)}×${fmt(h)} area at [${fmt(u)}, ${fmt(v)}], outside the ${geometry.width}×${geometry.height} texture. Faces sample transparent or wrapped texels.`,mode==='block'?'uv':'');flagged.add(c);}
+          for(const face of FACES){const [dw,dh]=faceDims(face,c.size);if(dw<=EPS||dh<=EPS){add('warning',c.where+' › '+face,'Zero-area face: the cube is flat on this axis. It draws nothing useful and can flicker.','zero');flagged.add(c);}}
+          continue;
+        }
+        for(const face of faces){
+          const where=c.where+' › '+face,f=c.cube.uv[face],[dw,dh]=faceDims(face,c.size);
+          if(dw<=EPS||dh<=EPS){add('warning',where,'Zero-area face: the cube is flat on this axis. It draws nothing useful and can flicker.','zero');flagged.add(c);continue;}
+          const uv=pair(f.uv??[0,0],where+'.uv'),size=f.uv_size===undefined?null:pair(f.uv_size,where+'.uv_size');
+          if(!size){add('warning',where,'No uv_size. Add one so the face maps one texel per pixel.',mode==='block'?'uv':'');flagged.add(c);continue;}
+          const lo=[Math.min(uv[0],uv[0]+size[0]),Math.min(uv[1],uv[1]+size[1])],hi=[Math.max(uv[0],uv[0]+size[0]),Math.max(uv[1],uv[1]+size[1])];
+          if(lo[0]<-EPS||lo[1]<-EPS||hi[0]>geometry.width+EPS||hi[1]>geometry.height+EPS){add('error',where,`UV [${fmt(lo[0])}, ${fmt(lo[1])}]–[${fmt(hi[0])}, ${fmt(hi[1])}] reaches outside the ${geometry.width}×${geometry.height} texture; the face shows transparent or neighbouring atlas texels.`,mode==='block'?'uv':'');flagged.add(c);continue;}
+          let expected=mode==='block'?[Math.min(dw,16)*scale[0],Math.min(dh,16)*scale[1]]:[dw,dh];
+          if([90,270].includes(Number(f.uv_rotation)))expected=[expected[1],expected[0]];
+          const actual=size.map(Math.abs);
+          if(!near(actual[0],expected[0])||!near(actual[1],expected[1])){
+            const ratio=[actual[0]/expected[0],actual[1]/expected[1]].map(r=>r>1?fmt(r)+'× squeezed':r<1?fmt(1/r)+'× stretched':'1:1');
+            add(mode==='block'?'warning':'info',where,`UV area ${fmt(actual[0])}×${fmt(actual[1])} on a ${fmt(dw)}×${fmt(dh)} face (expected ${fmt(expected[0])}×${fmt(expected[1])}): texels are ${ratio[0]} horizontally, ${ratio[1]} vertically.`,mode==='block'?'uv':'');flagged.add(c);
+          }
+          if(mode==='block'&&(dw>16||dh>16))add('info',where,`Face is ${fmt(dw)}×${fmt(dh)} pixels. Bedrock does not tile block textures, so texels on this face are larger than 1/16 block.`);
+        }
+      }
+      // A flat cube with both opposite faces: with back-face culling off (alpha_test, blend) the two faces z-fight.
+      for(const c of cubes)for(const [front,back] of [['north','south'],['west','east'],['down','up']]){
+        const axis=FACE_AXES[front][0];
+        if(c.size[axis]<=EPS&&facesOf(c).includes(front)&&facesOf(c).includes(back)&&faceDims(front,c.size).every(d=>d>EPS)){add('warning',c.where+' › '+back,`Flat cube with both ${front} and ${back} faces in the same place. Materials without back-face culling (alpha_test, blend) show both and they flicker; one face is enough.`,'duplicate');flagged.add(c);}
+      }
+      // Coincident faces of cubes that share a transform.
+      for(let i=0;i<cubes.length;i++)for(let j=i+1;j<cubes.length;j++){
+        const a=cubes[i],b=cubes[j];if(a.key!==b.key)continue;
+        for(const face of FACES){
+          if(!facesOf(a).includes(face)||!facesOf(b).includes(face)||!near(plane(a,face),plane(b,face)))continue;
+          const axes=others(FACE_AXES[face][0]),overlap=axes.every(k=>Math.min(a.outerHi[k],b.outerHi[k])-Math.max(a.outerLo[k],b.outerLo[k])>EPS);
+          if(!overlap)continue;
+          const aInB=axes.every(k=>b.outerLo[k]<=a.outerLo[k]+EPS&&a.outerHi[k]<=b.outerHi[k]+EPS),bInA=axes.every(k=>a.outerLo[k]<=b.outerLo[k]+EPS&&b.outerHi[k]<=a.outerHi[k]+EPS);
+          add(aInB||bInA?'warning':'error',a.where+' › '+face,`Same plane and direction as ${b.where} › ${face}: the two faces z-fight (flicker as the camera moves).${aInB||bInA?' One covers the other, so the covered face can be removed.':' They only partly overlap: split one cube so the faces just touch, or move one by at least 0.01.'}`,aInB||bInA?'duplicate':'');flagged.add(a);flagged.add(b);
+        }
+      }
+      // Faces buried inside another cube: invisible for opaque materials, but visible through alpha_test/blend texels.
+      let buried=0;
+      for(const a of cubes)for(const face of facesOf(a)){
+        const [axis,sign]=FACE_AXES[face],p=plane(a,face),axes=others(axis);
+        if(cubes.some(b=>b!==a&&b.key===a.key&&(sign>0?b.outerLo[axis]<=p+EPS&&b.outerHi[axis]>p+EPS:b.outerHi[axis]>=p-EPS&&b.outerLo[axis]<p-EPS)&&axes.every(k=>b.outerLo[k]<=a.outerLo[k]+EPS&&a.outerHi[k]<=b.outerHi[k]+EPS)))buried++;
+      }
+      if(buried)add('info',geometry.id,`${buried} face(s) lie inside another cube. They are hidden on opaque materials but show through alpha_test or blend textures (and alpha_test turns off back-face culling).`,'buried');
+      if(mode==='block'&&cubes.length){
+        const lo=[0,1,2].map(k=>Math.min(...cubes.map(c=>c.outerLo[k]))),hi=[0,1,2].map(k=>Math.max(...cubes.map(c=>c.outerHi[k]))),base=[[-8,8],[0,16],[-8,8]];
+        ['X','Y','Z'].forEach((axis,k)=>{
+          if(hi[k]-lo[k]>30+EPS)add('error',geometry.id,`The model is ${fmt(hi[k]-lo[k])} pixels along ${axis}. Block models are limited to 30 × 30 × 30 pixels.`);
+          if(lo[k]<-30-EPS||hi[k]>30+EPS)add('error',geometry.id,`The model reaches ${fmt(lo[k])} to ${fmt(hi[k])} on ${axis}; block models must stay within 30 pixels of the bottom-centre origin.`);
+          if(Math.min(hi[k],base[k][1])-Math.max(lo[k],base[k][0])<Math.min(1,hi[k]-lo[k])-EPS)add('error',geometry.id,`No part of the model overlaps the base block on ${axis} by at least one pixel, so the client rejects it.`);
+        });
+        if(cubes.some(c=>c.rotated))add('info',geometry.id,'Rotated cubes are checked in their own rotated space; size limits use their unrotated bounds.');
+      }
+      for(const c of cubes)boxes.push({box:[(8-c.outerHi[0])/16,c.outerLo[1]/16,(c.outerLo[2]+8)/16,(8-c.outerLo[0])/16,c.outerHi[1]/16,(c.outerHi[2]+8)/16],flagged:flagged.has(c),rotated:c.rotated});
+    }
+    const count=level=>findings.filter(f=>f.level===level).length;
+    return {findings,stats,boxes,summary:{errors:count('error'),warnings:count('warning'),info:count('info')}};
+  }
+  /** Applies the selected repairs to a copy of the document. */
+  function repairModel(doc,mode,options){
+    const copy=structuredClone(doc),changes=[];let keptBoxUv=0;
+    for(const geometry of geometryList(copy)){
+      const cubes=cubesOf(geometry),scale=[geometry.width/16,geometry.height/16];
+      const positioned=(face,c)=>{const t=faceUv(face,c.lo,c.size);return {uv:t.uv.map((x,i)=>x*scale[i]),uv_size:t.uv_size.map((x,i)=>x*scale[i])};};
+      // Removing one face needs per-face UV. Block box UVs are converted to position-based faces; entity box UVs are
+      // artwork layouts, so those cubes are left alone and reported.
+      const editable=c=>{
+        if(obj(c.cube.uv))return c.cube.uv;
+        if(mode!=='block'){keptBoxUv++;return null;}
+        c.cube.uv=Object.fromEntries(FACES.filter(f=>faceDims(f,c.size).every(d=>d>EPS)).map(f=>[f,positioned(f,c)]));
+        changes.push(c.where+': box UV converted to position-based per-face UV');return c.cube.uv;
+      };
+      const remove=(c,face,why)=>{const map=editable(c);if(!map||!map[face])return;delete map[face];changes.push(c.where+' › '+face+': '+why);};
+      if(options.zero)for(const c of cubes)for(const face of facesOf(c))if(faceDims(face,c.size).some(d=>d<=EPS)){
+        if(obj(c.cube.uv))remove(c,face,'removed zero-area face');else if(mode==='block')editable(c);
+      }
+      if(mode==='block'&&options.uv!=='none')for(const c of cubes){
+        if(!obj(c.cube.uv)){editable(c);continue;}
+        for(const face of FACES){
+          const f=c.cube.uv[face];if(!obj(f))continue;const [dw,dh]=faceDims(face,c.size);if(dw<=EPS||dh<=EPS)continue;
+          let bad=options.uv==='all'||!Array.isArray(f.uv_size)||f.uv_size.length!==2;
+          if(!bad){const uv=Array.isArray(f.uv)&&f.uv.length===2?f.uv:[0,0],size=f.uv_size.map(Math.abs),rot=[90,270].includes(Number(f.uv_rotation)),expected=[Math.min(dw,16)*scale[0],Math.min(dh,16)*scale[1]];
+            const lo=[0,1].map(i=>Math.min(uv[i],uv[i]+f.uv_size[i])),hi=[0,1].map(i=>Math.max(uv[i],uv[i]+f.uv_size[i]));
+            bad=!near(size[0],expected[rot?1:0])||!near(size[1],expected[rot?0:1])||lo.some(x=>x<-EPS)||hi[0]>geometry.width+EPS||hi[1]>geometry.height+EPS;}
+          if(!bad)continue;
+          const t=positioned(face,c);f.uv=t.uv;f.uv_size=t.uv_size;delete f.uv_rotation;changes.push(c.where+' › '+face+': position-based UV '+JSON.stringify(t.uv)+' size '+JSON.stringify(t.uv_size));
+        }
+      }
+      if(options.duplicates){
+        for(const c of cubes)for(const [front,back] of [['north','south'],['west','east'],['down','up']]){
+          if(c.size[FACE_AXES[front][0]]<=EPS&&facesOf(c).includes(front)&&facesOf(c).includes(back))remove(c,back,`removed, back-to-back with the ${front} face of this flat cube`);
+        }
+        // A face covered by a coplanar, same-facing face of another cube with the same transform.
+        for(let i=0;i<cubes.length;i++){const a=cubes[i];
+          for(const face of FACES){
+            if(!facesOf(a).includes(face))continue;const axes=others(FACE_AXES[face][0]);
+            const j=cubes.findIndex((b,j)=>j!==i&&b.key===a.key&&facesOf(b).includes(face)&&near(plane(a,face),plane(b,face))&&axes.every(k=>b.outerLo[k]<=a.outerLo[k]+EPS&&a.outerHi[k]<=b.outerHi[k]+EPS)&&(j<i||!axes.every(k=>near(b.outerLo[k],a.outerLo[k])&&near(b.outerHi[k],a.outerHi[k]))));
+            if(j>=0)remove(a,face,'removed, covered by '+cubes[j].where);
+          }
+        }
+      }
+      if(options.buried)for(const a of cubes)for(const face of facesOf(a)){
+        const [axis,sign]=FACE_AXES[face],p=plane(a,face),axes=others(axis);
+        const inside=cubes.find(b=>b!==a&&b.key===a.key&&(sign>0?b.outerLo[axis]<=p+EPS&&b.outerHi[axis]>p+EPS:b.outerHi[axis]>=p-EPS&&b.outerLo[axis]<p-EPS)&&axes.every(k=>b.outerLo[k]<=a.outerLo[k]+EPS&&a.outerHi[k]<=b.outerHi[k]+EPS));
+        if(inside)remove(a,face,'removed, inside '+inside.where);
+      }
+      for(const c of cubes)if(obj(c.cube.uv)&&!Object.keys(c.cube.uv).length){const list=c.bone.cubes;list.splice(list.indexOf(c.cube),1);changes.push(c.where+': removed, no faces left');}
+    }
+    if(keptBoxUv)changes.push(`Skipped ${keptBoxUv} face edit(s) on box-UV cubes. Entity box UVs are artwork layouts; switch those cubes to per-face UV in Blockbench to remove single faces.`);
+    return {doc:copy,changes};
+  }
+  /**
+   * Checks a .geo.json document and, unless options.repair is false, writes a repaired copy.
+   * options.mode: 'block' (16×16 block textures, the default) or 'entity' (items, attachables, entities).
+   * options.uv: 'problems' (default), 'all' or 'none'; options.duplicates/zero default true; options.buried defaults false.
+   */
+  function checkModel(source,options={}){
+    const doc=typeof source==='string'?parse(source,1024,400000):source,mode=options.mode==='entity'?'entity':'block';
+    const before=inspect(doc,mode),repair=options.repair===false?null:repairModel(doc,mode,{uv:['all','none'].includes(options.uv)?options.uv:'problems',duplicates:options.duplicates!==false,zero:options.zero!==false,buried:options.buried===true});
+    const edited=!!repair&&repair.changes.some(c=>!c.startsWith('Skipped ')),after=edited?inspect(repair.doc,mode):before;
+    const name=String(options.fileName||'model.geo.json').split(/[\\/]/).pop().replace(/[^\w.-]+/g,'_').replace(/(\.geo)?\.json$/i,'')||'model';
+    const report={mode,stats:before.stats,before:before.summary,after:after.summary,findings:before.findings,remaining:after.findings,changes:repair?repair.changes:[]};
+    const files={'model-report.json':JSON.stringify(report,null,2)+'\n'};
+    // Blockbench-style layout: one line per number array.
+    if(edited)files['fixed/'+name+'.geo.json']=JSON.stringify(repair.doc,null,'\t').replace(/\[\s+([-\d.e+,\s]*?)\s+\]/g,(m,inner)=>'['+inner.split(/,\s*/).join(', ')+']')+'\n';
+    return {report,files,boxes:before.boxes};
+  }
+  const api={parse,visualize,bounds,rotate,condition,adapter,identifier,className,value,php,stateDefinitions,convert,generate,zip,checkModel,faceUv};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CustomiesAuthoring=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

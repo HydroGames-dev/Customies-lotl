@@ -46,12 +46,21 @@ check(floats($high, 'origin')[1] === 15.0 && floats($high, 'size')[1] === 1.0, '
 $disabled = ProtocolAdapter::adaptCollisionBox(NBT::getTagType((new B\CollisionBoxComponent(false))->getValue()), '1.21.0');
 check($disabled->getByte('enabled') === 0 && floats($disabled, 'size') === [16.0, 16.0, 16.0], 'disabled legacy collision keeps the full-block placeholder');
 $modern = collisionNbt(Box::defaultBox(), Box::defaultBox());
-check(ProtocolAdapter::adaptCollisionBox($modern, '1.21.130') === $modern, '1.21.130 and later receive boxes unchanged');
+$listClient = ProtocolAdapter::adaptCollisionBox($modern, '1.21.130');
+check($listClient->getListTag('boxes')->equals($modern->getListTag('boxes')) && $listClient->getByte('enabled') === 1, '1.21.130 and later receive the box list unchanged');
+// On a 1.26.70 host the definition also carries shape/useVoxelShapes, which only 1.26.70 clients get.
+check(BedrockVersion::supports('collision_box_shape') ? $listClient->getTag('shape') === null : $listClient === $modern, 'only the 1.26.70 voxel-shape fields are removed for older list clients');
 $twenty = CompoundTag::create()->setByte('enabled', 1)->setTag('boxes', new pocketmine\nbt\tag\ListTag(array_map(static fn(int $i) => NBT::getTagType(Box::fromMinMax(new Vector3(0, $i * 0.5, 0), new Vector3(16, $i * 0.5 + 1, 16))->toNbtArray()), range(0, 19))));
 $sixteen = ProtocolAdapter::adaptCollisionBox($twenty, '1.26.60');
 $last = $sixteen->getListTag('boxes')->get(15);
 check(count($sixteen->getListTag('boxes')) === 16 && $last->getFloat('minY') === 7.5 && $last->getFloat('maxY') === 10.5, 'clients below a box limit keep the first boxes and enclose the rest');
 check(ProtocolAdapter::adaptCollisionBox($twenty, '1.26.70') === $twenty, '1.26.70 clients accept twenty boxes');
+// A 1.26.70 host adds shape/useVoxelShapes to every collision_box; older clients get the two-field form.
+$shaped = collisionNbt(Box::defaultBox())->setString('shape', '')->setByte('useVoxelShapes', 0);
+$stripped = ProtocolAdapter::adaptCollisionBox($shaped, '1.26.60');
+check($stripped->getTag('shape') === null && $stripped->getTag('useVoxelShapes') === null && count($stripped->getListTag('boxes')) === 1, 'clients before 1.26.70 get collision_box without the voxel-shape fields');
+check($shaped->getTag('shape') !== null && $shaped->getTag('useVoxelShapes') !== null, 'removing the voxel-shape fields must not change the shared definition');
+check(ProtocolAdapter::adaptCollisionBox($shaped, '1.26.70') === $shaped, '1.26.70 clients keep the voxel-shape fields');
 $plain = new ItemTypeEntry('multiversion:plain', 30000, false, 2, new CacheableNbt(CompoundTag::create()));
 $component = new ItemTypeEntry('multiversion:component', 30001, true, 1, new CacheableNbt(CompoundTag::create()));
 check(ProtocolAdapter::legacyItemComponentEntries([$plain, $component]) === [$component], 'the legacy component packet only lists component-based items');

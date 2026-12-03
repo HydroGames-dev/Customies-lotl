@@ -1,4 +1,4 @@
-# Bedrock version support · 2026-11-11
+# Bedrock version support · 2026-12-03
 
 Customies uses the host's codec and does not negotiate protocols, so Axolotl decides
 which Bedrock version clients run. This record lists what each Bedrock release
@@ -9,14 +9,30 @@ the next release.
 
 | Item | Value |
 | --- | --- |
-| Customies | 1.10.0 |
-| Axolotl | API 5.51.0; released [5.51.0 `f5e6a67`](https://github.com/axolotl-pm/PocketMine-MP/tree/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8) and stable [5.51.2-dev `7831952`](https://github.com/axolotl-pm/PocketMine-MP/tree/7831952d6a970d1700ca82742ab2ac4dbe61ff80) |
+| Customies | 1.11.0 |
+| Axolotl | API 5.51.0; released [5.51.0 `f5e6a67`](https://github.com/axolotl-pm/PocketMine-MP/tree/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8) and [5.51.3 `155f720`](https://github.com/axolotl-pm/PocketMine-MP/tree/155f7209e725cf70dc0dd684479d791a7310990e), [5.52.0 release branch `f104ac0`](https://github.com/axolotl-pm/PocketMine-MP/tree/f104ac07908c7a7b5e9d0b49dec25815b6e5c47e), stable [`938ab53`](https://github.com/axolotl-pm/PocketMine-MP/tree/938ab537cad430ebfcaff0371297e39bc784b81c) |
+| Multi-version host | [NetherGames PocketMine-MP `eaa2e58`](https://github.com/NetherGamesMC/PocketMine-MP/tree/eaa2e58156e71e7a10093cffc98b02e1023f05ee), 32 protocols from 1.20.0 to 1.26.60 ([multi-version servers](multi-version.md)) |
 | Minecraft | 1.26.60 (display 26.60), protocol 2225 |
+| Next Minecraft | 1.26.70, protocol 2259, on Axolotl's [`bedrock-1.26.70` branch `d520d54`](https://github.com/axolotl-pm/PocketMine-MP/tree/d520d544903799008dd9527207d4f12b7ea47494) (development, not released) |
 | Mojang schemas, release | [bedrock-samples `15701fa`](https://github.com/Mojang/bedrock-samples/tree/15701fa9c13923f12662984c32c124327e40e3d3), 1.26.60.5, 27 October 2026 |
-| Mojang schemas, preview | [bedrock-samples preview `4301426`](https://github.com/Mojang/bedrock-samples/tree/430142679bb7daf3160671f06ab32ea433be1e1d), 1.26.70.23, 3 November 2026 |
+| Mojang schemas, preview | [1.26.70.26 `5da555c`](https://github.com/Mojang/bedrock-samples/tree/5da555cdbe85316ba56f4bc233fe1076f2af6ea8), 17 November 2026; [1.27.0.20 `5258bd1`](https://github.com/Mojang/bedrock-samples/tree/5258bd1e0425f1c56b03292cd547af3f2620adf3), 1 December 2026 |
 
-Axolotl stable `7831952` is the newest host commit checked; it still uses protocol
-2225. No Axolotl build supports 1.26.70 yet.
+All Customies tests pass on every host above, including the 1.26.70 branch. Released
+Axolotl builds still use protocol 2225.
+
+## Hashed block network IDs
+
+Axolotl 5.52.0 (and stable from `891ca16`) adds `network.block-network-ids-are-hashes`,
+off by default. With it on, network block IDs are FNV-1a 32-bit hashes of each state's
+sorted name/states NBT, which the client computes for custom blocks too. Customies
+1.11.0 writes those hashes in hashed mode and palette offsets otherwise. Hash
+collisions stop registration with both state names and leave the palette unchanged.
+`tools/doctor.php` reports the mode as `block_network_ids`; `tests/hashed-ids.php`
+checks every custom state against an independent hash.
+
+Customies 1.10 and earlier wrote offsets in both modes. Do not enable the setting with
+those versions: custom blocks, and vanilla blocks sorted after them, show as the wrong
+block.
 
 ## Component coverage at 1.26.60
 
@@ -79,6 +95,7 @@ Axolotl moves to that Minecraft version, so content keeps loading on 26.60 hosts
 | `item_registry_packet` | 1.21.60 | Older clients take item components from the legacy component packet |
 | `collision_box_list` | 1.21.130 | Older clients receive one `origin`/`size` collision box |
 | `collision_box_32` | 1.26.70 | `CollisionBoxComponent::getMaxBoxes()` rises from 16 to 32 |
+| `collision_box_shape` | 1.26.70 | `collision_box` also sends `shape: ""` and `useVoxelShapes: false`, as the 2259 host's vanilla definitions do |
 
 The first two only matter on [multi-version servers](multi-version.md), where clients older
 than the host connect; each client's version decides how its packets are converted.
@@ -88,14 +105,26 @@ lists every gate and whether it is active under `bedrock_features`. Gates taken 
 preview schemas are re-checked against the released schemas before a host update is
 accepted.
 
-## 1.26.70 preview
+## 1.26.70
 
-| Change in preview 1.26.70.23 | Customies status |
+Checked against Axolotl `bedrock-1.26.70` `d520d54` (protocol 2259) and Mojang's
+1.26.70.26 schemas. The networked vanilla block definitions differ from 26.60 in three
+places: `collision_box` adds `shape` and `useVoxelShapes`, `light_dampening`
+(`lightLevel`, a byte) is now sent for vanilla blocks, and `vanilla_block_data` drops
+`can_dampen_vibrations` and `can_occlude_vibrations`. Customies matches the first two
+and never sent the vibration flags.
+
+| Change | Customies status |
 | --- | --- |
 | `collision_box` accepts up to 32 boxes | Gated, see above |
+| `collision_box` network envelope adds `shape` and `useVoxelShapes` | Gated; sends an empty shape and `false`, as vanilla does |
 | `collision_box` accepts a shape identifier (`minecraft:empty`, `minecraft:unit_cube` or a custom voxel shape) behind the VoxelShape experiment | Not supported; needs shape registration on the host |
+| `destructible_by_mining` at format 1.26.70 uses `base_time_to_destroy` in server ticks | The converter accepts both forms and converts ticks at 20 per second. The 2259 host still networks `value` in seconds, as Customies sends |
+| Item `projectile.minimum_critical_power` defaults to -1; negative values disable critical hits | Customies always sends the value; `ProjectileComponent::NO_CRITICAL_HITS` is -1 |
 | `jukebox_playlist_source` (Upcoming Creator Features) | Not wrapped. The converter reports it |
-| `destructible_by_mining` at format 1.26.70 uses `base_time_to_destroy` in server ticks instead of `seconds_to_destroy` | The converter accepts both and converts ticks at 20 per second. Check the networked form when a 1.26.70 host exists |
+| `ResourcePackStackPacket` editor pack type becomes an int | Host codec change; Customies does not build this packet |
+
+Mojang's 1.27.0.20 preview schemas add no block or item components.
 
 ## Checking the next release
 
@@ -113,3 +142,6 @@ accepted.
 5. Pin the new host commit in `.github/workflows/compatibility.yml`, add the protocol
    to `RuntimeCompatibility::getProfile()` once its tests pass, and connect a real
    client before release.
+6. Compare the host's networked vanilla definitions with the previous host: dump the
+   field paths and tag types of every `data_driven_blocks.nbt` entry and diff them.
+   New fields on components Customies wraps need a gate (as `collision_box_shape`).

@@ -9,7 +9,7 @@ use pocketmine\block\{BlockTypeIds, VanillaBlocks};
 use pocketmine\item\{Item, ItemIdentifier, ItemTypeIds};
 use pocketmine\nbt\tag\{CompoundTag, ListTag};
 
-// ProbeBlock and ProtocolProbeTask live in tests/restart-probe/, one class per file, so workers can load them.
+// ProbeBlock, WorkerNetworkIdProbe and ProtocolProbeTask live beside this file, one class per file, so workers can load them.
 final class RestartProbe extends \pocketmine\plugin\PluginBase {
 	private int $cycle;
 	private \pocketmine\network\mcpe\protocol\ItemRegistryPacket $earlyRegistry;
@@ -79,20 +79,36 @@ final class RestartProbe extends \pocketmine\plugin\PluginBase {
 			$fingerprintFile = $this->getServer()->getDataPath() . '/restart-fingerprint.txt';
 			if($this->cycle > 0){ $this->verify(file_get_contents($fingerprintFile) === $report['identifier_fingerprint'], 'Identifier fingerprint ignores allocation/order changes'); }
 			file_put_contents($fingerprintFile, $report['identifier_fingerprint']);
-			if(!\customiesdevs\customies\network\ProtocolRegistry::isMultiProtocol()){ $this->finish('single protocol'); return; }
-			// Chunks are encoded in workers with each client's palette, created on demand there.
-			$oldest = \customiesdevs\customies\network\ProtocolRegistry::getAcceptedProtocols()[0];
-			$stateId = CustomiesBlockFactory::getInstance()->get('restart:block')->getStateId();
-			$this->getServer()->getAsyncPool()->submitTaskToWorker(new ProtocolProbeTask($oldest, $stateId, function(?string $name) use ($oldest): void {
-				$this->verify($name === 'restart:block', "Worker palette for protocol $oldest must translate the custom block, got " . var_export($name, true));
-				$this->finish('worker palette for protocol ' . $oldest);
-			}), 0);
+			// Every async worker must translate the custom block to the main thread's network ID (offsets or hashes).
+			$pool = $this->getServer()->getAsyncPool();
+			$stateId = $this->getServer()->getWorldManager()->getDefaultWorld()->getBlockAt(1, 65, 1)->getStateId();
+			$expected = \pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getBlockTranslator()->internalIdToNetworkId($stateId);
+			$hashed = \customiesdevs\customies\block\BlockPalette::usesHashedNetworkIds();
+			$pending = $pool->getSize();
+			for($worker = 0; $worker < $pool->getSize(); ++$worker){
+				$pool->submitTaskToWorker(new WorkerNetworkIdProbe($stateId, function(array $result) use (&$pending, $expected, $hashed): void {
+					$this->verify($result === [$expected, $hashed], "Async worker translates the custom block to $expected (" . ($hashed ? 'hashed' : 'offsets') . '), got ' . json_encode($result));
+					if(--$pending > 0){ return; }
+					$this->checkProtocols(($hashed ? 'hashed' : 'offset') . ' network IDs on every async worker');
+				}), $worker);
+			}
 		}), 5);
 	}
 
-	private function finish(string $protocols): void {
+	private function checkProtocols(string $checked): void {
+		if(!\customiesdevs\customies\network\ProtocolRegistry::isMultiProtocol()){ $this->finish($checked . ' (single protocol)'); return; }
+		// Chunks are encoded in workers with each client's palette, created on demand there.
+		$oldest = \customiesdevs\customies\network\ProtocolRegistry::getAcceptedProtocols()[0];
+		$stateId = CustomiesBlockFactory::getInstance()->get('restart:block')->getStateId();
+		$this->getServer()->getAsyncPool()->submitTaskToWorker(new ProtocolProbeTask($oldest, $stateId, function(?string $name) use ($oldest, $checked): void {
+			$this->verify($name === 'restart:block', "Worker palette for protocol $oldest must translate the custom block, got " . var_export($name, true));
+			$this->finish($checked . ' and the worker palette for protocol ' . $oldest);
+		}), 0);
+	}
+
+	private function finish(string $checked): void {
 		file_put_contents($this->getServer()->getDataPath() . '/restart-cycle.json', json_encode($this->cycle + 1, JSON_THROW_ON_ERROR));
-		$this->getLogger()->info('RESTART PASS ' . $this->cycle . ': native chest/world, saved player NBT, registry, all Showcase definitions and ' . $protocols);
+		$this->getLogger()->info('RESTART PASS ' . $this->cycle . ': native chest/world, saved player NBT, registry, all Showcase definitions, ' . $checked);
 		$this->getServer()->shutdown();
 	}
 }

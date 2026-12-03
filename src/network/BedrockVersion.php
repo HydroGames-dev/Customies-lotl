@@ -28,11 +28,14 @@ final class BedrockVersion {
 	 * `collision_box_list`: collision_box carries a `boxes` list; older clients read one `origin`/`size` box
 	 *   (history-derived: Customies switched five days after 1.21.130 shipped).
 	 * `collision_box_32`: Mojang 1.26.70 collision schema raises maxItems from 16 to 32 (preview-derived).
+	 * `collision_box_shape`: 1.26.70 hosts network `shape` (string) and `useVoxelShapes` (byte) in every
+	 *   collision_box, taken from Axolotl's bedrock-1.26.70 data_driven_blocks.nbt.
 	 */
 	public const FEATURES = [
 		'item_registry_packet' => '1.21.60',
 		'collision_box_list' => '1.21.130',
-		'collision_box_32' => '1.26.70'
+		'collision_box_32' => '1.26.70',
+		'collision_box_shape' => '1.26.70'
 	];
 
 	public const COLLISION_BOX_LIMIT = 16;

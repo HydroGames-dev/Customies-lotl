@@ -125,7 +125,7 @@ insert=next(i for i,p in enumerate(pages) if p[0]=='showcase')
 for offset,(key,label,category,description) in enumerate(extra_articles):pages.insert(insert+offset,(key,label,category,description,(BASE/'articles'/(key+'.md')).read_text(encoding='utf-8')))
 # The dated version record stays in docs/ beside the other verification records; publish it unchanged.
 VERSION_RECORD='docs/bedrock-version-support.md'
-pages.insert(next(i for i,p in enumerate(pages) if p[0]=='protocol-updates')+1,('bedrock-versions','Bedrock version support','Server & compatibility','26.60 component coverage, server-side equivalents, version gates and the 1.26.70 preview.',(ROOT/VERSION_RECORD).read_text(encoding='utf-8')))
+pages.insert(next(i for i,p in enumerate(pages) if p[0]=='protocol-updates')+1,('bedrock-versions','Bedrock version support','Server & compatibility','26.60 and 1.26.70 coverage, hashed block IDs, version gates and server-side equivalents.',(ROOT/VERSION_RECORD).read_text(encoding='utf-8')))
 MULTI_VERSION_RECORD='docs/multi-version.md'
 pages.insert(next(i for i,p in enumerate(pages) if p[0]=='bedrock-versions')+1,('multi-version','Multi-version servers','Server & compatibility','Serve Bedrock 1.20.0 to 1.26.60 clients from one NetherGames server.',(ROOT/MULTI_VERSION_RECORD).read_text(encoding='utf-8')))
 insert=next(i for i,p in enumerate(pages) if p[0]=='showcase')

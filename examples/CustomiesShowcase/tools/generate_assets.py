@@ -153,7 +153,7 @@ def texture(name, item=False):
                 draw.line((0,y,15,y),fill=high+(255,));draw.line(((y*2)%12,y,(y*2)%12,min(15,y+4)),fill=high+(255,))
     return image
 
-write(Path('manifest.json'), {'format_version':2,'header':{'name':'Customies Showcase - Prism Laboratory','description':'Original textures, models and audio for 140 Customies specimens.','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'https://github.com/HydroGames-dev/Customies-lotl/showcase/resource-pack')),'version':[1,5,0],'min_engine_version':[1,26,60]},'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'https://github.com/HydroGames-dev/Customies-lotl/showcase/resources-module')),'version':[1,5,0]}],'metadata':{'authors':['HydroGames-dev'],'license':'MIT'}})
+write(Path('manifest.json'), {'format_version':2,'header':{'name':'Customies Showcase - Prism Laboratory','description':'Original textures, models and audio for 140 Customies specimens.','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'https://github.com/HydroGames-dev/Customies-lotl/showcase/resource-pack')),'version':[1,6,0],'min_engine_version':[1,26,60]},'modules':[{'type':'resources','uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,'https://github.com/HydroGames-dev/Customies-lotl/showcase/resources-module')),'version':[1,6,0]}],'metadata':{'authors':['HydroGames-dev'],'license':'MIT'}})
 animated = {'showcase_reactor_flow':'reactor', **{d['active_texture']:key for key,d in EXPANSION.items() if 'active_texture' in d}}
 segment_textures={seg[k] for d in EXPANSION.values() for seg in d['segments'] for k in ('texture','active_texture') if k in seg}
 for d in EXPANSION.values():
@@ -204,11 +204,84 @@ write(Path('textures/item_texture.json'), {'resource_pack_name':'CustomiesShowca
 write(Path('blocks.json'), {'format_version':[1,1,0], **{'showcase:'+name:{'sound':'stone','textures':'showcase_'+name} for name in BLOCKS}, **{'showcase:lab_block_'+key:{'sound':'stone','textures':'showcase_lab_block_'+key} for key in COVERAGE['block']}})
 
 FACES = ['north','south','east','west','up','down']
-def cube(origin,size):
-    return {'origin':origin,'size':size,'uv':{f:{'uv':[0,0],'uv_size':[16,16],'material_instance':f} for f in FACES}}
-def bone(name,origin,size,**extra):
-    return {'name':name,'pivot':[0,0,0],'cubes':[cube(origin,size)],**extra}
+# Face -> (axis, outward sign) in geometry space.
+FACE_AXES = {'north':(2,-1),'south':(2,1),'west':(0,-1),'east':(0,1),'down':(1,-1),'up':(1,1)}
+
+def _span(a,b):
+    """Map a texel range onto one 16-texel tile without stretching (wraps to the tile that holds it)."""
+    if b-a>=16:return 0,16
+    shift=16*math.floor(a/16);a,b=a-shift,b-shift
+    if b>16:a,b=16-(b-a),16
+    return a,b
+
+def face_uv(face,origin,size):
+    """Position-based per-face UV, as Blockbench's relative auto-UV exports it for Bedrock blocks.
+
+    Every face samples the part of the 16x16 texture that matches where it sits in the block, so all faces keep
+    one texel per 1/16 block and neighbouring cubes continue the same pattern. Full cubes keep the full texture.
+    Geometry X is mirrored relative to Blockbench X; up/down faces are written flipped, as Blockbench does.
+    """
+    ox,oy,oz=origin;sx,sy,sz=size
+    v0,v1=_span(16-(oy+sy),16-oy)
+    if face=='north':u0,u1=_span(ox+8,ox+sx+8)
+    elif face=='south':u0,u1=_span(8-ox-sx,8-ox)
+    elif face=='west':u0,u1=_span(oz+8,oz+sz+8)
+    elif face=='east':u0,u1=_span(8-oz-sz,8-oz)
+    else:
+        u0,u1=_span(8-ox-sx,8-ox)
+        v0,v1=_span(oz+8,oz+sz+8) if face=='up' else _span(8-oz-sz,8-oz)
+        return {'uv':[u1,v1],'uv_size':[u0-u1,v0-v1]}
+    return {'uv':[u0,v0],'uv_size':[u1-u0,v1-v0]}
+
+def cube(origin,size,faces=FACES):
+    return {'origin':origin,'size':size,'uv':{f:{**face_uv(f,origin,size),'material_instance':f} for f in faces}}
+
+def _bounds(c):
+    lo=[min(c['origin'][i],c['origin'][i]+c['size'][i]) for i in range(3)]
+    return lo,[max(c['origin'][i],c['origin'][i]+c['size'][i]) for i in range(3)]
+
+def remove_hidden_faces(bones):
+    """Drop faces covered by a coplanar, same-facing face of another cube in an identically rotated bone.
+
+    Two coincident faces that both render z-fight: the GPU alternates between them as the camera moves, which
+    shows as flickering. Position-based UVs make partial overlaps sample the same texels; contained faces are
+    removed outright. Returns the number of faces removed.
+    """
+    cubes=[(tuple(b.get('rotation',[0,0,0])),tuple(b.get('pivot',[0,0,0])),c) for b in bones for c in b.get('cubes',[]) if not c.get('rotation')]
+    removed=0
+    for i,(rot,piv,c) in enumerate(cubes):
+        lo,hi=_bounds(c)
+        for face,(axis,sign) in FACE_AXES.items():
+            if face not in c['uv']:continue
+            plane=hi[axis] if sign>0 else lo[axis]
+            others=[k for k in range(3) if k!=axis]
+            for j,(rot2,piv2,c2) in enumerate(cubes):
+                if j==i or (rot2,piv2)!=(rot,piv) or face not in c2['uv']:continue
+                lo2,hi2=_bounds(c2)
+                if (hi2[axis] if sign>0 else lo2[axis])!=plane:continue
+                contained=all(lo2[k]<=lo[k] and hi[k]<=hi2[k] for k in others)
+                identical=all(lo2[k]==lo[k] and hi[k]==hi2[k] for k in others)
+                if contained and (not identical or j<i):
+                    del c['uv'][face];removed+=1;break
+    return removed
+
+def bone(name,origin,size,faces=FACES,**extra):
+    return {'name':name,'pivot':[0,0,0],'cubes':[cube(origin,size,faces)],**extra}
+def assert_no_coplanar_overlap(name,bones):
+    cubes=[(tuple(b.get('rotation',[0,0,0])),tuple(b.get('pivot',[0,0,0])),c) for b in bones for c in b.get('cubes',[]) if not c.get('rotation')]
+    for i,(rot,piv,c) in enumerate(cubes):
+        lo,hi=_bounds(c)
+        for rot2,piv2,c2 in cubes[i+1:]:
+            if (rot2,piv2)!=(rot,piv):continue
+            lo2,hi2=_bounds(c2)
+            for face,(axis,sign) in FACE_AXES.items():
+                if face not in c['uv'] or face not in c2['uv']:continue
+                if (hi[axis] if sign>0 else lo[axis])!=(hi2[axis] if sign>0 else lo2[axis]):continue
+                others=[k for k in range(3) if k!=axis]
+                assert not all(min(hi[k],hi2[k])-max(lo[k],lo2[k])>0 for k in others),f'{name}: coplanar {face} faces overlap and will z-fight; split the cubes so they only touch'
 def model(name,bones):
+    remove_hidden_faces(bones)
+    assert_no_coplanar_overlap(name,bones)
     write(Path('models/blocks/'+name+'.geo.json'),{'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.showcase.'+name,'texture_width':16,'texture_height':16,'visible_bounds_width':2,'visible_bounds_height':2,'visible_bounds_offset':[0,0.5,0]},'bones':bones}]})
 for key,definition in EXPANSION.items():
     seen_models={}
@@ -222,7 +295,8 @@ for key,definition in EXPANSION.items():
 model('cube',[bone('root',[-8,0,-8],[16,16,16])])
 model('slab',[bone('root',[-8,0,-8],[16,8,16])])
 model('slab_top',[bone('root',[-8,8,-8],[16,8,16])])
-model('cable',[bone('post',[-2,0,-2],[4,16,4]),bone('north',[-2,6,-8],[4,4,8]),bone('south',[-2,6,0],[4,4,8]),bone('west',[-8,6,-2],[8,4,4]),bone('east',[0,6,-2],[8,4,4])])
+# Arms start at the post surface; arms that overlap the post share its side planes and z-fight.
+model('cable',[bone('post',[-2,0,-2],[4,16,4]),bone('north',[-2,6,-8],[4,4,6]),bone('south',[-2,6,2],[4,4,6]),bone('west',[-8,6,-2],[6,4,4]),bone('east',[2,6,-2],[6,4,4])])
 model('stairs',[bone('base',[-8,0,-8],[16,8,16]),bone('nw',[-8,8,-8],[8,8,8]),bone('ne',[0,8,-8],[8,8,8]),bone('sw',[-8,8,0],[8,8,8]),bone('se',[0,8,0],[8,8,8])])
 for half in ['bottom','top']:
     for shape,quadrants in {'none':[(0,0),(8,0)],'outer_left':[(0,0)],'outer_right':[(8,0)],'inner_left':[(0,0),(8,0),(0,8)],'inner_right':[(0,0),(8,0),(8,8)]}.items():
@@ -238,13 +312,10 @@ model('totem',[bone('root',[-4,0,-4],[8,16,8])])
 model('bench',[bone('root',[-8,0,-8],[16,8,16])])
 for i in range(16):
     # Arbitrary angles live in the geometry bone, avoiding quarter-turn transformation encoding.
-    model('rotor_'+str(i),[bone('post',[-3,0,-3],[6,10,6]),bone('arrow',[-2,10,-6],[4,3,10],rotation=[0,-i*22.5,0]),bone('tip',[-4,10,2],[8,3,4],rotation=[0,-i*22.5,0])])
-model('flower',[bone('x',[-5,0,-0.1],[10,12,0.2],rotation=[0,45,0]),bone('z',[-5,0,-0.1],[10,12,0.2],rotation=[0,-45,0])])
-# Custom worn helmet; item icon remains useful even when a client ignores attachables.
-write(Path('models/entity/helmet.geo.json'),{'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.showcase.helmet','texture_width':16,'texture_height':16},'bones':[{'name':'head','binding':'q.item_slot_to_bone_name(context.item_slot)','pivot':[0,24,0],'cubes':[{**cube([-4.5,24,-4.5],[9,8,9]),'inflate':0.2}]}]}]})
-write(Path('attachables/prism_helmet.json'),{'format_version':'1.10.0','minecraft:attachable':{'description':{'identifier':'showcase:prism_helmet','materials':{'default':'armor','enchanted':'armor_enchanted'},'textures':{'default':'textures/items/showcase_prism_helmet','enchanted':'textures/misc/enchanted_item_glint'},'geometry':{'default':'geometry.showcase.helmet'},'render_controllers':['controller.render.showcase.helmet']}}})
-write(Path('render_controllers/helmet.json'),{'format_version':'1.8.0','render_controllers':{'controller.render.showcase.helmet':{'geometry':'Geometry.default','materials':[{'*':'Material.default'}],'textures':['Texture.default']}}})
-
+    model('rotor_'+str(i),[bone('post',[-3,0,-3],[6,10,6]),bone('arrow',[-2,10,-6],[4,3,8],rotation=[0,-i*22.5,0]),bone('tip',[-4,10,2],[8,3,4],rotation=[0,-i*22.5,0])])
+# Crossed zero-thickness planes with a single face each: alpha_test disables back-face culling, so one face shows
+# from both sides. Thin boxes stretched one texel column across their edges, and paired faces z-fight.
+model('flower',[bone('x',[-5,0,0],[10,12,0],['north'],rotation=[0,45,0]),bone('z',[-5,0,0],[10,12,0],['north'],rotation=[0,-45,0])])
 # Original two-tone chime, encoded as Ogg Vorbis for Bedrock.
 sound_dir=PACK/'sounds/showcase';sound_dir.mkdir(parents=True,exist_ok=True)
 with tempfile.TemporaryDirectory() as temp:

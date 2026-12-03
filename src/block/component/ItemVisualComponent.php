@@ -26,7 +26,9 @@ final class ItemVisualComponent implements BlockComponent {
 		foreach($this->materials as $material){
 			$materials[$material->getTarget()] = [
 				...$material->toArray(),
-				"packed_bools" => new ByteTag(Material::FACE_DIMMING)
+				// Keep the material's face dimming and random UV rotation choices. The held-item render has no texture
+				// variation, so that bit is left out as before (defaults still produce FACE_DIMMING only).
+				"packed_bools" => new ByteTag($material->getBitSet() & (Material::FACE_DIMMING | Material::RANDOMIZE_UV_ROTATION))
 			];
 		}
 		return [

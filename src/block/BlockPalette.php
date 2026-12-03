@@ -18,17 +18,24 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 use function array_keys;
-use function count;
-use function property_exists;
 use function array_push;
+use function count;
+use function method_exists;
+use function property_exists;
 use function spl_object_id;
 
 /**
  * Inserts custom block states into every block state dictionary the host uses.
  *
- * Clients number block states by sorting block names by FNV-1a 64 hash, so each dictionary is re-sorted after an
- * insertion. Multi-protocol hosts keep one dictionary per client palette and store older palettes under current
- * block names; those palettes are sorted by the names their clients use, not by the current names.
+ * Two network ID schemes exist. By default (StartGamePacket::$blockNetworkIdsAreHashes = false) a state's network
+ * ID is its offset in the palette, sorted by the FNV-1 64-bit hash of the block name, so every custom block shifts the
+ * IDs of states that sort after it. Axolotl 5.52.0 added `network.block-network-ids-are-hashes`; with it enabled the
+ * network ID is the FNV-1a 32-bit hash of the state's sorted name/states NBT, which the client also computes for
+ * custom blocks. In that mode IDs never shift, and writing sequential offsets would make every block render as the
+ * wrong state.
+ *
+ * Multi-protocol hosts keep one dictionary per client palette and store older palettes under current block names;
+ * offset palettes are sorted by the names their clients use, not by the current names.
  */
 final class BlockPalette {
 	use SingletonTrait;
@@ -64,7 +71,27 @@ final class BlockPalette {
 	}
 
 	/**
-	 * Returns all block states in the current protocol's palette.
+	 * Whether the host uses FNV-1a state hashes as network block IDs (Axolotl 5.52.0
+	 * `network.block-network-ids-are-hashes`). Hosts without the setting always use palette offsets.
+	 */
+	public static function usesHashedNetworkIds(?BlockStateDictionary $dictionary = null): bool {
+		$dictionary ??= TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
+		return method_exists($dictionary, 'useBlockNetworkIdsHashes') && $dictionary->useBlockNetworkIdsHashes();
+	}
+
+	/**
+	 * The network ID a client computes for $state in hashed mode: FNV-1a 32-bit over the little-endian NBT of
+	 * {name, states} with states sorted by name, as a signed int. `minecraft:unknown` is -2.
+	 */
+	public static function hashNetworkId(BlockStateDictionaryEntry $state): int {
+		if(!method_exists($state, 'getNetworkIdHash')){
+			throw new RuntimeException('This host does not support hashed block network IDs');
+		}
+		return $state->getNetworkIdHash();
+	}
+
+	/**
+	 * Returns all block states in the current protocol's palette, keyed by network ID.
 	 * @return BlockStateDictionaryEntry[]
 	 */
 	public function getStates(): array {
@@ -91,7 +118,11 @@ final class BlockPalette {
 		$this->insertStates([[$state, $meta]]);
 	}
 
-	/** @param array<array{CompoundTag, int}> $states */
+	/**
+	 * Adds states to every dictionary. IDs are assigned in all dictionaries before anything is written, so a hash
+	 * collision in any of them leaves every palette unchanged.
+	 * @param array<array{CompoundTag, int}> $states
+	 */
 	public function insertStates(array $states): void {
 		$entries = [];
 		foreach($states as [$state, $meta]){
@@ -104,9 +135,14 @@ final class BlockPalette {
 				: new BlockStateDictionaryEntry($name, $properties->getValue(), $meta);
 		}
 		if($entries === []){ return; }
-		array_push($this->customStates, ...$entries);
+		$custom = [...$this->customStates, ...$entries];
+		$plans = [];
 		foreach($this->targets as $target){
-			$this->rebuild($target);
+			$plans[] = $this->plan($target, $custom);
+		}
+		$this->customStates = $custom;
+		foreach($plans as $plan){
+			$this->apply($plan);
 		}
 	}
 
@@ -124,12 +160,17 @@ final class BlockPalette {
 		}
 		$this->targets[$key] = ['translator' => $translator, 'vanilla' => $vanilla, 'names' => $names];
 		if($this->customStates !== []){
-			$this->rebuild($this->targets[$key]);
+			$this->apply($this->plan($this->targets[$key], $this->customStates));
 		}
 	}
 
-	/** @param array{translator: BlockTranslator, vanilla: list<BlockStateDictionaryEntry>, names: list<string>} $target */
-	private function rebuild(array $target): void {
+	/**
+	 * Assigns network IDs for one dictionary without changing it.
+	 * @param array{translator: BlockTranslator, vanilla: list<BlockStateDictionaryEntry>, names: list<string>} $target
+	 * @param list<BlockStateDictionaryEntry> $custom
+	 * @return array{translator: BlockTranslator, states: array<int, BlockStateDictionaryEntry>, lookup: mixed}
+	 */
+	private function plan(array $target, array $custom): array {
 		// Group states by the name the client sees, keeping the host's order inside each group, then sort the
 		// groups as the client does. Custom names never collide with vanilla names.
 		/** @var array<string, list<BlockStateDictionaryEntry>> $groups */
@@ -137,25 +178,42 @@ final class BlockPalette {
 		foreach($target['vanilla'] as $i => $state){
 			$groups[$target['names'][$i]][] = $state;
 		}
-		foreach($this->customStates as $state){
+		foreach($custom as $state){
 			$groups[$state->getStateName()][] = $state;
 		}
-		$sorted = [];
-		foreach(BlockPaletteBuilder::sortNames(array_keys($groups)) as $name){
-			array_push($sorted, ...$groups[$name]);
-		}
-
 		$translator = $target['translator'];
 		$dictionary = $translator->getBlockStateDictionary();
-		// Let the host build its own lookup table (including aliases such as NG's skull fallbacks) for the new order,
-		// then move it into the dictionary that item translators and chunk encoders already reference.
+		$hashed = self::usesHashedNetworkIds($dictionary);
+		// Hashed IDs do not depend on order, but keeping the same order makes both modes iterate identically.
+		$keyed = [];
+		$offset = 0;
+		foreach(BlockPaletteBuilder::sortNames(array_keys($groups)) as $name){
+			foreach($groups[$name] as $state){
+				$id = $hashed ? self::hashNetworkId($state) : $offset++;
+				if(isset($keyed[$id])){
+					$existing = $keyed[$id];
+					throw new RuntimeException("Block state {$state->getStateName()} {$state->getRawStateProperties()} has the same network ID hash ($id) as {$existing->getStateName()}. Rename the block or one of its states.");
+				}
+				$keyed[$id] = $state;
+			}
+		}
+		// Let the host build its own lookup table (including aliases such as NG's skull fallbacks) from the keyed
+		// states. Host constructors use the array keys as IDs, so a hash-keyed array yields a hash-keyed lookup.
 		$rebuilt = $this->addedPropertyDefaults === null
-			? new BlockStateDictionary($sorted)
-			: new BlockStateDictionary($sorted, $this->addedPropertyDefaults->getValue($dictionary));
-		$this->states->setValue($dictionary, $sorted);
-		$this->stateDataToStateIdLookup->setValue($dictionary, $this->stateDataToStateIdLookup->getValue($rebuilt));
+			? new BlockStateDictionary($keyed)
+			: new BlockStateDictionary($keyed, $this->addedPropertyDefaults->getValue($dictionary));
+		return ['translator' => $translator, 'states' => $keyed, 'lookup' => $this->stateDataToStateIdLookup->getValue($rebuilt)];
+	}
+
+	/** @param array{translator: BlockTranslator, states: array<int, BlockStateDictionaryEntry>, lookup: mixed} $plan */
+	private function apply(array $plan): void {
+		$translator = $plan['translator'];
+		$dictionary = $translator->getBlockStateDictionary();
+		// Move the new order and lookup into the dictionary that item translators and chunk encoders already reference.
+		$this->states->setValue($dictionary, $plan['states']);
+		$this->stateDataToStateIdLookup->setValue($dictionary, $plan['lookup']);
 		$this->idMetaToStateIdLookupCache->setValue($dictionary, null); // rebuilt lazily by the host
-		// Sorting changes IDs for existing blocks too. Any cached translation now refers to the old palette.
+		// Offset palettes renumber existing blocks, so cached translations refer to the old palette.
 		$this->networkIdCache->setValue($translator, []);
 		$this->fallbackStateId->setValue($translator, $dictionary->lookupStateIdFromData(BlockStateData::current(BlockTypeNames::INFO_UPDATE, [])) ??
 			throw new AssumptionFailedError(BlockTypeNames::INFO_UPDATE . " should always exist")

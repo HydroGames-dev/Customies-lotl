@@ -23,8 +23,8 @@ use function min;
  * Rewrites Customies' client definitions for one client version.
  *
  * Definitions are built in the newest format the host speaks. Older clients on multi-protocol hosts get the
- * documented older forms: one collision box instead of a list, and item components in the legacy packet. Fields an
- * older client does not know are left in place; unknown NBT fields are not removed.
+ * documented older forms: one collision box instead of a list, at most 16 boxes and no voxel-shape fields before
+ * 1.26.70, and item components in the legacy packet. Other fields an older client does not know are left in place.
  */
 final class ProtocolAdapter {
 
@@ -38,7 +38,9 @@ final class ProtocolAdapter {
 	 * @return list<BlockPaletteEntry>
 	 */
 	public static function adaptBlockPalette(array $entries, string $version): array {
-		$current = BedrockVersion::supports('collision_box_list', $version) && BedrockVersion::getCollisionBoxLimit($version) >= BedrockVersion::getCollisionBoxLimit();
+		$current = BedrockVersion::supports('collision_box_list', $version)
+			&& BedrockVersion::getCollisionBoxLimit($version) >= BedrockVersion::getCollisionBoxLimit()
+			&& BedrockVersion::supports('collision_box_shape', $version) === BedrockVersion::supports('collision_box_shape');
 		if($current){ return $entries; }
 		return array_map(static fn(BlockPaletteEntry $entry): BlockPaletteEntry => new BlockPaletteEntry(
 			$entry->getName(),
@@ -72,6 +74,11 @@ final class ProtocolAdapter {
 		$enabled = $collision->getByte('enabled', 1) !== 0 && $boxes !== [];
 		if(!BedrockVersion::supports('collision_box_list', $version)){
 			return self::legacyCollisionBox($enabled ? self::enclose($boxes) : null);
+		}
+		if(!BedrockVersion::supports('collision_box_shape', $version) && ($collision->getTag('shape') !== null || $collision->getTag('useVoxelShapes') !== null)){
+			// 1.26.70 hosts add the voxel-shape fields; clients before it have the two-field form.
+			$collision = clone $collision;
+			$collision->removeTag('shape', 'useVoxelShapes');
 		}
 		$limit = BedrockVersion::getCollisionBoxLimit($version);
 		if(count($boxes) <= $limit){ return $collision; }

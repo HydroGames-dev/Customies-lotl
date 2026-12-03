@@ -17,14 +17,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: release-26.60
+          - name: release-5.51.0
             repo: axolotl-pm/PocketMine-MP
             host: f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8
             protocol: ''
+          - name: release-5.51.3
+            repo: axolotl-pm/PocketMine-MP
+            host: 155f7209e725cf70dc0dd684479d791a7310990e
+            protocol: ''
+          # 5.52.0 adds network.block-network-ids-are-hashes; tests/hashed-ids.php runs in that mode.
+          - name: release-5.52.0
+            repo: axolotl-pm/PocketMine-MP
+            host: f104ac07908c7a7b5e9d0b49dec25815b6e5c47e
+            protocol: ''
+            hashed: true
           - name: stable-26.60
             repo: axolotl-pm/PocketMine-MP
-            host: 7831952d6a970d1700ca82742ab2ac4dbe61ff80
+            host: 938ab537cad430ebfcaff0371297e39bc784b81c
             protocol: ''
+            hashed: true
           - name: protocol-master-26.60
             repo: axolotl-pm/PocketMine-MP
             host: 7831952d6a970d1700ca82742ab2ac4dbe61ff80
@@ -34,7 +45,14 @@ jobs:
             repo: NetherGamesMC/PocketMine-MP
             host: eaa2e58156e71e7a10093cffc98b02e1023f05ee
             protocol: ''
+          # Axolotl's bedrock-1.26.70 development branch (protocol 2259). Early warning only, not a release target.
+          - name: bedrock-1.26.70-preview
+            repo: axolotl-pm/PocketMine-MP
+            host: d520d544903799008dd9527207d4f12b7ea47494
+            protocol: ''
+            experimental: true
     name: ${{ matrix.name }} / PHP 8.4
+    continue-on-error: ${{ matrix.experimental == true }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/checkout@v6
@@ -64,10 +82,15 @@ jobs:
         run: php tests/restarts.php .compat/host
       - name: Native chest and player data across server restarts
         run: python3 tests/restart-server.py .compat/host --cycles 3
+      - name: Server restarts with hashed block network IDs on every async worker
+        if: matrix.hashed
+        run: python3 tests/restart-server.py .compat/host --cycles 2 --hashed-ids
       - name: Mojang 26.60 components and command removal
         run: php tests/mc2660.php .compat/host
       - name: Bedrock version gates
         run: php tests/versions.php .compat/host
+      - name: Hashed block network IDs (skipped on hosts before 5.52.0)
+        run: php tests/hashed-ids.php .compat/host
       - name: Multi-version registries, palette order and join packets
         run: php -d memory_limit=2G tests/multiversion.php .compat/host
       - name: Showcase and documentation PHP integration

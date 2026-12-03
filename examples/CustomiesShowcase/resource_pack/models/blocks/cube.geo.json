@@ -81,23 +81,23 @@
                 },
                 "up": {
                   "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
                     16,
                     16
+                  ],
+                  "uv_size": [
+                    -16,
+                    -16
                   ],
                   "material_instance": "up"
                 },
                 "down": {
                   "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
                     16,
                     16
+                  ],
+                  "uv_size": [
+                    -16,
+                    -16
                   ],
                   "material_instance": "down"
                 }

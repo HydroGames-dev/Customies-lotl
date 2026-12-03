@@ -211,7 +211,7 @@
     return {handlers,report,references:[...references],imports};
   }
   function migrate(entries,options={}){
-    const name=A.className(options.pluginName??'ConvertedAddon'),ns='migrated'+name.toLowerCase(),files={},report={target:'Customies 1.9.0 / Axolotl 5.51.0 / Bedrock 26.60',definitions:[],scripts:[],assets:[],review:[],translated_callbacks:0,manual_callbacks:0},definitions=[],bindings=Object.create(null),documents=new Map();let outputSize=0;
+    const name=A.className(options.pluginName??'ConvertedAddon'),ns='migrated'+name.toLowerCase(),files={},report={target:'Customies 1.11.0 / Axolotl 5.51.0 / Bedrock 26.60',definitions:[],scripts:[],assets:[],review:[],translated_callbacks:0,manual_callbacks:0},definitions=[],bindings=Object.create(null),documents=new Map();let outputSize=0;
     const put=(path,data)=>{if(own(files,path))fail('Output collision: '+path);outputSize+=typeof data==='string'?encode(data).length:data.byteLength;if(outputSize>128*1024*1024)fail('Generated project exceeds 128 MiB; split the add-on before converting.');files[path]=data;};
     for(const [path,bytes] of entries){safePath(path);put('originals/'+path,bytes);if(/\.json$/i.test(path)){try{documents.set(path,jsonc(decode(bytes)));}catch(e){report.review.push({file:path,message:e.message});}}}
     let index=0;

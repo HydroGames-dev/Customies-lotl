@@ -81,18 +81,21 @@ assert len([p for p in documents if '-component-' in p.stem])==76
 assert 'Block traits' in (OUT/'block-traits.html').read_text(encoding='utf-8')
 print('PASS: 76 complete component articles match source hashes and parameters; dedicated state/trait/item topics exist.')
 
-for name in ('how-it-works','data-guide','updating-customies','toolchain','tutorial-data','tutorial-equipment','tutorial-debugging','accessibility','tools','tool-generator','tool-shapes','tool-converter','tool-rotation'):
+for name in ('how-it-works','data-guide','updating-customies','toolchain','tutorial-data','tutorial-equipment','tutorial-debugging','accessibility','tools','tool-generator','tool-shapes','tool-converter','tool-model-checker','tool-rotation'):
     assert OUT/(name+'.html') in documents,'Missing guide/tool: '+name
 for name in ('authoring-lib.js','authoring.js','authoring.css','shape-fixtures.json'):assert (OUT/'assets'/name).exists()
-for name in ('tool-generator','tool-shapes','tool-converter','tool-rotation'):
+for name in ('tool-generator','tool-shapes','tool-converter','tool-model-checker','tool-rotation'):
     text=(OUT/(name+'.html')).read_text(encoding='utf-8')
     assert 'data-authoring=' in text and 'type="submit" disabled' in text,'Tools must wait for local initialization'
 assert (OUT/'assets/wrapper-api.json').exists()
 for retired in ('tool-states','tool-boxes','tool-identifiers','tool-components','tool-starter'):
     assert not (OUT/(retired+'.html')).exists(),'Retired toolbox page survived: '+retired
-for name in ('tool-shapes','tool-rotation'):
+for name in ('tool-shapes','tool-model-checker','tool-rotation'):
     assert '<canvas' in (OUT/(name+'.html')).read_text(encoding='utf-8')
-print('PASS: architecture, data, maintenance, reader guides and four browser-local authoring tools.')
+checker=(OUT/'tool-model-checker.html').read_text(encoding='utf-8')
+assert 'data-authoring="models"' in checker and 'name="modelFile"' in checker and 'geometry.mycontent.pedestal' in checker,'Model checker needs its form, file input and example'
+assert 'tool-model-checker.html' in (OUT/'tools.html').read_text(encoding='utf-8'),'Tool landing must list the model checker'
+print('PASS: architecture, data, maintenance, reader guides and five browser-local authoring tools, including the model texture checker.')
 for page in migration:
     assert OUT/(page+'.html') in documents
     assert 'data-scope="migration"' in (OUT/(page+'.html')).read_text(encoding='utf-8')

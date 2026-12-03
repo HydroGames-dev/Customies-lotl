@@ -55,5 +55,41 @@ assert.throws(()=>A.generate({kind:'block',preset:'cube',hardness:-1}),/hardness
 const shapes=JSON.parse(fs.readFileSync(path.join(__dirname,'shape-fixtures.json'),'utf8'));assert.equal(shapes.length,40);
 function occupancy(boxes){return [.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>boxes.some(([a,b,c,d,e,f])=>x>a&&x<d&&y>b&&y<e&&z>c&&z<f))));}
 for(const f of shapes){assert.deepEqual(occupancy(f.client),occupancy(f.server));assert.deepEqual(occupancy(f.server),occupancy(f.vanilla));}
+// Geometry texture checker: stretched/out-of-texture UVs, z-fighting faces, flat cubes and block size limits.
+const geo=(cubes,description={})=>({format_version:'1.12.0','minecraft:geometry':[{description:{identifier:'geometry.test',texture_width:16,texture_height:16,...description},bones:[{name:'root',pivot:[0,0,0],cubes}]}]});
+const full=f=>({uv:[0,0],uv_size:[16,16],...f});
+assert.deepEqual(A.faceUv('north',[-8,0,-8],[16,16,16]),{uv:[0,0],uv_size:[16,16]});
+assert.deepEqual(A.faceUv('up',[-8,0,-8],[16,16,16]),{uv:[16,16],uv_size:[-16,-16]},'up faces are written flipped, as Blockbench does');
+assert.deepEqual(A.faceUv('north',[-5,0,-5],[10,8,10]),{uv:[3,8],uv_size:[10,8]},'a face samples the texture where it sits in the block');
+let model=A.checkModel(JSON.stringify(geo([{origin:[-5,0,-5],size:[10,16,10],uv:Object.fromEntries(['north','south','east','west','up','down'].map(f=>[f,full({})]))}])),{fileName:'C:\\pack\\models\\blocks\\pillar.geo.json'});
+assert.equal(model.report.before.warnings,6,'a full texture on 10-pixel faces is squeezed on six faces');
+assert.ok(model.report.findings[0].message.includes('1.6× squeezed'));
+assert.equal(model.report.after.warnings+model.report.after.errors,0,'repair maps one texel per pixel');
+const pillar=JSON.parse(model.files['fixed/pillar.geo.json']);assert.deepEqual(pillar['minecraft:geometry'][0].bones[0].cubes[0].uv.north,{uv:[3,0],uv_size:[10,16]});
+assert.ok(Object.keys(model.files).every(name=>!name.includes('\\')&&!name.includes('..')),'output names are sanitised');
+model=A.checkModel(geo([{origin:[-8,0,-8],size:[16,16,16],uv:{north:{uv:[8,0],uv_size:[16,16]}}}]),{repair:false});
+assert.equal(model.report.before.errors,1,'UVs outside the texture bleed into neighbouring atlas textures');assert.equal(Object.keys(model.files).length,1,'repair:false writes only the report');
+model=A.checkModel(geo([{origin:[-8,0,-8],size:[16,8,16],uv:{up:{uv:[16,16],uv_size:[-16,-16]},north:full({uv:[0,8],uv_size:[16,8]})}},{origin:[-4,0,-8],size:[8,8,8],uv:{north:{uv:[4,8],uv_size:[8,8]}}}]));
+assert.equal(model.report.before.warnings,1,'a covered coplanar face z-fights');assert.ok(model.report.changes.some(c=>c.includes('covered by')));assert.equal(model.report.after.warnings,0);
+assert.equal(JSON.parse(Object.entries(model.files).find(([k])=>k.startsWith('fixed/'))[1])['minecraft:geometry'][0].bones[0].cubes.length,1,'a cube without faces is removed');
+model=A.checkModel(geo([{origin:[-8,0,-8],size:[12,8,16],uv:{north:{uv:[4,8],uv_size:[12,8]}}},{origin:[-4,0,-8],size:[12,8,8],uv:{north:{uv:[0,8],uv_size:[12,8]}}}]));
+assert.equal(model.report.before.errors,1,'partial coplanar overlaps are reported');assert.equal(model.report.after.errors,1,'partial overlaps need a geometry change, not a UV repair');
+model=A.checkModel(geo([{origin:[-5,0,0],size:[10,12,0],pivot:[0,0,0],rotation:[0,45,0],uv:{north:{uv:[3,4],uv_size:[10,12]},south:{uv:[3,4],uv_size:[10,12]},east:{uv:[0,0],uv_size:[0,12]}}}]));
+assert.ok(model.report.findings.some(f=>f.message.includes('Zero-area'))&&model.report.findings.some(f=>f.message.includes('back-to-back')||f.message.includes('Flat cube')),'flat cross planes keep one face');
+assert.deepEqual(Object.keys(JSON.parse(model.files['fixed/model.geo.json'])['minecraft:geometry'][0].bones[0].cubes[0].uv),['north']);
+assert.ok(!model.report.findings.some(f=>f.message.includes('base block')),'flat planes inside the block are valid');
+model=A.checkModel(geo([{origin:[-8,0,-8],size:[16,16,16],uv:[0,0]}]));
+assert.equal(model.report.before.errors,1,'box UV of a 16 cube needs 64×32 texels');assert.equal(Object.keys(JSON.parse(model.files['fixed/model.geo.json'])['minecraft:geometry'][0].bones[0].cubes[0].uv).length,6,'block box UV becomes per-face UV');
+model=A.checkModel(geo([{origin:[-4,0,-2],size:[8,12,4],uv:[0,0]},{origin:[-4,0,-2],size:[8,12,4],uv:[16,0]}],{texture_width:64,texture_height:64}),{mode:'entity'});
+assert.equal(model.report.before.warnings,6,'identical cubes z-fight on all six faces');assert.ok(model.report.changes.some(c=>c.startsWith('Skipped')),'entity box UVs are artwork layouts and are not rewritten');assert.ok(!model.files['fixed/model.geo.json']);
+model=A.checkModel(geo([{origin:[-8,0,-8],size:[16,40,16],uv:{north:{uv:[0,0],uv_size:[16,16]}}}]),{repair:false});assert.ok(model.report.findings.some(f=>f.level==='error'&&f.message.includes('30 × 30 × 30')));
+model=A.checkModel(geo([{origin:[20,0,-8],size:[4,4,4],uv:{north:{uv:[0,12],uv_size:[4,4]}}}]),{repair:false});assert.ok(model.report.findings.some(f=>f.message.includes('base block')),'a model must overlap the base block');
+model=A.checkModel({format_version:'1.8.0','geometry.legacy':{texturewidth:64,textureheight:32,bones:[{name:'body',cubes:[{origin:[-4,0,-2],size:[8,12,4],uv:[0,0]}]}]}},{mode:'entity'});assert.equal(model.report.stats.cubes,1,'legacy geometry is read');
+for(const bad of ['{}','{"minecraft:geometry":{}}','{"minecraft:geometry":[{"bones":[{"cubes":[{"size":[1,2]}]}]}]}'])assert.throws(()=>A.checkModel(bad));
+// The Showcase pack must stay clean: every block and gear model passes without warnings.
+const showcaseModels=path.join(__dirname,'../examples/CustomiesShowcase/resource_pack/models');
+for(const [folder,mode] of [['blocks','block'],['entity','entity']])for(const file of fs.readdirSync(path.join(showcaseModels,folder))){
+  const r=A.checkModel(fs.readFileSync(path.join(showcaseModels,folder,file),'utf8'),{mode,repair:false});assert.equal(r.report.before.errors+r.report.before.warnings,0,file+': '+JSON.stringify(r.report.findings[0]));
+}
 if(process.argv[2]==='--fixtures'){fs.mkdirSync(path.dirname(process.argv[3]),{recursive:true});fs.writeFileSync(process.argv[3],JSON.stringify(fixtures,null,2));fs.writeFileSync(path.join(path.dirname(process.argv[3]),'authoring-test.zip'),archive);}
-console.log('PASS: 7 generator patterns, native conversion, safe PHP strings, state/permutation handling, input limits, ZIP and 40 tested rotation fixtures.');
+console.log('PASS: 7 generator patterns, native conversion, safe PHP strings, state/permutation handling, input limits, ZIP, 40 tested rotation fixtures and the geometry texture checker (Showcase models clean).');

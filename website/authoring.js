@@ -8,6 +8,12 @@
     pillar:{collision:{min:[4,0,4],max:[12,24,12]},selection:{min:[4,0,4],max:[12,24,12]}},
     ghost:{collision:false,selection:{origin:[-6,0,-6],size:[12,12,12]}}
   };
+  const FACES=['north','south','east','west','up','down'];
+  const geo=(id,cubes)=>({format_version:'1.12.0','minecraft:geometry':[{description:{identifier:'geometry.mycontent.'+id,texture_width:16,texture_height:16},bones:[{name:'root',pivot:[0,0,0],cubes}]}]});
+  const modelExamples={
+    cross:()=>geo('flower',[-45,45].map(angle=>({origin:[-5,0,0],size:[10,12,0],pivot:[0,0,0],rotation:[0,angle,0],uv:{north:{uv:[3,4],uv_size:[10,12]},south:{uv:[3,4],uv_size:[10,12]},east:{uv:[8,4],uv_size:[0,12]}}}))),
+    clean:()=>geo('slab',[{origin:[-8,0,-8],size:[16,8,16],uv:Object.fromEntries(FACES.map(f=>[f,A.faceUv(f,[-8,0,-8],[16,8,16])]))}])
+  };
   function scene(canvas){
     const ctx=canvas.getContext('2d');let yaw=-.68,pitch=.55,zoom=1,layers=[];
     function project(p){const [x,y,z]=[p[0]-.5,p[1]-.5,p[2]-.5],u=x*Math.cos(yaw)+z*Math.sin(yaw),v=z*Math.cos(yaw)-x*Math.sin(yaw),dpr=Math.min(window.devicePixelRatio||1,2),scale=Math.min(190,canvas.width/dpr*.38)*dpr*zoom;return [canvas.width/2+u*scale,canvas.height*.55+(-y*Math.cos(pitch)+v*Math.sin(pitch))*scale,y*Math.sin(pitch)+v*Math.cos(pitch)];}
@@ -59,6 +65,18 @@
       }if(current!==sequence)return;show(out,'Source generated. Review the PHP, integration notes and resource files.');}
       if(kind==='converter'){const out=A.convert(source.value,options);show(out,'Converted '+out.report.kind+' '+out.report.identifier+'. Review '+out.report.review.length+' integration note(s).');}
       if(kind==='shapes'){const out=A.visualize(source.value,options.direction);draw([{boxes:out.collision,color:'#269d99'},{boxes:out.selection,color:'#d99a35'}]);show({files:{'collision.php':'// Local server collision bounds; add in recalculateCollisionBoxes()\nreturn ['+out.php.join(', ')+'];\n','shape.json':pretty(out)}},out.collision.length+' collision box(es), '+out.selection.length+' selection box(es). Bounds use local block units.');}
+      if(kind==='models'){
+        const file=fields.modelFile?.files[0];let text=source.value,fileName='model.geo.json';
+        if(file){if(file.size>1048576)throw Error('Use a geometry file of at most 1 MiB.');text=await file.text();fileName=file.name;}
+        const out=A.checkModel(text,{mode:options.mode,uv:options.uv,duplicates:fields.duplicates.checked,buried:fields.buried.checked,fileName});if(current!==sequence)return;
+        draw(out.boxes.some(b=>b.flagged)?[{boxes:out.boxes.filter(b=>!b.flagged).map(b=>b.box),color:'#269d99'},{boxes:out.boxes.filter(b=>b.flagged).map(b=>b.box),color:'#d2553f'}]:[{boxes:out.boxes.map(b=>b.box),color:'#269d99'}]);
+        const r=out.report;show({files:out.files},r.before.errors+r.before.warnings===0?'No problems found in '+r.stats.cubes+' cube(s) and '+r.stats.faces+' face(s).':(r.before.errors+' error(s) and '+r.before.warnings+' warning(s) in '+r.stats.cubes+' cube(s). '+(r.changes.length?r.changes.length+' change(s) in fixed/; '+(r.after.errors+r.after.warnings)+' finding(s) remain.':'No automatic change was possible.')));
+        const fixed=Object.keys(out.files).find(k=>k.startsWith('fixed/'));if(fixed){fileSelect.value=fixed;renderFile();}
+        const list=document.createElement('ul');list.className='model-findings';
+        for(const finding of r.findings.slice(0,200)){const li=document.createElement('li');li.dataset.level=finding.level;const where=document.createElement('code');where.textContent=finding.where;li.append(where,' '+finding.message);list.append(li);}
+        if(r.findings.length>200){const li=document.createElement('li');li.textContent=(r.findings.length-200)+' more in model-report.json.';list.append(li);}
+        if(r.findings.length)report.append(list);
+      }
       if(kind==='rotation'){
         const f=fixtures.find(f=>f.shape===options.shape&&f.half===options.half&&f.direction===options.direction);if(!f)throw Error('No tested fixture for this selection.');
         const occupied=boxes=>[.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>boxes.some(([a,b,c,d,e,f])=>x>a&&x<d&&y>b&&y<e&&z>c&&z<f))));
@@ -77,6 +95,7 @@
     }}
     if(kind==='generator'){fields.kind.addEventListener('change',()=>{updatePresets();patternFields();run();});fields.preset.addEventListener('change',()=>{if(['durable','armor'].includes(fields.preset.value))fields.stack.value=1;patternFields();run();});fields.textureFile.addEventListener('change',run);patternFields();}
     if(kind==='shapes')fields.example.addEventListener('change',()=>{source.value=pretty(samples[fields.example.value]);run();});
+    if(kind==='models'){fields.example.addEventListener('change',()=>{fields.modelFile.value='';source.value=fields.example.value==='pedestal'?initial:pretty(modelExamples[fields.example.value]());run();});fields.modelFile.addEventListener('change',run);for(const box of [fields.duplicates,fields.buried])box.addEventListener('change',run);}
     if(kind==='converter')fields.example.addEventListener('change',()=>{
       if(fields.example.value==='block')source.value=initial;else{const armor=fields.example.value==='armor';source.value=pretty({format_version:'1.26.60','minecraft:item':{description:{identifier:armor?'mycontent:helmet':'mycontent:berry'},components:armor?{'minecraft:icon':'mycontent_helmet','minecraft:max_stack_size':1,'minecraft:durability':{max_durability:256},'minecraft:wearable':{slot:'slot.armor.head',protection:2}}:{'minecraft:icon':'mycontent_berry','minecraft:food':{nutrition:4,saturation_modifier:'normal'},'minecraft:use_animation':'eat'}}});}run();
     });

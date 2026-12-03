@@ -62,6 +62,7 @@ they are not a reproduction with the reporter's unavailable inventory plugin.
 ```text
 php tests/restarts.php /path/to/axolotl-with-vendor
 python tests/restart-server.py /path/to/axolotl-with-vendor --php php --cycles 12
+python tests/restart-server.py /path/to/axolotl-5.52-with-vendor --php php --cycles 2 --hashed-ids
 ```
 
 The first suite creates 16 independent PHP processes against one saved NBT
@@ -75,7 +76,11 @@ independent servers against the same isolated world and player-data directory.
 It reloads a real chest tile and a placed custom block through the native world
 provider, reads/writes a synthetic player's data through
 `DatFilePlayerDataProvider`, checks all Showcase definitions and the actual packet
-event, and shuts down cleanly each time. It never uses the operator's world.
+event, and checks that every async worker translates the placed custom block to the
+main thread's network ID before shutting down cleanly. With `--hashed-ids` the
+servers run Axolotl 5.52.0's `network.block-network-ids-are-hashes`. It never uses the
+operator's world. The probe keeps one class per file because async workers autoload
+the block class when they register custom blocks.
 The temporary directory and per-cycle logs are printed and retained for review.
 This does not connect a real Player or Bedrock client.
 
