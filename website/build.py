@@ -128,6 +128,34 @@ pages.insert(insert,('tools','Browser toolbox','Tools','Small local tools for au
 for offset,(key,(label,description,source)) in enumerate(TOOL_PAGES.items(),1):pages.insert(insert+offset,(key,label,'Tools',description,source))
 for key,(label,description,source) in MIGRATION_PAGES.items():pages.insert(insert,(key,label,'Migration',description,source));insert+=1
 pages.insert(insert,('changelog','Changelog','Library','Release changes, migration notes and verification.',(ROOT/'CHANGELOG.md').read_text(encoding='utf-8')))
+# Features under development live on their own branches. Each keeps a BRANCH-CHANGES.md; this page links them
+# and publishes this branch's record, with its branch map table replaced by one that links every branch.
+BRANCH_RECORD='BRANCH-CHANGES.md'
+BRANCHES=[
+ ('feat/ai-made','the 1.11.0 branch','Main code: library 1.11.0 and this website',None),
+ ('feat/entity-support','`feat/ai-made`','Custom entities: properties, components, groups, events, spawn eggs','docs/entities.md'),
+ ('feat/recipes','`feat/ai-made`','Recipe helpers, behavior pack recipe files, custom crafting tables','docs/recipes.md'),
+ ('feat/preview_updates','`feat/ai-made`','Bedrock 1.26.70 and 1.27.0.20 preview data','docs/bedrock-version-support.md'),
+ ('feat/waterdog-proxy','the 1.11.0 branch','Several servers behind WaterdogPE','docs/proxy.md'),
+ ('feat/multi-version','1.10.0, then 1.11.0 merged in','NetherGames hosts that accept Bedrock 1.20.0 to 1.26.60','docs/multi-version.md'),
+ ('claude/customies-bedrock-updates-38f3t5','`feat/block-traits-presets` (1.10.0)','Working branch of the 1.11.0 update','CHANGELOG.md'),
+]
+def branch_page():
+    record=(ROOT/BRANCH_RECORD).read_text(encoding='utf-8')
+    record=re.sub(r'\A# [^\n]*\n+(?:[^#\n][^\n]*\n)+\n','',record)
+    rows=['| Branch | Built on | Adds | Guide | Change record |','| --- | --- | --- | --- | --- |']
+    for branch,base,adds,guide in BRANCHES:
+        link=f'[`{branch}`]({REPO}/tree/{branch})'
+        doc='This website' if guide is None else f'[{guide}]({REPO}/blob/{branch}/{guide})'
+        rows.append(f'| {link} | {base} | {adds} | {doc} | [{BRANCH_RECORD}]({REPO}/blob/{branch}/{BRANCH_RECORD}) |')
+    rows.append('| `master` | | Unchanged original | | |')
+    record,count=re.subn(r'(## Branch map\n\n(?:[^|\n][^\n]*\n)*\n)(?:\|[^\n]*\n)+',lambda m:m.group(1)+'\n'.join(rows)+'\n',record,count=1)
+    if count!=1:raise SystemExit(BRANCH_RECORD+': branch map table not found')
+    intro=('This website is built from `feat/ai-made`, the main branch. Features still in development live on their own '
+           'branches, so they are not in these guides or downloads yet. Every branch keeps a `'+BRANCH_RECORD+'` that lists '
+           'each change on it and the reason for it; the record of `feat/ai-made` follows the table.\n\n')
+    return intro+record
+pages.insert(insert+1,('branches','Development branches','Library','Features on other branches, and every change on this one with its reason.',branch_page()))
 api=json.loads((BASE/'api-reference.json').read_text(encoding='utf-8'))
 descriptions={kind:table_descriptions(section('Every '+kind+' component')) for kind in ('block','item')}
 api_fixture=(SHOW/'src/ComponentCatalog.php').read_text(encoding='utf-8')
@@ -183,7 +211,7 @@ def layout(key,title,description,body):
     nxt=scope_keys[pos+1] if pos+1<len(scope_keys) else None
     pager=(f'<a href="{prev}.html"><small>Previous</small>{esc(PAGE_MAP[prev])}</a>' if prev else '<span></span>')+(f'<a href="{nxt}.html"><small>Next</small>{esc(PAGE_MAP[nxt])} →</a>' if nxt else '')
     dochead='' if key in ('index','showcase') else f'<header class="article-head"><p class="eyebrow">{brand.upper()} / {esc(title.upper())}</p><h1>{esc(title)}</h1><p class="lead">{meta}</p></header>'
-    source_path=("website/site_content.py" if key=="index" else "CHANGELOG.md" if key=="changelog" else VERSION_RECORD if key=="bedrock-versions" else "website/migration_pages.py" if key in MIGRATION_KEYS else "website/authoring_pages.py" if key in TOOL_PAGES else "website/articles/"+key+".md" if (BASE/"articles"/(key+".md")).exists() else "examples/CustomiesShowcase/README.md" if demo else "website/core-guide.md")
+    source_path=("website/site_content.py" if key=="index" else "CHANGELOG.md" if key=="changelog" else BRANCH_RECORD if key=="branches" else VERSION_RECORD if key=="bedrock-versions" else "website/migration_pages.py" if key in MIGRATION_KEYS else "website/authoring_pages.py" if key in TOOL_PAGES else "website/articles/"+key+".md" if (BASE/"articles"/(key+".md")).exists() else "examples/CustomiesShowcase/README.md" if demo else "website/core-guide.md")
     tabs=''.join(f'<a href="{target}.html" {"aria-current=page" if active else ""}>{label}</a>' for target,label,active in [("index","Guide",scope=="customies" and key not in TOOL_PAGES and key not in ("tools","changelog")),("tools","Build tools",key in TOOL_PAGES or key=="tools"),("migration","Migration Lab",scope=="migration"),("changelog","Changelog",key=="changelog"),("showcase","Showcase",demo)])
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} · Customies</title><meta name="description" content="{meta}"><meta name="theme-color" content="#122a29"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><script src="assets/preferences.js"></script><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/studio.css"><script src="assets/studio.js" defer></script><script src="assets/app.js" defer></script><link rel="stylesheet" href="assets/authoring.css"><script src="assets/authoring-lib.js" defer></script><script src="assets/authoring.js" defer></script>{"<script src='assets/migration.js' defer></script>" if key=='migration-tool' else ''}</head>
     <body data-page="{key}" data-scope="{scope}"><div id="reading-progress" aria-hidden="true"></div><a class="skip-link" href="#content">Skip to content</a>
