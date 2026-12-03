@@ -88,6 +88,12 @@ plugin is compiled against the WaterdogPE 2.0.4 API only.
 Tested on Axolotl 5.51.3, 5.52.0, stable and `bedrock-1.26.70` (offsets, and hashed
 where supported). WaterdogPE and a Bedrock client were not run.
 
+### 1.11.1 fixes from `feat/ai-made` (`a6ca96a`)
+
+| Change | Why |
+| --- | --- |
+| The `e7e175b` fixes from `feat/ai-made`: `tools/doctor.php --server` reads `pocketmine.yml` and reports hashed IDs; hash collision messages name both states as `name[property=value,...]`; converter errors no longer repeat a component's path; `tests/restart-server.py --port` (this branch already had it). `tests/hashed-ids.php` checks the readable collision message | This branch is the main code plus one feature, so it takes the main code's fixes |
+
 ### Stray WaterdogPE jar removed
 
 | Change | Why |
