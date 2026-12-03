@@ -34,9 +34,9 @@ keep both sides.
 
 ## Changes only on this branch
 
-### Multi-version support (`cd0ca2b`, earlier session, 2026-11-11)
+### Multi-version support (`cd0ca2b`, 2026-11-11)
 
-Committed under the repository owner's name before this session.
+Committed under the repository owner's name, before the 1.11.0 update.
 
 | Change | Why |
 | --- | --- |
@@ -49,11 +49,11 @@ Committed under the repository owner's name before this session.
 | `tests/multiversion.php` checks all 32 protocols (palette order against each version's palette file, runtime IDs, item round trips, encoded join packets); `tests/packets.php` works with either host's protocol API; the restart test translates the custom block with the oldest client's palette inside a worker | Proves each version gets correct IDs |
 | CI entry for NetherGames `eaa2e58`; `docs/multi-version.md` published as a site page | Keeps it tested and documented |
 
-### 1.11.0 merged in (`9874ce1`, this session)
+### 1.11.0 merged in (`9874ce1`)
 
 | Change | Why |
 | --- | --- |
-| Merged the 1.11.0 update | You asked for this branch to get the same fixes |
+| Merged the 1.11.0 update | Multi-version hosts get the same fixes as the main branch |
 | `BlockPalette` decides hashed or offset IDs per dictionary and assigns IDs in every dictionary before writing any | So a hash collision in one client palette leaves all palettes unchanged |
 | `ProtocolAdapter` removes the 1.26.70 `shape` and `useVoxelShapes` collision fields for clients older than 1.26.70 | 1.11.0 adds them on 1.26.70 hosts; older clients on the same host do not know them |
 | The restart probe checks every async worker, then the oldest client's palette in a worker | Combines the 1.11.0 worker check with the multi-version one |
@@ -65,7 +65,7 @@ multi-version and hashed at once, so the per-dictionary hashed path is tested on
 single-dictionary hosts only. No client of any version was connected; see
 `docs/multi-version.md` for limits such as resource pack `min_engine_version`.
 
-### Rename links (`d3345cd`, this session)
+### Rename links (`d3345cd`)
 
 | Change | Why |
 | --- | --- |
@@ -81,13 +81,13 @@ single-dictionary hosts only. No client of any version was connected; see
 
 | Change | Why |
 | --- | --- |
-| Added `BRANCH-CHANGES.md` | You asked for a list of every change on each branch with the reason for it, kept in that branch |
+| Added `BRANCH-CHANGES.md` | One place per branch that lists every change on it and the reason for it |
 
 ## Not on this branch
 
 WaterdogPE support, custom entities, recipe helpers and the preview data.
 
-## Shared: the 1.11.0 update (made in this session)
+## Shared: the 1.11.0 update
 
 Commits `8fa5053` to `8540d64` on `claude/customies-bedrock-updates-38f3t5`. Every
 branch except `master` and `feat/block-traits-presets` contains them.
@@ -97,7 +97,7 @@ branch except `master` and `feat/block-traits-presets` contains them.
 | **Hashed block network IDs.** `BlockPalette` writes the FNV-1a hash of each block state when Axolotl 5.52.0 runs with `network.block-network-ids-are-hashes`, and palette offsets otherwise. IDs are worked out before anything is written; a hash collision stops registration with both state names and leaves the palette unchanged | In hashed mode Customies still wrote offsets, so custom blocks, and every vanilla block sorted after them, showed as the wrong block |
 | `tools/doctor.php` reports `block_network_ids` (`hashed` or `offsets`) | So server owners can check the mode before turning hashed IDs on |
 | `tests/hashed-ids.php` compares every custom and vanilla state with a hash computed independently, the way the client does | Proves the fix. It fails on the old `BlockPalette` and skips on hosts before 5.52.0 |
-| **Showcase textures.** Block faces now take the part of the texture that matches their position (2,193 faces), overlapping same-facing faces were removed (36 models), the glow flower uses crossed planes, and held item and armor rigs map one texel per model pixel. Resource pack and Showcase 1.6.0 | You reported glitchy textures. The causes were faces stretching a whole 16×16 texture over part of a block, faces in the same plane flickering (z-fighting) and a smeared texel column. Textures are unchanged; only the models are |
+| **Showcase textures.** Block faces now take the part of the texture that matches their position (2,193 faces), overlapping same-facing faces were removed (36 models), the glow flower uses crossed planes, and held item and armor rigs map one texel per model pixel. Resource pack and Showcase 1.6.0 | Textures looked glitchy in game. The causes were faces stretching a whole 16×16 texture over part of a block, faces in the same plane flickering (z-fighting) and a smeared texel column. Textures are unchanged; only the models are |
 | **Held items and armor.** Staff gear, frost blade guard, leggings, boots and chestplate shoulder pads no longer share face planes | Those faces flickered in hand and on the body |
 | `examples/CustomiesShowcase/tests/verify_assets.py` fails on stretched UVs, UVs outside the texture, coplanar faces and size mismatches | So the same problems cannot come back unnoticed |
 | `ItemVisualComponent` sends each material's `face_dimming` and `isotropic` flags | They were ignored; every material got face dimming only |
@@ -113,7 +113,7 @@ restarts. No Bedrock client was connected.
 
 ## Shared: earlier work from `feat/block-traits-presets`
 
-These commits were made before this session and are committed under the repository
+These commits predate the 1.11.0 update and are committed under the repository
 owner's name. Every branch except `master` contains them. Reasons come from the
 changelog where it gives one; the commits before 1.6.0 have titles only, so for those
 the table gives their purpose.
