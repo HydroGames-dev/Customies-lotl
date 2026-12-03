@@ -42,6 +42,10 @@ does not establish Bedrock client rendering or prediction compatibility.
   together use every entity component, all four property types and every event
   feature, with a generated resource pack, spawn eggs with lore, and its own
   registration, coverage and two-process server tests.
+- Damage sensor triggers follow PocketMine's hurt cooldown: a hit within 10 ticks
+  that is not stronger than the last one is cancelled by the server, and its
+  trigger no longer fires an event first. Interactions with `swing` (default true,
+  as in Bedrock 1.26.0) play the player's arm swing.
 
 ### Verification
 

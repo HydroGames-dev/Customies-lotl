@@ -28,6 +28,7 @@ use customiesdevs\customies\entity\component\TypeFamilyComponent;
 use customiesdevs\customies\entity\event\CustomiesEntityTriggerEvent;
 use customiesdevs\customies\item\CustomiesItemFactory;
 use LogicException;
+use pocketmine\entity\animation\ArmSwingAnimation;
 use pocketmine\entity\Attribute;
 use pocketmine\entity\Entity;
 use pocketmine\entity\EntitySizeInfo;
@@ -499,6 +500,10 @@ trait CustomiesEntityTrait {
 			if($trigger->getDamageMultiplier() !== 1.0 || $trigger->getDamageModifier() !== 0.0){
 				$source->setBaseDamage(max(0.0, $source->getBaseDamage() * $trigger->getDamageMultiplier() + $trigger->getDamageModifier()));
 			}
+			if($this->customiesHurtCooldownCancels($source)){
+				// The host is about to cancel this hit, so it is not a hit: no damage rule and no event.
+				return;
+			}
 			match($trigger->getDealsDamage()){
 				DamageSensorTrigger::DEALS_DAMAGE_NO => $source->cancel(),
 				DamageSensorTrigger::DEALS_DAMAGE_NO_BUT_SIDE_EFFECTS_APPLY => $this->zeroCustomiesDamage($source),
@@ -509,6 +514,18 @@ trait CustomiesEntityTrait {
 			}
 			return;
 		}
+	}
+
+	/**
+	 * Living::applyDamageModifiers() cancels a hit during the hurt cooldown (attackTime, 10 ticks after a hit) unless
+	 * its base damage is higher than the last hit's. noDamageTicks is checked by attack() itself.
+	 */
+	private function customiesHurtCooldownCancels(EntityDamageEvent $source): bool {
+		if(!$this instanceof Living || $this->attackTime <= 0){
+			return false;
+		}
+		$last = $this->getLastDamageCause();
+		return $last !== null && $last->getBaseDamage() >= $source->getBaseDamage();
 	}
 
 	private function zeroCustomiesDamage(EntityDamageEvent $source): void {
@@ -546,6 +563,10 @@ trait CustomiesEntityTrait {
 				continue;
 			}
 			$this->applyCustomiesInteractionItem($player, $interaction);
+			if($interaction->isSwing()){
+				// The client only predicts the swing for interactions it knows about; these run on the server.
+				$player->broadcastAnimation(new ArmSwingAnimation($player));
+			}
 			if($interaction->getOnInteract() !== null){
 				$this->triggerEvent($interaction->getOnInteract(), $player);
 			}

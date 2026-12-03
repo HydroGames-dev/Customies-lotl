@@ -303,8 +303,13 @@ the saved state after a restart.
 - PocketMine runs the held item's own action before `onInteract()`. A named name
   tag renames the entity and is used up first, so an interaction with no item
   filter then runs with an empty hand. Give such interactions an item filter.
-- Damage sensor triggers run before PocketMine's 10-tick hurt cooldown. A weaker
-  hit inside the cooldown still fires the trigger's event, then deals no damage.
+- Within 10 ticks of a hit, PocketMine cancels a hit that is not stronger than the
+  last one. Damage sensor triggers follow the same rule: after applying their
+  multiplier and modifier, they skip such a hit, so its event does not fire.
+- Interactions with `swing` (the default, as in Bedrock 1.26.0 and later) play the
+  player's arm swing for the player and everyone watching, because the client does
+  not predict server-side interactions.
+- PocketMine-MP has no weather, so rain never stops `minecraft:burns_in_daylight`.
 
 ## Not included
 

@@ -151,6 +151,9 @@ final class EntityProbe extends \pocketmine\plugin\PluginBase {
 			$magic = new EntityDamageEvent($mob, EntityDamageEvent::CAUSE_MAGIC, 4);
 			$mob->attack($magic);
 			$this->verify(!$magic->isCancelled() && abs($mob->getHealth() - 8.0) < 1e-6 && $mob->getProperty('probe:hits') === 1, 'damage sensor halves damage and fires its event');
+			$weaker = new EntityDamageEvent($mob, EntityDamageEvent::CAUSE_MAGIC, 2);
+			$mob->attack($weaker);
+			$this->verify($weaker->isCancelled() && abs($mob->getHealth() - 8.0) < 1e-6 && $mob->getProperty('probe:hits') === 1, 'a weaker hit in the hurt cooldown is cancelled without firing the damage sensor');
 			$this->verify($mob->triggerEvent('probe:hit') && $mob->getProperty('probe:hits') === 2, 'events can be triggered from code');
 			$this->verify(!$mob->triggerEvent('probe:blocked') && $mob->getProperty('probe:mood') === 'sleepy', 'CustomiesEntityTriggerEvent can cancel an event');
 			$mob->setProperty('probe:mood', 'calm');
