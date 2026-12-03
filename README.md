@@ -56,6 +56,11 @@ and [block](https://learn.microsoft.com/en-us/minecraft/creator/reference/conten
 
 See [traits, presets, compatibility, and regression checks](docs/traits-and-presets.md).
 
+## Custom entities
+
+Register entity types with properties, components, component groups, events and
+spawn eggs. See the [entity guide](docs/entities.md).
+
 ## Showcase plugin and assets
 
 [Customies Showcase](examples/CustomiesShowcase/README.md) includes 73 blocks, 66 items, a resource pack, complete component specimens, and reproducible build tools.

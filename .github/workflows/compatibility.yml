@@ -67,6 +67,10 @@ jobs:
         run: php tools/doctor.php .compat/host
       - name: State, cache and wire codec regressions
         run: php tests/protocol.php .compat/host
+      - name: Custom entity properties, groups, events and wire format
+        run: php tests/entities.php .compat/host
+      - name: Custom entities on a real server across a restart
+        run: python3 tests/entity-server.py .compat/host
       - name: Inventory persistence across 16 fresh processes
         run: php tests/restarts.php .compat/host
       - name: Native chest and player data across server restarts

@@ -123,6 +123,9 @@ for offset,(key,label,category,description) in enumerate(extra_articles):pages.i
 # The dated version record stays in docs/ beside the other verification records; publish it unchanged.
 VERSION_RECORD='docs/bedrock-version-support.md'
 pages.insert(next(i for i,p in enumerate(pages) if p[0]=='protocol-updates')+1,('bedrock-versions','Bedrock version support','Server & compatibility','26.60 and 1.26.70 coverage, hashed block IDs, version gates and server-side equivalents.',(ROOT/VERSION_RECORD).read_text(encoding='utf-8')))
+# The entity guide lives in docs/ with the other library guides; publish it unchanged.
+ENTITY_GUIDE='docs/entities.md'
+pages.insert(next(i for i,p in enumerate(pages) if p[0]=='item-components')+1,('entities','Custom entities','Entities','Properties, components, groups, events, spawn eggs and persistence.',(ROOT/ENTITY_GUIDE).read_text(encoding='utf-8')))
 insert=next(i for i,p in enumerate(pages) if p[0]=='showcase')
 pages.insert(insert,('tools','Browser toolbox','Tools','Small local tools for authoring and reviewing Customies content.',TOOLS_LANDING))
 for offset,(key,(label,description,source)) in enumerate(TOOL_PAGES.items(),1):pages.insert(insert+offset,(key,label,'Tools',description,source))
@@ -156,7 +159,7 @@ def nav(current):
         if key.startswith(('block-component-','item-component-')) or scope_for(key)!=current_scope:continue
         parent_active=(key=='block-components' and current.startswith('block-component-')) or (key=='item-components' and current.startswith('item-component-'))
         buckets.setdefault(category,[]).append((key,label,key==current or parent_active))
-    order=['Start here','Understanding Customies','Build','Tutorials','Blocks','Items','Resources','Tools','Maintenance','Server & compatibility','Library'] if current_scope=='customies' else list(buckets)
+    order=['Start here','Understanding Customies','Build','Tutorials','Blocks','Items','Entities','Resources','Tools','Maintenance','Server & compatibility','Library'] if current_scope=='customies' else list(buckets)
     result=''
     for category in order:
         entries=buckets.get(category,[])

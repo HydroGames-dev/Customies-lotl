@@ -4,6 +4,50 @@ Version history for this repository's published documentation branch. Library,
 website and example-plugin changes are identified separately. A passing host test
 does not establish Bedrock client rendering or prediction compatibility.
 
+## 1.12.0 · Unreleased
+
+**Areas:** library, website, compatibility
+
+### Added
+
+- Custom entity definitions: typed properties, components, component groups and
+  events, registered with `EntityDefinition` through
+  `CustomiesEntityFactory::registerEntity()`. Extend `CustomiesLiving` or
+  `CustomiesEntity`, or use `CustomiesEntityTrait` in your own subclass. Entity
+  classes registered without a definition work as before.
+- Entity properties (`int`, `float`, `bool`, `enum`) with the game's limits:
+  32 per entity, 16 enum values, namespaced names. Client-synced properties are
+  sent with `SyncActorPropertyPacket` when a player joins, in `AddActorPacket` at
+  spawn, and as changes in `SetActorDataPacket`.
+- 21 behavior components (health, collision box, scale, physics, movement,
+  knockback resistance, attack, fire immunity, type family, loot, experience,
+  nameable, damage sensor, interact, timer, environment sensor, ageable, burns in
+  daylight, mob effect immunity, transient, instant despawn) and 27 dummy
+  components (`variant`, `mark_variant`, `skin_id`, colors and the `is_*`, `can_*`
+  and body rotation flags).
+- Component groups that follow the game's add, replace and remove rules, and
+  events with filters, group changes, property changes, triggers, sequences and
+  weighted random choices. Events can be cancelled with
+  `CustomiesEntityTriggerEvent`; `EntityFilter` provides common filter tests.
+- Spawn eggs: `setSpawnEgg()` registers `<entity id>_spawn_egg` in the creative
+  spawn-egg group, and pick-block returns it.
+- Saved entities keep their property values and active groups. After a definition
+  changes, unknown values are dropped, wrong types reset to the default and
+  numbers are clamped.
+- Custom entries in the actor identifier list now carry the vanilla fields and a
+  unique `rid`.
+- Entity guide (`docs/entities.md`), published in a new Entities section of the
+  site.
+
+### Verification
+
+- `tests/entities.php` checks property limits, definition validation, groups,
+  events, saving and loading, the three packets and registration.
+  `tests/entity-server.py` runs two server processes: it spawns entities, checks
+  timers, damage sensors, events, metadata and spawn eggs, then checks what loads
+  after the restart. Both pass on Axolotl 5.51.3, 5.51.4, 5.52.0 and the 1.26.70
+  build (protocol 2259). No Bedrock client was connected.
+
 ## 1.11.0 · 2026-12-03
 
 **Areas:** library, showcase, tools, website, compatibility

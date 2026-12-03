@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace customiesdevs\customies;
 
 use customiesdevs\customies\block\CustomiesBlockFactory;
+use customiesdevs\customies\entity\CustomiesEntityListener;
 use customiesdevs\customies\network\RuntimeCompatibility;
 use customiesdevs\customies\util\RegistrationGuard;
 use customiesdevs\customies\util\Diagnostics;
@@ -32,6 +33,7 @@ final class Customies extends PluginBase {
 			// register their custom blocks and entities in onEnable() before this is executed
 			CustomiesBlockFactory::getInstance()->addWorkerInitHook();
 			RegistrationGuard::freeze();
+			CustomiesEntityListener::register($this);
 			$report = Diagnostics::report();
 			$this->getLogger()->info("Registry ready: {$report['custom_blocks']} blocks, {$report['custom_item_entries']} item entries; identifiers {$report['identifier_fingerprint']}");
 		}), 0);
