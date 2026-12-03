@@ -10,13 +10,6 @@ use pocketmine\block\{BlockIdentifier, BlockTypeIds, BlockTypeInfo, BlockBreakIn
 use pocketmine\item\{Item, ItemIdentifier, ItemTypeIds};
 use pocketmine\nbt\tag\{CompoundTag, ListTag};
 
-final class ProbeBlock extends TraitBlock {
-	public function __construct(int $id){
-		$this->addTrait(PlacementDirectionTrait::cardinal());
-		parent::__construct(new BlockIdentifier($id), 'Restart probe', new BlockTypeInfo(BlockBreakInfo::instant()));
-	}
-}
-
 final class RestartProbe extends \pocketmine\plugin\PluginBase {
 	private int $cycle;
 	private \pocketmine\network\mcpe\protocol\ItemRegistryPacket $earlyRegistry;
@@ -86,9 +79,21 @@ final class RestartProbe extends \pocketmine\plugin\PluginBase {
 			$fingerprintFile = $this->getServer()->getDataPath() . '/restart-fingerprint.txt';
 			if($this->cycle > 0){ $this->verify(file_get_contents($fingerprintFile) === $report['identifier_fingerprint'], 'Identifier fingerprint ignores allocation/order changes'); }
 			file_put_contents($fingerprintFile, $report['identifier_fingerprint']);
-			file_put_contents($this->getServer()->getDataPath() . '/restart-cycle.json', json_encode($this->cycle + 1, JSON_THROW_ON_ERROR));
-			$this->getLogger()->info('RESTART PASS ' . $this->cycle . ': native chest/world, saved player NBT, registry and all Showcase definitions');
-			$this->getServer()->shutdown();
+			// Every async worker must translate the custom block to the main thread's network ID (offsets or hashes).
+			$pool = $this->getServer()->getAsyncPool();
+			$stateId = $this->getServer()->getWorldManager()->getDefaultWorld()->getBlockAt(1, 65, 1)->getStateId();
+			$expected = \pocketmine\network\mcpe\convert\TypeConverter::getInstance()->getBlockTranslator()->internalIdToNetworkId($stateId);
+			$hashed = \customiesdevs\customies\block\BlockPalette::usesHashedNetworkIds();
+			$pending = $pool->getSize();
+			for($worker = 0; $worker < $pool->getSize(); ++$worker){
+				$pool->submitTaskToWorker(new WorkerNetworkIdProbe($stateId, function(array $result) use (&$pending, $expected, $hashed): void {
+					$this->verify($result === [$expected, $hashed], "Async worker translates the custom block to $expected (" . ($hashed ? 'hashed' : 'offsets') . '), got ' . json_encode($result));
+					if(--$pending > 0){ return; }
+					file_put_contents($this->getServer()->getDataPath() . '/restart-cycle.json', json_encode($this->cycle + 1, JSON_THROW_ON_ERROR));
+					$this->getLogger()->info('RESTART PASS ' . $this->cycle . ': native chest/world, saved player NBT, registry, all Showcase definitions and ' . ($hashed ? 'hashed' : 'offset') . ' network IDs on every async worker');
+					$this->getServer()->shutdown();
+				}), $worker);
+			}
 		}), 5);
 	}
 }

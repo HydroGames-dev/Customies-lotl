@@ -27,9 +27,11 @@ jobs:
           - name: release-5.52.0
             host: f104ac07908c7a7b5e9d0b49dec25815b6e5c47e
             protocol: ''
+            hashed: true
           - name: stable-26.60
             host: 938ab537cad430ebfcaff0371297e39bc784b81c
             protocol: ''
+            hashed: true
           - name: protocol-master-26.60
             host: 7831952d6a970d1700ca82742ab2ac4dbe61ff80
             protocol: 'dev-master#64eae48f05b8d1e4d474ead89711600996f1c5af'
@@ -69,6 +71,9 @@ jobs:
         run: php tests/restarts.php .compat/host
       - name: Native chest and player data across server restarts
         run: python3 tests/restart-server.py .compat/host --cycles 3
+      - name: Server restarts with hashed block network IDs on every async worker
+        if: matrix.hashed
+        run: python3 tests/restart-server.py .compat/host --cycles 2 --hashed-ids
       - name: Mojang 26.60 components and command removal
         run: php tests/mc2660.php .compat/host
       - name: Bedrock version gates
