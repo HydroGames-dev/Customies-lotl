@@ -32,6 +32,11 @@ their own website page, so combining two of them conflicts in `CHANGELOG.md`,
 `README.md`, `website/build.py` and the CI workflow. Those conflicts are additive:
 keep both sides.
 
+Each branch has an example plugin under `examples/`: `CustomiesShowcase` (main code,
+on every branch), `CustomiesMultiVersion`, `CustomiesNetwork`, `CustomiesEntities`,
+`CustomiesRecipes` and `CustomiesPreview`. The website's Changelog wiki explains every
+change on every branch.
+
 ## Changes only on this branch
 
 ### Recipe helpers (`cc268ec`)
@@ -52,6 +57,29 @@ Recipe helpers for custom items, kept on their own branch.
 Tested on Axolotl 5.51.3, 5.51.4, 5.52.0 and `bedrock-1.26.70`, including a server
 restart with the recipe listener registered. No Bedrock client was connected; the
 recipe book and crafting at custom tables need a real client.
+
+### Example plugin: CustomiesRecipes (`63e4533`)
+
+`examples/CustomiesRecipes` (Moonstone Workshop) shows every recipe helper on this
+branch in one plugin, the way `CustomiesShowcase` shows the main library.
+
+| Change | Why |
+| --- | --- |
+| 16 items and 4 blocks with original textures, lore on each saying what it demonstrates | A complete plugin to copy from |
+| `RecipeBook.php`: 27 recipes in 19 calls. Shaped recipes with `Ingredient::tag()`, `anyMeta()` and a count-4 result; shapeless; stonecutter, cartography and smithing; all 5 furnace types; `brewingPotion()` for potion, splash and lingering, `brewingMix()` and `brewingContainer()` | Every recipe type the helpers support |
+| Two custom crafting tables: the Alchemy Bench (`recipes:alchemy`) and the Jeweller's Table (`recipes:jewellery` plus `crafting_table`), with recipes that work only at one of them | Shows the table tags and that crafting is refused elsewhere |
+| Driftwood Planks, tagged `minecraft:planks`, which vanilla planks recipes accept | Shows server-side item tags |
+| 13 recipe files: 8 load (one with comments, `minecraft:wool:4`, data -1 and 32767, two table tags) and 5 are skipped on purpose (smithing transform and trim, material reduction, an unknown add-on item, Molang data); the counts and reasons are logged | Shows the file rules and the skip report |
+| `tests/recipes.php` checks every example recipe with the host's crafting manager, the table rules and the crafting packet; `tests/server.py` starts a real server (offsets, and hashed IDs on 5.51.4 and 5.52.0); 3 CI steps | Proves the example works on each host |
+| **Fixed:** `Ingredient::item()` ignores NBT | A custom item whose constructor sets lore made the server refuse renamed stacks and stacks with older lore. The client matches by ID and data only |
+| **Fixed:** in recipe files `"id:32767"` and `"id:-1"` mean any data, like the `data` field | `:-1` skipped the recipe and `:32767` picked an arbitrary variant |
+| **Fixed:** data written in an identifier is range-checked (`wool:40000` was accepted); an unterminated `/*` comment error names the file | Clearer errors |
+
+Known limit, documented: any-data on items that the host splits by variant matches one
+variant only (any-data wool is white wool); use a tag for every variant.
+
+Tested on Axolotl 5.51.3, 5.51.4, 5.52.0 and `bedrock-1.26.70`. No Bedrock client was
+connected.
 
 ### Stray WaterdogPE jar removed
 
