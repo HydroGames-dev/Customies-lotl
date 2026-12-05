@@ -52,12 +52,14 @@ print(f'PASS: {len(documents)} pages, all internal links/anchors/resources, 140 
 showcase={'showcase','showcase-install','showcase-walkthroughs','structures','gallery','showcase-downloads','showcase-validation'}
 migration={'migration','migration-tool','migration-guide','migration-support'}
 wiki={path.stem for path in (OUT.parent/'wiki').glob('*.md')}
-for scope in ('customies','showcase','migration','wiki'):
+data_pages={path.stem for path in documents if 'data-scope="data"' in path.read_text(encoding='utf-8')}
+for scope in ('customies','showcase','migration','wiki','data'):
     records=json.loads((OUT/f'assets/search-{scope}.json').read_text(encoding='utf-8'))
     assert records and all(r['scope']==scope for r in records)
     assert all((r['url'].split('.html')[0] in showcase)==(scope=='showcase') for r in records)
     assert all((r['url'].split('.html')[0] in migration)==(scope=='migration') for r in records)
     assert all((r['url'].split('.html')[0] in wiki)==(scope=='wiki') for r in records)
+    assert all((r['url'].split('.html')[0] in data_pages)==(scope=='data') for r in records)
 # Changelog wiki: every page is published in its own section, reachable from the workspace tabs.
 assert {'wiki','wiki-tools','wiki-1-11','wiki-entities','wiki-recipes','wiki-proxy','wiki-multi-version','wiki-preview'}<=wiki
 for name in wiki:
@@ -120,3 +122,36 @@ for style in ('studio.css','authoring.css'):
 for name in ('migration-lib.js','migration-worker.js','migration.js','vendor/acorn.js','vendor/fflate.js','licenses/acorn.txt','licenses/fflate.txt','licenses/inter.txt','licenses/manrope.txt'):
     assert (OUT/'assets'/name).exists()
 print('PASS: independent Migration Lab, archive tool, changelog, palette controls, bundled parser/ZIP tools, fonts and licenses.')
+
+# Bedrock data: every snapshot committed in tools/fetch-data/mc-versions is published unchanged, indexed and browsable.
+REPO_ROOT=OUT.parents[1]
+committed=sorted(p for p in (REPO_ROOT/'tools/fetch-data/mc-versions').iterdir() if (p/'summary.json').is_file()) if (REPO_ROOT/'tools/fetch-data/mc-versions').is_dir() else []
+assert committed,'No snapshot in tools/fetch-data/mc-versions'
+assert {'bedrock-data','bedrock-data-explorer'}<=data_pages,'Bedrock data overview and explorer must be in the data section'
+explorer_page=(OUT/'bedrock-data-explorer.html').read_text(encoding='utf-8')
+assert 'data-bds-explorer' in explorer_page and 'assets/bds-data.js' in explorer_page and (OUT/'assets/bds-data.js').exists() and (OUT/'assets/bds-data.css').exists()
+for name in ('index','bedrock-data','changelog'):assert 'href="bedrock-data.html"' in (OUT/(name+'.html')).read_text(encoding='utf-8'),name+': no link to the Bedrock data section'
+versions=json.loads((OUT/'data/bds/versions.json').read_text(encoding='utf-8'))
+data_files=0
+for snapshot in committed:
+    published=OUT/'data/bds'/snapshot.name
+    for source in (p for p in snapshot.rglob('*') if p.is_file()):
+        target=published/source.relative_to(snapshot)
+        assert target.is_file(),'Snapshot file not published: '+str(source.relative_to(REPO_ROOT))
+        same=source.read_bytes()==target.read_bytes() if source.suffix=='.nbt' else source.read_bytes().replace(b'\r\n',b'\n')==target.read_bytes()
+        assert same,'Published snapshot file differs: '+str(source.relative_to(REPO_ROOT))
+        data_files+=1
+    summary=json.loads((snapshot/'summary.json').read_text(encoding='utf-8'))
+    index=json.loads((published/'explorer.json').read_text(encoding='utf-8'))
+    counts=summary['counts']
+    assert len(index['items'])==counts['items'] and sum(1 for i in index['items'] if i[4])==counts['items_with_data'],snapshot.name+': item index drift'
+    assert len(index['blocks'])==counts['blocks'] and len(index['entities'])>=counts['entities'] and len(index['packets'])==counts['packets'],snapshot.name+': explorer index drift'
+    for row in index['items']+index['blocks']:
+        file=row[4] if len(row)>5 else row[1]
+        if file:assert (published/'json'/(file+'.json')).is_file(),snapshot.name+': missing data file '+file
+    entry=next(v for v in versions if v['label']==snapshot.name)
+    assert entry['page'].removesuffix('.html') in data_pages,'No page for snapshot '+snapshot.name
+    assert f'<option value="{snapshot.name}">' in explorer_page,'Explorer cannot select snapshot '+snapshot.name
+records=json.loads((OUT/'assets/search-data.json').read_text(encoding='utf-8'))
+assert any('bedrock-data-explorer.html?' in r['url'] and 'minecraft:' in r['title'] for r in records),'Data search must find vanilla entries'
+print(f'PASS: Bedrock data section: {len(committed)} committed snapshot(s), {data_files} files published unchanged, explorer indexes match summary.json, {len(records)} search records.')

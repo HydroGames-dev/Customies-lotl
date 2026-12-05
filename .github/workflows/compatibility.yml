@@ -2,9 +2,9 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'tests/**', 'tools/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:

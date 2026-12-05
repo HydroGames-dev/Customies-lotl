@@ -7,6 +7,7 @@ from reference import detail,table_descriptions
 from migration_pages import PAGES as MIGRATION_PAGES
 from site_content import HOME
 from authoring_pages import PAGES as TOOL_PAGES,LANDING as TOOLS_LANDING
+import bds_data
 
 BASE=Path(__file__).resolve().parent
 ROOT=BASE.parent
@@ -18,6 +19,7 @@ LIBRARY_VERSION=re.search(r'^version:\s*(\S+)',(ROOT/'plugin.yml').read_text(enc
 parser=argparse.ArgumentParser()
 parser.add_argument('--output',type=Path,default=BASE/'dist')
 parser.add_argument('--downloads',type=Path)
+parser.add_argument('--bds-data',type=Path,action='append',default=[],help='extra folder of tools/fetch-data snapshots to publish, e.g. tools/fetch-data/data')
 args=parser.parse_args()
 OUT=args.output.resolve();OUT.mkdir(parents=True,exist_ok=True)
 (OUT/'assets').mkdir(exist_ok=True)
@@ -30,7 +32,16 @@ def section(*names):return '\n\n'.join(sections[n] for n in names)
 def plain(value):return html.unescape(re.sub('<[^>]+>',' ',value))
 def esc(value):return html.escape(str(value),quote=True)
 
+def repo_links(source):
+    """Point links to repository files, written relative to the root as in CHANGELOG.md, at GitHub."""
+    def fix(match):
+        target=match[2];path=target.split('#')[0]
+        if not path or re.match(r'[a-z]+:|/|\.\./',target) or path.endswith('.html') or not (ROOT/path).exists():return match[0]
+        return f'{match[1]}({REPO}/{"tree" if (ROOT/path).is_dir() else "blob"}/{REF}/{target})'
+    return re.sub(r'(\])\(([^)\s]+)\)',fix,source)
+
 def release_page(source):
+    source=repo_links(source)
     controls='''<div class="release-toolbar"><label>Area<select data-release-filter><option value="all">All changes</option><option value="library">Library</option><option value="tools">Tools</option><option value="website">Website</option><option value="compatibility">Compatibility</option><option value="showcase">Showcase</option></select></label><label>Find a change<input type="search" data-release-query placeholder="Try: collision, scripts, slabs"></label><p role="status" data-release-status></p></div>'''
     out='<p>Release changes, migration requirements and verification for this repository. The log is maintained in <a href="'+REPO+'/blob/'+REF+'/CHANGELOG.md">CHANGELOG.md</a>.</p>'+controls
     for part in re.split(r'(?=^## )',source,flags=re.M):
@@ -78,7 +89,10 @@ WIKI_GROUPS=[
  ('Reference',['wiki-tools']),
 ]
 WIKI_KEYS={key for _,keys in WIKI_GROUPS for key in keys}
-def scope_for(key):return 'migration' if key in MIGRATION_KEYS else 'showcase' if key in SHOWCASE_KEYS else 'wiki' if key in WIKI_KEYS else 'customies'
+# Bedrock data: snapshots written by tools/fetch-data. Committed ones live in tools/fetch-data/mc-versions.
+SNAPSHOTS=bds_data.find_snapshots(ROOT,[ROOT/'tools/fetch-data/mc-versions',*args.bds_data])
+DATA_KEYS={bds_data.OVERVIEW,bds_data.EXPLORER}|{s.key for s in SNAPSHOTS}
+def scope_for(key):return 'migration' if key in MIGRATION_KEYS else 'showcase' if key in SHOWCASE_KEYS else 'wiki' if key in WIKI_KEYS else 'data' if key in DATA_KEYS else 'customies'
 
 SHOWCASE_KEYS={'showcase','showcase-install','showcase-walkthroughs','structures','gallery','showcase-downloads','showcase-validation'}
 pages=[
@@ -150,7 +164,7 @@ BRANCHES=[
  ('claude/customies-bedrock-updates-38f3t5','`feat/block-traits-presets` (1.10.0)','Working branch of the 1.11.0 update','CHANGELOG.md'),
 ]
 def branch_page():
-    record=(ROOT/BRANCH_RECORD).read_text(encoding='utf-8')
+    record=repo_links((ROOT/BRANCH_RECORD).read_text(encoding='utf-8'))
     record=re.sub(r'\A# [^\n]*\n+(?:[^#\n][^\n]*\n)+\n','',record)
     rows=['| Branch | Built on | Adds | Guide | Change record |','| --- | --- | --- | --- | --- |']
     for branch,base,adds,guide in BRANCHES:
@@ -177,6 +191,10 @@ for category,keys in WIKI_GROUPS:
         title,description,source=wiki_page(key)
         pages.append((key,title,category,description,source))
 api=json.loads((BASE/'api-reference.json').read_text(encoding='utf-8'))
+DATA_PAGES,DATA_SEARCH=bds_data.build(SNAPSHOTS,api=api,repo=REPO,ref=REF,esc=esc)
+DATA_HTML={key:body for key,*_,body in DATA_PAGES if body is not None}
+DATA_SOURCES={s.key:s.repo_path for s in SNAPSHOTS}
+for key,title,category,description,source,_ in DATA_PAGES:pages.append((key,title,category,description,source))
 descriptions={kind:table_descriptions(section('Every '+kind+' component')) for kind in ('block','item')}
 api_fixture=(SHOW/'src/ComponentCatalog.php').read_text(encoding='utf-8')
 for kind in ('block','item'):
@@ -231,13 +249,13 @@ def layout(key,title,description,body):
     nxt=scope_keys[pos+1] if pos+1<len(scope_keys) else None
     pager=(f'<a href="{prev}.html"><small>Previous</small>{esc(PAGE_MAP[prev])}</a>' if prev else '<span></span>')+(f'<a href="{nxt}.html"><small>Next</small>{esc(PAGE_MAP[nxt])} →</a>' if nxt else '')
     dochead='' if key in ('index','showcase') else f'<header class="article-head"><p class="eyebrow">{brand.upper()} / {esc(title.upper())}</p><h1>{esc(title)}</h1><p class="lead">{meta}</p></header>'
-    source_path=("website/site_content.py" if key=="index" else "CHANGELOG.md" if key=="changelog" else "website/wiki/"+key+".md" if key in WIKI_KEYS else BRANCH_RECORD if key=="branches" else VERSION_RECORD if key=="bedrock-versions" else "website/migration_pages.py" if key in MIGRATION_KEYS else "website/authoring_pages.py" if key in TOOL_PAGES else "website/articles/"+key+".md" if (BASE/"articles"/(key+".md")).exists() else "examples/CustomiesShowcase/README.md" if demo else "website/core-guide.md")
-    tabs=''.join(f'<a href="{target}.html" {"aria-current=page" if active else ""}>{label}</a>' for target,label,active in [("index","Guide",scope=="customies" and key not in TOOL_PAGES and key not in ("tools","changelog")),("tools","Build tools",key in TOOL_PAGES or key=="tools"),("migration","Migration Lab",scope=="migration"),("changelog","Changelog",key=="changelog"),("wiki","Changelog wiki",scope=="wiki"),("showcase","Showcase",demo)])
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} · Customies</title><meta name="description" content="{meta}"><meta name="theme-color" content="#122a29"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><script src="assets/preferences.js"></script><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/studio.css"><script src="assets/studio.js" defer></script><script src="assets/app.js" defer></script><link rel="stylesheet" href="assets/authoring.css"><script src="assets/authoring-lib.js" defer></script><script src="assets/authoring.js" defer></script>{"<script src='assets/migration.js' defer></script>" if key=='migration-tool' else ''}</head>
+    source_path=((DATA_SOURCES.get(key) or "website/bds_data.py") if key in DATA_KEYS else "website/site_content.py" if key=="index" else "CHANGELOG.md" if key=="changelog" else "website/wiki/"+key+".md" if key in WIKI_KEYS else BRANCH_RECORD if key=="branches" else VERSION_RECORD if key=="bedrock-versions" else "website/migration_pages.py" if key in MIGRATION_KEYS else "website/authoring_pages.py" if key in TOOL_PAGES else "website/articles/"+key+".md" if (BASE/"articles"/(key+".md")).exists() else "examples/CustomiesShowcase/README.md" if demo else "website/core-guide.md")
+    tabs=''.join(f'<a href="{target}.html" {"aria-current=page" if active else ""}>{label}</a>' for target,label,active in [("index","Guide",scope=="customies" and key not in TOOL_PAGES and key not in ("tools","changelog")),("tools","Build tools",key in TOOL_PAGES or key=="tools"),("migration","Migration Lab",scope=="migration"),("changelog","Changelog",key=="changelog"),("wiki","Changelog wiki",scope=="wiki"),(bds_data.OVERVIEW,"Bedrock data",scope=="data"),("showcase","Showcase",demo)])
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} · Customies</title><meta name="description" content="{meta}"><meta name="theme-color" content="#122a29"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><script src="assets/preferences.js"></script><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/studio.css"><script src="assets/studio.js" defer></script><script src="assets/app.js" defer></script><link rel="stylesheet" href="assets/authoring.css"><script src="assets/authoring-lib.js" defer></script><script src="assets/authoring.js" defer></script>{"<script src='assets/migration.js' defer></script>" if key=='migration-tool' else ''}{"<link rel='stylesheet' href='assets/bds-data.css'>" if scope=='data' else ''}{"<script src='assets/bds-data.js' defer></script>" if key==bds_data.EXPLORER else ''}</head>
     <body data-page="{key}" data-scope="{scope}"><div id="reading-progress" aria-hidden="true"></div><a class="skip-link" href="#content">Skip to content</a>
     <header class="topbar"><a class="brand" href="{'showcase' if demo else 'index'}.html"><span class="brand-mark">C<span>◆</span></span><span>{brand}<small>{"EXAMPLE CONTENT PLUGIN" if demo else "GUIDE / WIKI / API"}</small></span></a><div class="top-actions"><span class="version">{version}</span><button id="reader-size" type="button" aria-label="Text size 100 percent; activate to change" title="Change reading text size">Aa</button><button id="theme-toggle" aria-label="Toggle dark theme" aria-pressed="false">◐</button><button class="search-trigger" type="button">Search docs <kbd>Ctrl K</kbd></button><a class="source-link" href="{REPO}/tree/{REF}">GitHub ↗</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu</button></div></header>
     <nav class="workspace-tabs" aria-label="Workspace"><div class="workspace-links">{tabs}</div><label class="palette-control"><span class="sr-only">Accent palette</span><select id="palette-select" aria-label="Accent palette"><option value="forest">Forest</option><option value="ocean">Ocean</option><option value="ember">Ember</option></select></label></nav>
-    <div class="site-shell"><aside class="sidebar" id="navigation"><nav class="section-switch" aria-label="Documentation section"><a href="index.html" {"aria-current=page" if scope=="customies" else ""}>Customies Guide</a><a href="showcase.html" {"aria-current=page" if demo else ""}>CustomiesShowcase</a><a href="migration.html" {"aria-current=page" if scope=="migration" else ""}>Migration Lab</a><a href="wiki.html" {"aria-current=page" if scope=="wiki" else ""}>Changelog wiki</a></nav><nav aria-label="Documentation">{sidebar}</nav><div class="sidebar-note"><span class="status-dot"></span> Built for Axolotl-PM<br><small>PHP behavior + Bedrock assets</small></div></aside>
+    <div class="site-shell"><aside class="sidebar" id="navigation"><nav class="section-switch" aria-label="Documentation section"><a href="index.html" {"aria-current=page" if scope=="customies" else ""}>Customies Guide</a><a href="showcase.html" {"aria-current=page" if demo else ""}>CustomiesShowcase</a><a href="migration.html" {"aria-current=page" if scope=="migration" else ""}>Migration Lab</a><a href="wiki.html" {"aria-current=page" if scope=="wiki" else ""}>Changelog wiki</a><a href="{bds_data.OVERVIEW}.html" {"aria-current=page" if scope=="data" else ""}>Bedrock data</a></nav><nav aria-label="Documentation">{sidebar}</nav><div class="sidebar-note"><span class="status-dot"></span> Built for Axolotl-PM<br><small>PHP behavior + Bedrock assets</small></div></aside>
     <main id="content" tabindex="-1"><div class="reading-layout"><article>{dochead}{body}<nav class="page-pager" aria-label="Page navigation">{pager}</nav><footer class="article-footer">HydroGames-dev / Customies-lotl · MIT · <a href="{REPO}/blob/{REF}/{source_path}">Section source ↗</a><br>Compatibility checks and known limits are recorded in the changelog. Verify client visuals and prediction in-game.</footer></article><aside class="on-this-page" aria-label="On this page"><p class="eyebrow">ON THIS PAGE</p>{toc}<a class="edit-link" href="{REPO}/tree/{REF}/website">Improve this site ↗</a></aside></div></main></div>
     <dialog id="search-dialog"><div class="dialog-head"><label for="site-search">Search {brand}</label><button data-close aria-label="Close search">✕</button></div><input id="site-search" type="search" placeholder="Search this section…" autocomplete="off"><p id="search-status" role="status">Type to find guides, components and examples.</p><div id="search-results"></div></dialog>
     <dialog id="model-dialog"><div class="dialog-head"><h2 id="model-title">Geometry preview</h2><button data-close aria-label="Close model preview">✕</button></div><div id="model-content"></div></dialog>
@@ -326,7 +344,7 @@ Minecraft versions; 1.26.52/1.26.60 have not been client-tested here.
 ''')
 
 for key,title,category,description,source in pages:
-    body=home if key=='index' else demo_home if key=='showcase' else gallery if key=='gallery' else downloadbody if key=='showcase-downloads' else render(source)
+    body=home if key=='index' else demo_home if key=='showcase' else gallery if key=='gallery' else downloadbody if key=='showcase-downloads' else DATA_HTML[key] if key in DATA_HTML else render(source)
     if key=='changelog':body=release_page(source)
     if key=='downloads' and args.downloads:body+='<p><a class="button primary" href="downloads/Customies-Axolotl.phar" download>Download Customies-Axolotl.phar ↓</a></p><p><a href="'+REPO+'/tree/'+REF+'/src">Library source ↗</a></p>'
     if key=='structures':body=viewer('prism_cottage')+body+'<h2 id="more-structures">Explore the larger prefabs</h2>'+viewer('market_hall')+viewer('grand_gateway')
@@ -353,14 +371,17 @@ for key,title,category,description,source in pages:
     search.append({'title':title,'url':key+'.html','text':re.sub(r'\s+',' ',plain(body))[:22000]})
     for anchor,label in re.findall(r'<h[23] id="([^"]+)">(.*?)</h[23]>',body):search.append({'title':title+' / '+plain(label),'url':key+'.html#'+anchor,'text':plain(label)})
 
+search+=DATA_SEARCH
 for record in search:record['scope']=scope_for(record['url'].split('.html')[0])
-for scope in ('customies','showcase','migration','wiki'):
+for scope in ('customies','showcase','migration','wiki','data'):
     (OUT/f'assets/search-{scope}.json').write_text(json.dumps([r for r in search if r['scope']==scope],ensure_ascii=False),encoding='utf-8')
 (OUT/'assets/search.json').write_text(json.dumps(search,ensure_ascii=False),encoding='utf-8')
 from pygments.formatters import HtmlFormatter
 (OUT/'assets/syntax.css').write_text(HtmlFormatter(style='solarized-dark').get_style_defs('.codehilite'),encoding='utf-8')
 shutil.copy2(BASE/'api-reference.json',OUT/'assets/wrapper-api.json')
-for name in ['style.css','app.js','favicon.svg','authoring-lib.js','authoring.js','authoring.css','shape-fixtures.json','studio.css','studio.js','preferences.js','migration-lib.js','migration.js','migration-worker.js']:shutil.copy2(BASE/name,OUT/'assets'/name)
+for name in ['style.css','app.js','favicon.svg','authoring-lib.js','authoring.js','authoring.css','shape-fixtures.json','studio.css','studio.js','preferences.js','migration-lib.js','migration.js','migration-worker.js','bds-data.js','bds-data.css']:shutil.copy2(BASE/name,OUT/'assets'/name)
+# Snapshot files are copied unchanged, with an explorer.json index for each.
+bds_data.publish(SNAPSHOTS,OUT,REPO,REF)
 # Pinned npm dependencies are copied to the static output; there are no runtime CDNs.
 for target,source in [('vendor/acorn.js','acorn/dist/acorn.js'),('vendor/fflate.js','fflate/umd/index.js'),('fonts/inter-latin.woff2','@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'),('fonts/manrope-latin.woff2','@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'),('licenses/acorn.txt','acorn/LICENSE'),('licenses/fflate.txt','fflate/LICENSE'),('licenses/inter.txt','@fontsource-variable/inter/LICENSE'),('licenses/manrope.txt','@fontsource-variable/manrope/LICENSE')]:
     original=BASE/'node_modules'/source
@@ -374,6 +395,6 @@ shutil.copy2(ROOT/'.compat/migration-test.mcaddon',OUT/'assets/examples/migratio
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://hydrogames-dev.github.io/Customies-lotl/{key}.html</loc></url>' for key in PAGE_MAP)+'</urlset>')
 # Keep the static snapshot byte-consistent across Windows and Linux checkouts.
 for path in OUT.rglob('*'):
-    if path.is_file() and path.suffix in ('.html','.json','.css','.js','.svg','.xml','.txt'):
+    if path.is_file() and path.suffix in ('.html','.json','.css','.js','.svg','.xml','.txt','.snbt'):
         data=path.read_bytes();path.write_bytes(data.replace(b'\r\n',b'\n'))
-print(f'Built {len(pages)} documentation pages, {len(catalog)} gallery specimens, {len(flipbooks)} animated materials and {len(models)} interactive models -> {OUT}')
+print(f'Built {len(pages)} documentation pages, {len(catalog)} gallery specimens, {len(flipbooks)} animated materials, {len(models)} interactive models and {len(SNAPSHOTS)} Bedrock data snapshot{"" if len(SNAPSHOTS)==1 else "s"} ({", ".join(s.label for s in SNAPSHOTS) or "none"}) -> {OUT}')
