@@ -1,0 +1,20 @@
+// entity properties of minecraft:copper_golem · from BDS 1.26.66.1
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      enum: ["none", "take", "take_fail", "put", "put_fail"], // List<String>
+      name: "minecraft:chest_interaction", // String
+      type: 3 // Int
+    },
+    { // Compound
+      name: "minecraft:has_flower", // String
+      type: 2 // Int
+    },
+    { // Compound
+      enum: ["unoxidized", "exposed", "weathered", "oxidized"], // List<String>
+      name: "minecraft:oxidation_level", // String
+      type: 3 // Int
+    }
+  ],
+  type: "minecraft:copper_golem" // String
+}

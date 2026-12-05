@@ -1,0 +1,10 @@
+// entity properties of minecraft:happy_ghast · from BDS 1.26.66.1
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      name: "minecraft:can_move", // String
+      type: 2 // Int
+    }
+  ],
+  type: "minecraft:happy_ghast" // String
+}

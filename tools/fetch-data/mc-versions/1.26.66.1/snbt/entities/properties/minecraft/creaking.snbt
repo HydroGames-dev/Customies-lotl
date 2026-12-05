@@ -1,0 +1,23 @@
+// entity properties of minecraft:creaking · from BDS 1.26.66.1
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      enum: [ // List<String>
+        "neutral",
+        "hostile_observed",
+        "hostile_unobserved",
+        "twitching",
+        "crumbling"
+      ],
+      name: "minecraft:creaking_state", // String
+      type: 3 // Int
+    },
+    { // Compound
+      max: 6, // Int
+      min: 0, // Int
+      name: "minecraft:creaking_swaying_ticks", // String
+      type: 0 // Int
+    }
+  ],
+  type: "minecraft:creaking" // String
+}

@@ -1,0 +1,23 @@
+{
+  "properties": [
+    {
+      "enum": [
+        "temperate",
+        "warm",
+        "cold"
+      ],
+      "name": "minecraft:climate_variant",
+      "type": 3
+    },
+    {
+      "enum": [
+        "default",
+        "big",
+        "mini"
+      ],
+      "name": "minecraft:sound_variant",
+      "type": 3
+    }
+  ],
+  "type": "minecraft:pig"
+}

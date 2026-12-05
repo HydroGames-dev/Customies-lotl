@@ -1,0 +1,403 @@
+// block minecraft:shelf_mushroom · from BDS 1.26.66.1
+{ // Compound
+  components: { // Compound
+    "minecraft:collision_box": { // Compound
+      boxes: [ // List<Compound>
+        { // Compound
+          maxX: 13.0f, // Float
+          maxY: 11.0f, // Float
+          maxZ: 16.0f, // Float
+          minX: 3.0f, // Float
+          minY: 4.0f, // Float
+          minZ: 9.0f // Float
+        }
+      ],
+      enabled: 1b // Byte
+    },
+    "minecraft:connection_rule": { // Compound
+      accepts_connections_from: "none", // String
+      enabled_directions: ["south", "north", "east", "west"] // List<String>
+    },
+    "minecraft:destructible_by_mining": { // Compound
+      value: 0.0f // Float
+    },
+    "minecraft:destruction_particles": { // Compound
+      particle_count: 48, // Int
+      texture: "shelf_mushroom_particle", // String
+      tint_method: "none" // String
+    },
+    "minecraft:geometry": { // Compound
+      bone_visibility: {}, // Compound
+      culling: "minecraft:culling.shelf_mushroom_small", // String
+      culling_layer: "minecraft:culling_layer.undefined", // String
+      culling_shape: "", // String
+      identifier: "minecraft:geometry.shelf_mushroom_small", // String
+      ignoreGeometryForIsSolid: 0b, // Byte
+      isV1Fullblock: 0b, // Byte
+      needsLegacyTopRotation: 0b, // Byte
+      useBlockTypeLightAbsorption: 0b, // Byte
+      uv_lock: 0b // Byte
+    },
+    "minecraft:liquid_detection": { // Compound
+      detectionRules: [ // List<Compound>
+        { // Compound
+          canContainLiquid: 0b, // Byte
+          liquidType: "water", // String
+          onLiquidTouches: "popped", // String
+          stopsLiquidFromDirection: 0b, // Byte
+          use_liquid_clipping: 0b // Byte
+        }
+      ]
+    },
+    "minecraft:material_instances": { // Compound
+      mappings: {}, // Compound
+      materials: { // Compound
+        small: { // Compound
+          ambient_occlusion: 0.0f, // Float
+          packed_bools: 5b, // Byte
+          render_method: "alpha_test_single_sided", // String
+          texture: "shelf_mushroom_small", // String
+          tint_method: "none" // String
+        }
+      }
+    },
+    "minecraft:precipitation_interactions": { // Compound
+      precipitation_behavior: "none" // String
+    },
+    "minecraft:selection_box": { // Compound
+      enabled: 1b, // Byte
+      origin: [-5.0f, 8.0f, 1.0f], // List<Float>
+      size: [10.0f, 3.0f, 7.0f] // List<Float>
+    }
+  },
+  menu_category: { // Compound
+    category: "nature", // String
+    group: "", // String
+    is_hidden_in_commands: 0b // Byte
+  },
+  molangVersion: 13, // Int
+  permutations: [ // List<Compound>
+    { // Compound
+      components: { // Compound
+        "minecraft:transformation": { // Compound
+          RX: 0, // Int
+          RXP: 0.0f, // Float
+          RY: 2, // Int
+          RYP: 0.0f, // Float
+          RZ: 0, // Int
+          RZP: 0.0f, // Float
+          SX: 1.0f, // Float
+          SXP: 0.0f, // Float
+          SY: 1.0f, // Float
+          SYP: 0.0f, // Float
+          SZ: 1.0f, // Float
+          SZP: 0.0f, // Float
+          TX: 0.0f, // Float
+          TY: 0.0f, // Float
+          TZ: 0.0f, // Float
+          hasJsonVersionBeforeValidation: 0b // Byte
+        }
+      },
+      condition: "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'south'" // String
+    },
+    { // Compound
+      components: { // Compound
+        "minecraft:transformation": { // Compound
+          RX: 0, // Int
+          RXP: 0.0f, // Float
+          RY: 1, // Int
+          RYP: 0.0f, // Float
+          RZ: 0, // Int
+          RZP: 0.0f, // Float
+          SX: 1.0f, // Float
+          SXP: 0.0f, // Float
+          SY: 1.0f, // Float
+          SYP: 0.0f, // Float
+          SZ: 1.0f, // Float
+          SZP: 0.0f, // Float
+          TX: 0.0f, // Float
+          TY: 0.0f, // Float
+          TZ: 0.0f, // Float
+          hasJsonVersionBeforeValidation: 0b // Byte
+        }
+      },
+      condition: "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'west'" // String
+    },
+    { // Compound
+      components: { // Compound
+        "minecraft:transformation": { // Compound
+          RX: 0, // Int
+          RXP: 0.0f, // Float
+          RY: 3, // Int
+          RYP: 0.0f, // Float
+          RZ: 0, // Int
+          RZP: 0.0f, // Float
+          SX: 1.0f, // Float
+          SXP: 0.0f, // Float
+          SY: 1.0f, // Float
+          SYP: 0.0f, // Float
+          SZ: 1.0f, // Float
+          SZP: 0.0f, // Float
+          TX: 0.0f, // Float
+          TY: 0.0f, // Float
+          TZ: 0.0f, // Float
+          hasJsonVersionBeforeValidation: 0b // Byte
+        }
+      },
+      condition: "query.block_state('growth') == 0 && query.block_state('minecraft:cardinal_direction') == 'east'" // String
+    },
+    { // Compound
+      components: { // Compound
+        "minecraft:collision_box": { // Compound
+          boxes: [ // List<Compound>
+            { // Compound
+              maxX: 15.0f, // Float
+              maxY: 11.0f, // Float
+              maxZ: 16.0f, // Float
+              minX: 1.0f, // Float
+              minY: 4.0f, // Float
+              minZ: 6.0f // Float
+            }
+          ],
+          enabled: 1b // Byte
+        },
+        "minecraft:geometry": { // Compound
+          bone_visibility: {}, // Compound
+          culling: "minecraft:culling.shelf_mushroom_large", // String
+          culling_layer: "minecraft:culling_layer.undefined", // String
+          culling_shape: "", // String
+          identifier: "minecraft:geometry.shelf_mushroom_large", // String
+          ignoreGeometryForIsSolid: 0b, // Byte
+          isV1Fullblock: 0b, // Byte
+          needsLegacyTopRotation: 0b, // Byte
+          useBlockTypeLightAbsorption: 0b, // Byte
+          uv_lock: 0b // Byte
+        },
+        "minecraft:material_instances": { // Compound
+          mappings: {}, // Compound
+          materials: { // Compound
+            large: { // Compound
+              ambient_occlusion: 0.0f, // Float
+              packed_bools: 5b, // Byte
+              render_method: "alpha_test_single_sided", // String
+              texture: "shelf_mushroom_large", // String
+              tint_method: "none" // String
+            }
+          }
+        },
+        "minecraft:selection_box": { // Compound
+          enabled: 1b, // Byte
+          origin: [-7.0f, 6.0f, -2.0f], // List<Float>
+          size: [14.0f, 5.0f, 10.0f] // List<Float>
+        }
+      },
+      condition: "query.block_state('growth') == 1 && query.block_state('minecraft:cardinal_direction') == 'north'" // String
+    },
+    { // Compound
+      components: { // Compound
+        "minecraft:collision_box": { // Compound
+          boxes: [ // List<Compound>
+            { // Compound
+              maxX: 15.0f, // Float
+              maxY: 11.0f, // Float
+              maxZ: 16.0f, // Float
+              minX: 1.0f, // Float
+              minY: 4.0f, // Float
+              minZ: 6.0f // Float
+            }
+          ],
+          enabled: 1b // Byte
+        },
+        "minecraft:geometry": { // Compound
+          bone_visibility: {}, // Compound
+          culling: "minecraft:culling.shelf_mushroom_large", // String
+          culling_layer: "minecraft:culling_layer.undefined", // String
+          culling_shape: "", // String
+          identifier: "minecraft:geometry.shelf_mushroom_large", // String
+          ignoreGeometryForIsSolid: 0b, // Byte
+          isV1Fullblock: 0b, // Byte
+          needsLegacyTopRotation: 0b, // Byte
+          useBlockTypeLightAbsorption: 0b, // Byte
+          uv_lock: 0b // Byte
+        },
+        "minecraft:material_instances": { // Compound
+          mappings: {}, // Compound
+          materials: { // Compound
+            large: { // Compound
+              ambient_occlusion: 0.0f, // Float
+              packed_bools: 5b, // Byte
+              render_method: "alpha_test_single_sided", // String
+              texture: "shelf_mushroom_large", // String
+              tint_method: "none" // String
+            }
+          }
+        },
+        "minecraft:selection_box": { // Compound
+          enabled: 1b, // Byte
+          origin: [-7.0f, 6.0f, -2.0f], // List<Float>
+          size: [14.0f, 5.0f, 10.0f] // List<Float>
+        },
+        "minecraft:transformation": { // Compound
+          RX: 0, // Int
+          RXP: 0.0f, // Float
+          RY: 2, // Int
+          RYP: 0.0f, // Float
+          RZ: 0, // Int
+          RZP: 0.0f, // Float
+          SX: 1.0f, // Float
+          SXP: 0.0f, // Float
+          SY: 1.0f, // Float
+          SYP: 0.0f, // Float
+          SZ: 1.0f, // Float
+          SZP: 0.0f, // Float
+          TX: 0.0f, // Float
+          TY: 0.0f, // Float
+          TZ: 0.0f, // Float
+          hasJsonVersionBeforeValidation: 0b // Byte
+        }
+      },
+      condition: "query.block_state('growth') == 1 && query.block_state('minecraft:cardinal_direction') == 'south'" // String
+    },
+    { // Compound
+      components: { // Compound
+        "minecraft:collision_box": { // Compound
+          boxes: [ // List<Compound>
+            { // Compound
+              maxX: 15.0f, // Float
+              maxY: 11.0f, // Float
+              maxZ: 16.0f, // Float
+              minX: 1.0f, // Float
+              minY: 4.0f, // Float
+              minZ: 6.0f // Float
+            }
+          ],
+          enabled: 1b // Byte
+        },
+        "minecraft:geometry": { // Compound
+          bone_visibility: {}, // Compound
+          culling: "minecraft:culling.shelf_mushroom_large", // String
+          culling_layer: "minecraft:culling_layer.undefined", // String
+          culling_shape: "", // String
+          identifier: "minecraft:geometry.shelf_mushroom_large", // String
+          ignoreGeometryForIsSolid: 0b, // Byte
+          isV1Fullblock: 0b, // Byte
+          needsLegacyTopRotation: 0b, // Byte
+          useBlockTypeLightAbsorption: 0b, // Byte
+          uv_lock: 0b // Byte
+        },
+        "minecraft:material_instances": { // Compound
+          mappings: {}, // Compound
+          materials: { // Compound
+            large: { // Compound
+              ambient_occlusion: 0.0f, // Float
+              packed_bools: 5b, // Byte
+              render_method: "alpha_test_single_sided", // String
+              texture: "shelf_mushroom_large", // String
+              tint_method: "none" // String
+            }
+          }
+        },
+        "minecraft:selection_box": { // Compound
+          enabled: 1b, // Byte
+          origin: [-7.0f, 6.0f, -2.0f], // List<Float>
+          size: [14.0f, 5.0f, 10.0f] // List<Float>
+        },
+        "minecraft:transformation": { // Compound
+          RX: 0, // Int
+          RXP: 0.0f, // Float
+          RY: 1, // Int
+          RYP: 0.0f, // Float
+          RZ: 0, // Int
+          RZP: 0.0f, // Float
+          SX: 1.0f, // Float
+          SXP: 0.0f, // Float
+          SY: 1.0f, // Float
+          SYP: 0.0f, // Float
+          SZ: 1.0f, // Float
+          SZP: 0.0f, // Float
+          TX: 0.0f, // Float
+          TY: 0.0f, // Float
+          TZ: 0.0f, // Float
+          hasJsonVersionBeforeValidation: 0b // Byte
+        }
+      },
+      condition: "query.block_state('growth') == 1 && query.block_state('minecraft:cardinal_direction') == 'west'" // String
+    },
+    { // Compound
+      components: { // Compound
+        "minecraft:collision_box": { // Compound
+          boxes: [ // List<Compound>
+            { // Compound
+              maxX: 15.0f, // Float
+              maxY: 11.0f, // Float
+              maxZ: 16.0f, // Float
+              minX: 1.0f, // Float
+              minY: 4.0f, // Float
+              minZ: 6.0f // Float
+            }
+          ],
+          enabled: 1b // Byte
+        },
+        "minecraft:geometry": { // Compound
+          bone_visibility: {}, // Compound
+          culling: "minecraft:culling.shelf_mushroom_large", // String
+          culling_layer: "minecraft:culling_layer.undefined", // String
+          culling_shape: "", // String
+          identifier: "minecraft:geometry.shelf_mushroom_large", // String
+          ignoreGeometryForIsSolid: 0b, // Byte
+          isV1Fullblock: 0b, // Byte
+          needsLegacyTopRotation: 0b, // Byte
+          useBlockTypeLightAbsorption: 0b, // Byte
+          uv_lock: 0b // Byte
+        },
+        "minecraft:material_instances": { // Compound
+          mappings: {}, // Compound
+          materials: { // Compound
+            large: { // Compound
+              ambient_occlusion: 0.0f, // Float
+              packed_bools: 5b, // Byte
+              render_method: "alpha_test_single_sided", // String
+              texture: "shelf_mushroom_large", // String
+              tint_method: "none" // String
+            }
+          }
+        },
+        "minecraft:selection_box": { // Compound
+          enabled: 1b, // Byte
+          origin: [-7.0f, 6.0f, -2.0f], // List<Float>
+          size: [14.0f, 5.0f, 10.0f] // List<Float>
+        },
+        "minecraft:transformation": { // Compound
+          RX: 0, // Int
+          RXP: 0.0f, // Float
+          RY: 3, // Int
+          RYP: 0.0f, // Float
+          RZ: 0, // Int
+          RZP: 0.0f, // Float
+          SX: 1.0f, // Float
+          SXP: 0.0f, // Float
+          SY: 1.0f, // Float
+          SYP: 0.0f, // Float
+          SZ: 1.0f, // Float
+          SZP: 0.0f, // Float
+          TX: 0.0f, // Float
+          TY: 0.0f, // Float
+          TZ: 0.0f, // Float
+          hasJsonVersionBeforeValidation: 0b // Byte
+        }
+      },
+      condition: "query.block_state('growth') == 1 && query.block_state('minecraft:cardinal_direction') == 'east'" // String
+    }
+  ],
+  vanilla_block_data: { // Compound
+    block_archetype: { // Compound
+      bounciness: 0.75f, // Float
+      fall_damage_multiplier: 0.5f, // Float
+      is_bonemealable: 1b, // Byte
+      size_count: 2, // Int
+      type: "wall_foliage_block" // String
+    },
+    block_id: 1452, // Int
+    material: "solid_plant" // String
+  }
+}

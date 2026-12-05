@@ -1,0 +1,16 @@
+// entity properties of minecraft:pig · from BDS 1.26.66.1
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      enum: ["temperate", "warm", "cold"], // List<String>
+      name: "minecraft:climate_variant", // String
+      type: 3 // Int
+    },
+    { // Compound
+      enum: ["default", "big", "mini"], // List<String>
+      name: "minecraft:sound_variant", // String
+      type: 3 // Int
+    }
+  ],
+  type: "minecraft:pig" // String
+}

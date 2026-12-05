@@ -1,0 +1,18 @@
+{
+  "properties": [
+    {
+      "enum": [
+        "default",
+        "big",
+        "cute",
+        "grumpy",
+        "mad",
+        "puglin",
+        "sad"
+      ],
+      "name": "minecraft:sound_variant",
+      "type": 3
+    }
+  ],
+  "type": "minecraft:wolf"
+}

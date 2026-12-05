@@ -1,0 +1,9 @@
+{
+  "properties": [
+    {
+      "name": "minecraft:can_move",
+      "type": 2
+    }
+  ],
+  "type": "minecraft:happy_ghast"
+}

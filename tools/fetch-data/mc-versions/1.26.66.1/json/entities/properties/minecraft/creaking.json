@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "enum": [
+        "neutral",
+        "hostile_observed",
+        "hostile_unobserved",
+        "twitching",
+        "crumbling"
+      ],
+      "name": "minecraft:creaking_state",
+      "type": 3
+    },
+    {
+      "max": 6,
+      "min": 0,
+      "name": "minecraft:creaking_swaying_ticks",
+      "type": 0
+    }
+  ],
+  "type": "minecraft:creaking"
+}

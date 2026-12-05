@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "enum": [
+        "temperate",
+        "warm",
+        "cold"
+      ],
+      "name": "minecraft:climate_variant",
+      "type": 3
+    },
+    {
+      "enum": [
+        "default",
+        "moody"
+      ],
+      "name": "minecraft:sound_variant",
+      "type": 3
+    }
+  ],
+  "type": "minecraft:cow"
+}

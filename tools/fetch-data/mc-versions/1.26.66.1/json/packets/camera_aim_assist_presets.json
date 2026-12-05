@@ -1,0 +1,147 @@
+{
+  "Categories": [
+    {
+      "Name": "minecraft:bucket",
+      "Priorities": {
+        "Entities": [],
+        "Blocks": [
+          {
+            "Identifier": "minecraft:cauldron",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:lava",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:water",
+            "Priority": 60
+          }
+        ],
+        "BlockTags": [],
+        "EntityTypeFamilies": [],
+        "EntityDefault": {},
+        "BlockDefault": {}
+      }
+    },
+    {
+      "Name": "minecraft:empty_hand",
+      "Priorities": {
+        "Entities": [],
+        "Blocks": [
+          {
+            "Identifier": "minecraft:oak_log",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:cherry_log",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:birch_log",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:spruce_log",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:acacia_log",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:jungle_log",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:dark_oak_log",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:mangrove_log",
+            "Priority": 60
+          }
+        ],
+        "BlockTags": [],
+        "EntityTypeFamilies": [],
+        "EntityDefault": {},
+        "BlockDefault": {}
+      }
+    },
+    {
+      "Name": "minecraft:default",
+      "Priorities": {
+        "Entities": [],
+        "Blocks": [
+          {
+            "Identifier": "minecraft:lever",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:oak_button",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:birch_button",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:spruce_button",
+            "Priority": 60
+          },
+          {
+            "Identifier": "minecraft:dark_oak_button",
+            "Priority": 60
+          }
+        ],
+        "BlockTags": [],
+        "EntityTypeFamilies": [],
+        "EntityDefault": {},
+        "BlockDefault": {}
+      }
+    }
+  ],
+  "Presets": [
+    {
+      "Identifier": "minecraft:aim_assist_default",
+      "BlockExclusions": [
+        "minecraft:bedrock"
+      ],
+      "EntityExclusions": [
+        "minecraft:arrow"
+      ],
+      "BlockTagExclusions": [],
+      "EntityTypeFamilyExclusions": [],
+      "LiquidTargets": [
+        "minecraft:bucket",
+        "minecraft:oak_boat",
+        "minecraft:birch_boat",
+        "minecraft:spruce_boat",
+        "minecraft:jungle_boat",
+        "minecraft:acacia_boat",
+        "minecraft:dark_oak_boat",
+        "minecraft:mangrove_boat",
+        "minecraft:cherry_boat",
+        "minecraft:bamboo_raft",
+        "minecraft:oak_chest_boat",
+        "minecraft:birch_chest_boat",
+        "minecraft:spruce_chest_boat",
+        "minecraft:jungle_chest_boat",
+        "minecraft:acacia_chest_boat",
+        "minecraft:dark_oak_chest_boat",
+        "minecraft:mangrove_chest_boat",
+        "minecraft:cherry_chest_boat",
+        "minecraft:bamboo_chest_raft"
+      ],
+      "ItemSettings": [
+        {
+          "Item": "minecraft:bucket",
+          "Category": "minecraft:bucket"
+        }
+      ],
+      "DefaultItemSettings": {},
+      "HandSettings": {}
+    }
+  ],
+  "Operation": 1
+}

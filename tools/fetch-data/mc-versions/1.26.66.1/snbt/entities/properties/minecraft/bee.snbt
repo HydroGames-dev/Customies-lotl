@@ -1,0 +1,10 @@
+// entity properties of minecraft:bee · from BDS 1.26.66.1
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      name: "minecraft:has_nectar", // String
+      type: 2 // Int
+    }
+  ],
+  type: "minecraft:bee" // String
+}

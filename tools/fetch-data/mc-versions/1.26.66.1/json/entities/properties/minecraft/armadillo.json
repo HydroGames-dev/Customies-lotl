@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "enum": [
+        "unrolled",
+        "rolled_up",
+        "rolled_up_peeking",
+        "rolled_up_relaxing",
+        "rolled_up_unrolling"
+      ],
+      "name": "minecraft:armadillo_state",
+      "type": 3
+    }
+  ],
+  "type": "minecraft:armadillo"
+}

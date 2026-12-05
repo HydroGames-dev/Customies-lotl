@@ -1,0 +1,11 @@
+// entity properties of minecraft:zombie_nautilus · from BDS 1.26.66.1
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      enum: ["default", "coral"], // List<String>
+      name: "minecraft:variant", // String
+      type: 3 // Int
+    }
+  ],
+  type: "minecraft:zombie_nautilus" // String
+}

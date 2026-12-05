@@ -1,0 +1,14 @@
+{
+  "properties": [
+    {
+      "enum": [
+        "temperate",
+        "warm",
+        "cold"
+      ],
+      "name": "minecraft:climate_variant",
+      "type": 3
+    }
+  ],
+  "type": "minecraft:egg"
+}

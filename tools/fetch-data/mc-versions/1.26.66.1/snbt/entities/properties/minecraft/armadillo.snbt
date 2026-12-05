@@ -1,0 +1,17 @@
+// entity properties of minecraft:armadillo · from BDS 1.26.66.1
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      enum: [ // List<String>
+        "unrolled",
+        "rolled_up",
+        "rolled_up_peeking",
+        "rolled_up_relaxing",
+        "rolled_up_unrolling"
+      ],
+      name: "minecraft:armadillo_state", // String
+      type: 3 // Int
+    }
+  ],
+  type: "minecraft:armadillo" // String
+}

@@ -1,0 +1,133 @@
+{
+  "Patterns": [
+    {
+      "ItemName": "minecraft:ward_armor_trim_smithing_template",
+      "PatternID": "ward"
+    },
+    {
+      "ItemName": "minecraft:sentry_armor_trim_smithing_template",
+      "PatternID": "sentry"
+    },
+    {
+      "ItemName": "minecraft:snout_armor_trim_smithing_template",
+      "PatternID": "snout"
+    },
+    {
+      "ItemName": "minecraft:dune_armor_trim_smithing_template",
+      "PatternID": "dune"
+    },
+    {
+      "ItemName": "minecraft:spire_armor_trim_smithing_template",
+      "PatternID": "spire"
+    },
+    {
+      "ItemName": "minecraft:tide_armor_trim_smithing_template",
+      "PatternID": "tide"
+    },
+    {
+      "ItemName": "minecraft:wild_armor_trim_smithing_template",
+      "PatternID": "wild"
+    },
+    {
+      "ItemName": "minecraft:rib_armor_trim_smithing_template",
+      "PatternID": "rib"
+    },
+    {
+      "ItemName": "minecraft:coast_armor_trim_smithing_template",
+      "PatternID": "coast"
+    },
+    {
+      "ItemName": "minecraft:shaper_armor_trim_smithing_template",
+      "PatternID": "shaper"
+    },
+    {
+      "ItemName": "minecraft:eye_armor_trim_smithing_template",
+      "PatternID": "eye"
+    },
+    {
+      "ItemName": "minecraft:vex_armor_trim_smithing_template",
+      "PatternID": "vex"
+    },
+    {
+      "ItemName": "minecraft:silence_armor_trim_smithing_template",
+      "PatternID": "silence"
+    },
+    {
+      "ItemName": "minecraft:wayfinder_armor_trim_smithing_template",
+      "PatternID": "wayfinder"
+    },
+    {
+      "ItemName": "minecraft:raiser_armor_trim_smithing_template",
+      "PatternID": "raiser"
+    },
+    {
+      "ItemName": "minecraft:host_armor_trim_smithing_template",
+      "PatternID": "host"
+    },
+    {
+      "ItemName": "minecraft:flow_armor_trim_smithing_template",
+      "PatternID": "flow"
+    },
+    {
+      "ItemName": "minecraft:bolt_armor_trim_smithing_template",
+      "PatternID": "bolt"
+    }
+  ],
+  "Materials": [
+    {
+      "MaterialID": "quartz",
+      "Colour": "§h",
+      "ItemName": "minecraft:quartz"
+    },
+    {
+      "MaterialID": "iron",
+      "Colour": "§i",
+      "ItemName": "minecraft:iron_ingot"
+    },
+    {
+      "MaterialID": "netherite",
+      "Colour": "§j",
+      "ItemName": "minecraft:netherite_ingot"
+    },
+    {
+      "MaterialID": "redstone",
+      "Colour": "§m",
+      "ItemName": "minecraft:redstone"
+    },
+    {
+      "MaterialID": "copper",
+      "Colour": "§n",
+      "ItemName": "minecraft:copper_ingot"
+    },
+    {
+      "MaterialID": "gold",
+      "Colour": "§p",
+      "ItemName": "minecraft:gold_ingot"
+    },
+    {
+      "MaterialID": "emerald",
+      "Colour": "§q",
+      "ItemName": "minecraft:emerald"
+    },
+    {
+      "MaterialID": "diamond",
+      "Colour": "§s",
+      "ItemName": "minecraft:diamond"
+    },
+    {
+      "MaterialID": "lapis",
+      "Colour": "§t",
+      "ItemName": "minecraft:lapis_lazuli"
+    },
+    {
+      "MaterialID": "amethyst",
+      "Colour": "§u",
+      "ItemName": "minecraft:amethyst_shard"
+    },
+    {
+      "MaterialID": "resin",
+      "Colour": "§v",
+      "ItemName": "minecraft:resin_brick"
+    }
+  ]
+}
