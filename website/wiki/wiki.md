@@ -21,7 +21,7 @@ block trait work to 1.11.0, and every feature branch that is still in developmen
 | [WaterdogPE proxy](wiki-proxy.html) | `feat/waterdog-proxy`: identical IDs on every server behind a proxy |
 | [Multi-version hosts](wiki-multi-version.html) | `feat/multi-version`: one server for Bedrock 1.20.0 to 1.26.60 clients |
 | [Bedrock previews](wiki-preview.html) | `feat/preview_updates`: Bedrock 1.26.70 and 1.27.0.20 preview data |
-| [Tools and tests](wiki-tools.html) | Every tool, test script and workflow on every branch, with its command line |
+| [Tools and tests](wiki-tools.html) | Every tool, test script and workflow on every branch, with its command line, including `tools/fetch-data` and the Bedrock data build |
 
 ## Branches
 
@@ -57,6 +57,7 @@ branches each add a `1.12.0 · Unreleased` changelog section, so they conflict i
 | 2026-12-03 | 1.11.0 | Hashed block network IDs and texture fixes |
 | 2026-12-03 | `feat/waterdog-proxy`, `feat/entity-support`, `feat/recipes`, `feat/preview_updates` | Proxy support, custom entities, recipes, preview data |
 | 2026-12-03 | All feature branches | Example plugins; 1.11.1 fixes (doctor `--server`, readable hash collisions) |
+| 2026-12-05 | `feat/ai-made` | `tools/fetch-data` for Bedrock Dedicated Server data, the BDS 1.26.66.1 snapshot and the [Bedrock data](bedrock-data.html) section |
 
 ## Reading the API references
 

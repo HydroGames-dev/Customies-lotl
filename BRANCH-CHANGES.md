@@ -65,6 +65,25 @@ download) were not run.
 | The sign-in token is saved right after signing in, as private `token.tok` (git-ignored); the signal handler no longer calls `os.Exit` | The token was saved only on Ctrl+C, so every normal run asked to sign in again, and `os.Exit` would leave a started BDS running |
 | `tools/fetch-data/.gitignore` ignores `bin/`, `bds/`, `data/` and `token.tok` | BDS is Mojang's software, snapshots are generated, and the token signs in as you |
 | `codec_test.go` round-trips every tag type through SNBT (with and without comments), JSON and the three NBT encodings | Keeps the three forms in step |
+| `e6c4747` ("1.26.66.1 Data") commits the BDS 1.26.66.1 snapshot to `tools/fetch-data/mc-versions/1.26.66.1`: 585 files, 11 MB | A fixed record of what vanilla sends for this version, readable on GitHub and on the website without running BDS |
+
+### Website: Bedrock data section (`5c08ae6`)
+
+| Change | Why |
+| --- | --- |
+| `website/bds_data.py` finds every snapshot in `tools/fetch-data/mc-versions` (a folder whose `summary.json` the tool wrote), copies it unchanged to `data/bds/<label>/` on the site and writes `explorer.json`, a compact index of its items, blocks, entities, packets, index files and file sizes | The data was only readable as raw files on GitHub. Copying the files unchanged keeps the site's downloads identical to the committed data |
+| `bedrock-data.html`: what a snapshot is, the snapshots table, one component of a sample item in SNBT and JSON taken from the data, and how to add a version | Explains the data and the way to extend it in one place |
+| `bedrock-data-<version>.html` per snapshot: contents, every item and block component BDS sent with how many items or blocks use it and the Customies wrapper that writes it, entity properties with their types and values, packets with their record counts, StartGame fields, default game rules and the index files | Shows at a glance which vanilla components Customies wraps and which it does not (`minecraft:use_duration` and `minecraft:seed`, for example) |
+| `bedrock-data-explorer.html` with `website/bds-data.js` and `bds-data.css`: choose a snapshot, browse items, blocks, entities, packets or index files, filter by name or component, and read an entry as a lazily expanded tree, the JSON file, SNBT with highlighted type comments, or a hex dump of the NBT file. Each form downloads; committed files link to GitHub; the URL keeps the selection | `crafting_data.json` is 5.6 MB, so the tree expands on demand, arrays show 200 entries at a time and text views show the first 400 KB until asked. Values are written with `textContent`, so nothing in a data file is read as HTML |
+| A "Bedrock data" workspace tab and section with its own navigation and search index; the index adds 214 records for vanilla items with data, blocks, entity properties and packets. The homepage links the section | Searching "food" or an identifier finds the vanilla definition |
+| `website/build.py --bds-data DIR` publishes extra snapshot folders, such as `tools/fetch-data/data` | Preview a fetch from your own server locally without committing it |
+| `check.py` checks that every committed snapshot file is published byte for byte, that `explorer.json` matches `summary.json`, and that each snapshot has a page and an explorer entry. `website/bds-data.test.cjs` checks the explorer's rows, component filter, file sizes, NBT hex dumps and SNBT type comments against the published data | A new snapshot is checked on every build without new code |
+| The Pages workflow runs on changes to `tools/fetch-data/mc-versions/**` and runs the Node test; `compatibility.yml` excludes that folder from its `tools/**` trigger | A data commit rebuilds the site. `e6c4747` ran the six-host PHP matrix for data that no PHP test reads, and did not rebuild the site |
+| Links from `CHANGELOG.md` and `BRANCH-CHANGES.md` to repository files are rewritten to GitHub URLs when the site is built | `9366687` added a relative link to `tools/fetch-data/README.md`; `check.py` rejected it as a broken link, so the Pages build failed and the site stayed at `6d5d19a` |
+
+The explorer was checked in Chromium at 1440 and 390 pixels wide, light and dark: the tree,
+JSON, SNBT and NBT views, the 5.6 MB recipe packet, filters, an item without component data
+and an entity with properties, with no console errors.
 
 ### Rename from `feat/block-traits-presets` (`cb324c6`)
 

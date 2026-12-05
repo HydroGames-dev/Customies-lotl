@@ -197,6 +197,35 @@ Windows. Interface values in packet JSON (recipes, for example) carry their Go t
 BDS 1.26.66.1 sent 2,080 items (78 with component data), 98 data-driven blocks, 138 entities and 13
 entity property sets: 585 files, 11 MB.
 
+## Committed snapshots and the website
+
+`data/` is git-ignored. Snapshots worth keeping go in `mc-versions/<BDS version>/`, which is committed;
+`mc-versions/1.26.66.1/` holds the snapshot above. To add a version, from the repository root:
+
+```bash
+composer bds:setup -- --accept-eula --version latest
+```
+
+```bash
+composer bds:fetch -- --out tools/fetch-data/mc-versions --label 1.26.70.1
+```
+
+Use the version BDS reports as the label, then commit the folder. The documentation site publishes
+every folder in `mc-versions/` that this tool wrote, newest version first, with no other change:
+
+- [Bedrock data](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data.html) lists the
+  snapshots and shows how to read the three forms.
+- A page per snapshot lists every item and block component BDS sent, how many items or blocks use
+  it and the Customies wrapper that writes it, plus entity properties, packets and StartGame fields.
+- The [data explorer](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data-explorer.html)
+  opens any item, block, entity, packet or index file as a tree, the JSON file, typed SNBT or the
+  NBT bytes, and downloads each form.
+
+The files are copied unchanged, so a download from the site is identical to the committed file.
+To preview snapshots you have not committed, such as a fetch from your own server, build the site
+with `python website/build.py --bds-data tools/fetch-data/data`. A commit that changes only
+`mc-versions/` rebuilds the site and skips the PHP compatibility tests.
+
 ## The three forms
 
 The same part of `minecraft:apple`:
@@ -291,4 +320,4 @@ A protocol mismatch fails at login with a message that names the protocol this t
 | `fetch-data.php` | Builds and runs the tool for the Composer scripts |
 
 `bin/`, `bds/`, `data/` and `token.tok` are git-ignored: the server is Mojang's software and the sign-in
-is personal.
+is personal. `mc-versions/` holds the committed snapshots that the website publishes.

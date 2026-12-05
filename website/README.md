@@ -13,6 +13,7 @@ npm ci --prefix website --ignore-scripts
 python examples/CustomiesShowcase/tools/build.py --php php
 python website/build.py --downloads examples/CustomiesShowcase/dist
 python website/check.py
+node website/bds-data.test.cjs
 python -m http.server 8765 --bind 127.0.0.1 --directory website/dist
 ```
 
@@ -152,3 +153,23 @@ and 128 MiB generated output. Encrypted/split/ZIP64 archives require external ex
 Ember palettes, light/dark themes, reduced-motion-aware transitions and chapter
 tracking. `CHANGELOG.md` is the release source of truth; the build creates a
 filterable article. Migration and Showcase each have their own navigation/search.
+
+## Bedrock data
+
+`bds_data.py` builds the Bedrock data section from the snapshots that `tools/fetch-data` writes.
+Every folder in `tools/fetch-data/mc-versions` whose `summary.json` the tool wrote is copied
+unchanged to `dist/data/bds/<label>/`, with an `explorer.json` index (items, blocks, entities,
+packets, index files and file sizes). The section has its own tab, navigation and search index:
+
+- `bedrock-data.html`: what a snapshot holds, the snapshots, a component of a sample item in SNBT
+  and JSON, and how to add a version.
+- `bedrock-data-<label>.html`: one snapshot's contents, its item and block components with the
+  Customies wrapper that writes each, entity properties, packets and StartGame fields.
+- `bedrock-data-explorer.html`: `bds-data.js` and `bds-data.css` browse every file as a tree, the
+  JSON file, typed SNBT or a hex dump of the NBT file, with downloads. `?v=LABEL&kind=items&id=ID`
+  opens an entry. Values are written as text, never as HTML.
+
+Add a version by committing another snapshot folder; nothing else changes. `--bds-data DIR` adds
+local snapshot folders to a preview build. `check.py` compares every published file with the
+committed one, and `node website/bds-data.test.cjs` checks the explorer helpers against the
+published data after a build.

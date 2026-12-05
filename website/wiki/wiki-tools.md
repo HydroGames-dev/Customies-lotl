@@ -1,7 +1,9 @@
 <!-- title: Tools and tests | description: Every tool, test script and workflow on every Customies branch, with its command line, what it checks, its exit status and when to run it. -->
 This page lists every tool, test and workflow in the repository, on `feat/ai-made` and on each
 feature branch, with the exact command line, what it checks or produces, its exit status and when to
-run it. It describes the branches as they were on 2026-12-03 (`feat/ai-made` at `fda52ff`).
+run it. It describes the branches as they were on 2026-12-03 (`feat/ai-made` at `fda52ff`), plus
+`tools/fetch-data`, its committed snapshot and the website's Bedrock data section, added to
+`feat/ai-made` on 2026-12-05.
 
 ## Conventions
 
@@ -46,8 +48,9 @@ run it. It describes the branches as they were on 2026-12-03 (`feat/ai-made` at 
 | `examples/CustomiesShowcase/tools/generate_buildings.py` | all | Generator | run by `generate_assets.py` |
 | `examples/CustomiesShowcase/tools/generate_gear.py` | all | Generator | run by `generate_assets.py` |
 | `examples/CustomiesShowcase/tools/render_shapes.py` | all | Generator | `python3 examples/CustomiesShowcase/tools/render_shapes.py [--fixtures F] [--output F]` |
-| `website/build.py` | all | Build | `python3 website/build.py [--output DIR] [--downloads DIR]` |
+| `website/build.py` | all | Build | `python3 website/build.py [--output DIR] [--downloads DIR] [--bds-data DIR]` (`--bds-data` from `5c08ae6`) |
 | `website/check.py` | all | Test | `python3 website/check.py` |
+| `website/bds-data.test.cjs` | `feat/ai-made` | Test | `node website/bds-data.test.cjs [DIST]` |
 | `website/authoring.test.cjs` | all | Test | `node website/authoring.test.cjs [--fixtures FILE]` |
 | `website/migration.test.cjs` | all | Test | `node website/migration.test.cjs [--fixtures FILE]` |
 | `website/check-php.php` | all | Test | `php website/check-php.php HOST FIXTURES` |
@@ -170,7 +173,10 @@ little-endian `nbt/`, and `snbt/` with a `// Type` comment after every value), t
 | 2 | A mistake in the command line, the EULA was not accepted, or `--transport nethernet` without `--auth` |
 
 Run it after a Bedrock release to see what vanilla sends for a component before wrapping it, and to
-diff two versions. On 2026-12-05, BDS 1.26.66.1 for Linux sent 2,080 items (78 with component data),
+diff two versions. Snapshots meant to be kept go in `tools/fetch-data/mc-versions/<version>/`
+(`composer bds:fetch -- --out tools/fetch-data/mc-versions --label 1.26.66.1`); the website
+publishes every folder there (see [website/build.py](#websitebuildpy-and-websitecheckpy)). The
+1.26.66.1 snapshot was committed in `e6c4747`. On 2026-12-05, BDS 1.26.66.1 for Linux sent 2,080 items (78 with component data),
 98 data-driven blocks, 138 entities and 13 entity property sets. All 190 SNBT files converted back to
 NBT identical to the `.nbt` files. Over NetherNet, BDS refuses clients without a Minecraft sign-in
 (error 37), so the default is RakNet; BDS then logs that game clients need NetherNet. See
@@ -421,6 +427,36 @@ otherwise.
 anchors, navigation and search per section, component articles against source hashes, guides and
 browser tools, Migration Lab). A failed check raises and exits non-zero.
 
+From `5c08ae6`, `build.py` also publishes the Bedrock data section. Every folder in
+`tools/fetch-data/mc-versions` whose `summary.json` was written by `tools/fetch-data` is copied
+unchanged to `website/dist/data/bds/<label>/` with an `explorer.json` index, and gets a page,
+`bedrock-data-<label>.html`, beside `bedrock-data.html` and `bedrock-data-explorer.html`. Each
+`--bds-data DIR` adds a snapshot folder, or a folder of them, such as `tools/fetch-data/data`; a
+label already taken is skipped with a message. The build ends with `... and 1 Bedrock data snapshot
+(1.26.66.1) -> website/dist`. `check.py` prints a sixth line, `PASS: Bedrock data section: 1
+committed snapshot(s), 585 files published unchanged, explorer indexes match summary.json, 214 search
+records.`, after checking every committed file byte for byte (line endings aside), the item, block,
+entity and packet counts against `summary.json`, a page and an explorer option per snapshot, and the
+data search index. It fails when `tools/fetch-data/mc-versions` holds no snapshot.
+
+From `5c08ae6` the build also rewrites links in `CHANGELOG.md` and `BRANCH-CHANGES.md` that point at
+repository files to GitHub URLs. Before that, `check.py` failed on
+`changelog.html: broken resource tools/fetch-data/README.md`.
+
+### website/bds-data.test.cjs
+
+```bash
+node website/bds-data.test.cjs [website/dist]
+```
+
+Runs after `build.py` and loads the helpers of the data explorer (`website/bds-data.js`) in Node. For
+every published snapshot it checks that the explorer rows match `summary.json`, that filtering by
+`minecraft:food` finds only items whose JSON has that component, that every file size in
+`explorer.json` is right, that each NBT hex dump starts with a compound tag, and that every SNBT
+type comment is split off intact. On the 1.26.66.1 snapshot it prints `PASS: Bedrock data explorer
+helpers on 1 published snapshot(s): rows match summary.json, component filters, file sizes, NBT hex
+dumps and 7969 SNBT lines.` Without a build it fails with `no snapshot published`.
+
 ### website/authoring.test.cjs and website/migration.test.cjs
 
 ```bash
@@ -466,9 +502,9 @@ dependencies`. Commit the export when a wrapper changes; `check.py` refuses stal
 
 ### compatibility.yml
 
-Runs on pushes and pull requests that touch `src/`, `tests/`, `tools/`, `plugin.yml`, the workflow,
-the Showcase sources, tests or resource pack, or the website's authoring, migration and PHP check
-files, and manually. One job per host, Ubuntu 22.04, PHP 8.4, `composer install --no-dev` in
+Runs on pushes and pull requests that touch `src/`, `tests/`, `tools/` (except
+`tools/fetch-data/mc-versions/`, from `5c08ae6`), `plugin.yml`, the workflow, the Showcase sources,
+tests or resource pack, or the website's authoring, migration and PHP check files, and manually. One job per host, Ubuntu 22.04, PHP 8.4, `composer install --no-dev` in
 `.compat/host`:
 
 | Entry | Host | Extra |
@@ -499,10 +535,11 @@ Additions on feature branches:
 ### pages.yml
 
 Builds the website on pushes to `master`, `main` and `feat/ai-made` that touch `CHANGELOG.md`,
-`BRANCH-CHANGES.md`, `website/`, `docs/`, `src/`, `plugin.yml`, the Showcase or the workflow; on pull
-requests (build only); and manually. The build job (Python 3.13) installs `website/requirements.txt`,
-runs `npm ci`, the Showcase `build.py`, `website/build.py --downloads`, `check.py`, `node --check` on
-the browser scripts and both Node tests, then uploads the Pages artifact and a preview artifact. The
+`BRANCH-CHANGES.md`, `website/`, `docs/`, `src/`, `plugin.yml`, the Showcase,
+`tools/fetch-data/mc-versions/` (from `5c08ae6`) or the workflow; on pull requests (build only); and
+manually. The build job (Python 3.13) installs `website/requirements.txt`, runs `npm ci`, the
+Showcase `build.py`, `website/build.py --downloads`, `check.py`, `node --check` on the browser scripts,
+`bds-data.test.cjs` and the authoring and migration Node tests, then uploads the Pages artifact and a preview artifact. The
 deploy job publishes with `actions/deploy-pages` to the `github-pages` environment, except for pull
 requests.
 
@@ -622,6 +659,7 @@ fail; both were tried.
 | Showcase models or textures | `verify_assets.py`, `verify.php` |
 | Authoring or migration tools | Both Node tests with `--fixtures`, then `check-php.php` and `check-migration.php` |
 | Documentation | `website/build.py` and `website/check.py` |
+| A new BDS snapshot in `tools/fetch-data/mc-versions` | `website/build.py`, `website/check.py` and `node website/bds-data.test.cjs` |
 | An example plugin | Its own tests (see [Example plugin tests](#example-plugin-tests)) and its `tools/build.py` |
 
 ## Results for this page

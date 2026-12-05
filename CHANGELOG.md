@@ -22,6 +22,9 @@ does not establish Bedrock client rendering or prediction compatibility.
   message when the inner error already starts with it.
 - `tests/restart-server.py` takes `--port` (default 19265), so several restart tests
   can run at once.
+- The documentation site was not deployed after `9366687`: `website/check.py` stopped the
+  build because the changelog page linked `tools/fetch-data/README.md` relative to the site.
+  Links to repository files in `CHANGELOG.md` and `BRANCH-CHANGES.md` now point at GitHub.
 
 ### Added
 
@@ -39,6 +42,24 @@ does not establish Bedrock client rendering or prediction compatibility.
   `nbt:read` and `nbt:convert` read and convert `.nbt` (any encoding, gzip, `level.dat`),
   `.snbt` and `.json`. SNBT converts back to identical NBT. See
   [tools/fetch-data/README.md](tools/fetch-data/README.md).
+- The BDS 1.26.66.1 snapshot in `tools/fetch-data/mc-versions/1.26.66.1` (protocol 2225,
+  fetched 2026-12-05): 2,080 items (78 with component data), 98 data-driven blocks, 138
+  entities, 13 entity property sets and 10 content packets in 585 files.
+- A [Bedrock data](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data.html) section
+  on the website, built from every snapshot in `tools/fetch-data/mc-versions`. A page per
+  snapshot lists every item and block component BDS sent with the Customies wrapper that
+  writes it, the entity properties, packets and StartGame fields. The
+  [data explorer](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data-explorer.html)
+  opens every item, block, entity, packet and index file as a tree, the JSON file, SNBT with
+  every value's type, or the NBT bytes, and downloads each form. Site search finds vanilla
+  items, blocks, entity properties and packets. A new committed snapshot folder appears on
+  the site with no other change. `website/build.py --bds-data DIR` adds local snapshots.
+
+### Changed
+
+- The Pages workflow runs when `tools/fetch-data/mc-versions` changes and runs
+  `website/bds-data.test.cjs`. The compatibility workflow no longer runs for commits that
+  change only snapshot data.
 
 ## 1.11.0 · 2026-12-03
 

@@ -9,6 +9,7 @@ is a library dependency; CustomiesShowcase is an optional example project.
 - [Guide and API reference](https://hydrogames-dev.github.io/Customies-lotl/): installation, concepts, 75 component references and tested examples.
 - [Build tools](https://hydrogames-dev.github.io/Customies-lotl/tools.html): configurable item/block generation, collision/selection previews, native JSON conversion and a model texture checker that repairs stretched or flickering faces.
 - [Migration Lab](https://hydrogames-dev.github.io/Customies-lotl/migration.html): bring scripts, JSON and pack archives into a PHP migration project.
+- [Bedrock data](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data.html): what vanilla Bedrock Dedicated Server sends for every item, block, entity and packet, with the Customies wrapper for each component and an explorer for every file.
 - [Changelog](CHANGELOG.md): concrete changes, migration requirements and verification.
 - [Downloads](https://hydrogames-dev.github.io/Customies-lotl/downloads.html): library and optional example bundles.
 
@@ -38,7 +39,8 @@ To see exactly what vanilla Bedrock sends for an item, block or entity, run
 `composer bds:setup -- --accept-eula` and `composer bds:fetch`.
 [tools/fetch-data](tools/fetch-data/README.md) downloads Bedrock Dedicated Server, logs in
 and saves the definitions as JSON, binary NBT and SNBT annotated with every value's type.
-It needs Go 1.25 or later.
+It needs Go 1.25 or later. Snapshots committed to `tools/fetch-data/mc-versions` (BDS 1.26.66.1
+so far) are published on the website's Bedrock data pages.
 
 Historical upstream documentation remains at the [Customies Wiki](https://github.com/CustomiesDevs/Customies/wiki).
 Native concepts are documented in the [Microsoft item](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponentlist?view=minecraft-bedrock-stable)
