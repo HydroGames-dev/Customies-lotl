@@ -1,0 +1,12 @@
+# Built by fetch-data.php or go build
+/bin/
+# Bedrock Dedicated Server installs and downloads (Mojang's software, not ours to commit)
+/bds/
+# Fetched snapshots
+/data/
+# Microsoft sign-in from fetch --auth: it signs in as you, never commit it
+/token.tok
+# Output folders of the earlier version of this tool
+/Data_Items/
+/Data_Blocks/
+/Extracted_Data/

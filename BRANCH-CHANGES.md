@@ -39,6 +39,33 @@ change on every branch.
 
 ## Changes only on this branch
 
+### BDS data tool (`tools/fetch-data`)
+
+`eb1c2bf` ("gopher data") added a first version: one `main.go` that signed in with a
+Microsoft account, connected over NetherNet to a server at `127.0.0.1:19132`, and wrote
+`nk:` items and `minecraft:`/`nk:` blocks as JSON, NBT and annotated SNBT. The tool now
+sets up and runs Bedrock Dedicated Server itself and is driven by Composer scripts. It was
+tested against BDS 1.26.66.1 for Linux on 2026-12-05 (2,080 items, 98 blocks, 138
+entities, 13 entity property sets). The Windows paths (`bedrock_server.exe`, the Windows
+download) were not run.
+
+| Change | Why |
+| --- | --- |
+| Root `composer.json` with `bds:setup`, `bds:run`, `bds:fetch`, `nbt:read`, `nbt:convert`, `fetch-data` and `fetch-data:test`; `tools/fetch-data/fetch-data.php` builds the Go tool when its sources change and runs it. Composer's script timeout is off | One command per step from the repository root on Windows and Linux. A BDS download can outlast Composer's default 300-second limit |
+| `setup` downloads BDS from minecraft.net (an exact version, `latest` or `preview` from the site's download list) with a browser user agent, or installs a local `--zip`. It asks to accept the EULA unless given `--accept-eula`, and keeps `server.properties`, `allowlist.json` and `permissions.json` on reinstall | minecraft.net closes connections from clients that do not look like a browser. Mojang's terms apply to the download |
+| `setup` sets `transport=raknet`, `online-mode=false`, `allow-list=false`, `enable-lan-visibility=false` and the ports | BDS 1.26.66.1 defaults to NetherNet with the allow list on. Over NetherNet it refuses a client without a Minecraft identity token (error 37, `IdentityNotAllowed`) even with `online-mode=false`, so the first version could only connect with a Microsoft account. Over RakNet the tool logs in without one |
+| `fetch` starts BDS, waits for `Server started.`, logs in, reads for 3 seconds and sends `stop`. `--address` connects to a running server instead; `--auth` signs in for NetherNet | No second console is needed, and the same command works for Axolotl servers |
+| Every namespace is written; `--namespace` limits the per-file output. `items.json`, `blocks.json`, `entity_properties.json`, `start_game.json` and `summary.json` index the snapshot | The first version kept only `nk:` items, so vanilla item data was lost |
+| Entity identifiers, entity properties and the content packets (recipes, creative content, biomes, voxel shapes, commands, cameras, trims, jigsaw structures) are saved | They are part of what BDS sends while a client joins |
+| SNBT labels lists by element type (`List<Byte>`, `List<Int>`) and writes NBT arrays as `[B;]`, `[I;]`, `[L;]` | gophertunnel decodes a TAG_List of Byte or Int to `[]byte`/`[]int32` and the array tags to Go arrays. The first version printed those lists as arrays and had no case for real arrays |
+| SNBT writes the shortest digits that read back as the same float, the `d` suffix for Doubles, quoted keys such as `"minecraft:icon"`, and the comma before the type comment | `%f` kept six decimals (`1e-7` became `0.000000f`), Doubles had the Float suffix, and plain SNBT readers reject unquoted `minecraft:icon` keys and trailing commas |
+| New SNBT reader; `read` and `convert` between `.json`, `.nbt` and `.snbt` | The first version could write SNBT but not read it back. All 190 SNBT files of the BDS snapshot convert back to identical NBT |
+| JSON is written without HTML escaping, with a decimal point on every float | `encoding/json` wrote Molang `->` as `-\u003e`, and a Float `1.0` as `1`, which reads back as an Int |
+| `.nbt` files are little-endian by default (`--encoding network` or `big` for the others) | The first version wrote Bedrock's network varint form, which NBT editors do not open |
+| The sign-in token is saved right after signing in, as private `token.tok` (git-ignored); the signal handler no longer calls `os.Exit` | The token was saved only on Ctrl+C, so every normal run asked to sign in again, and `os.Exit` would leave a started BDS running |
+| `tools/fetch-data/.gitignore` ignores `bin/`, `bds/`, `data/` and `token.tok` | BDS is Mojang's software, snapshots are generated, and the token signs in as you |
+| `codec_test.go` round-trips every tag type through SNBT (with and without comments), JSON and the three NBT encodings | Keeps the three forms in step |
+
 ### Rename from `feat/block-traits-presets` (`cb324c6`)
 
 | Change | Why |

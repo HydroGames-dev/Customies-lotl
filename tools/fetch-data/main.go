@@ -1,469 +1,170 @@
+// Command fetch-data sets up a Bedrock Dedicated Server (BDS), logs in to it with gophertunnel and saves the
+// item, block and entity definitions the server sends, as JSON, binary NBT and annotated SNBT. It also reads
+// and converts between those three formats.
+//
+// Run it through Composer from the repository root (composer bds:setup, composer bds:fetch, ...) or with
+// go run . <command> from this folder. See README.md.
 package main
 
 import (
-    "context"
-    "encoding/json"
-    "fmt"
-    "os"
-    "os/signal"
-    "path/filepath"
-    "sort"
-    "strconv"
-    "strings"
-    "syscall"
-    "time"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
 
-    "github.com/df-mc/go-nethernet/endpoint"
-    "github.com/google/uuid"
-    "github.com/sandertv/gophertunnel/minecraft"
-    "github.com/sandertv/gophertunnel/minecraft/auth"
-    "github.com/sandertv/gophertunnel/minecraft/nbt"
-    "golang.org/x/oauth2"
+	"github.com/sandertv/gophertunnel/minecraft/protocol"
 )
 
+const usageText = `fetch-data: get item, block and entity data from Bedrock Dedicated Server
+
+Usage: fetch-data <command> [arguments] [flags]
+
+Commands:
+  setup     Download and configure Bedrock Dedicated Server (BDS)
+  run       Start the installed BDS in this console; type "stop" to shut it down
+  fetch     Start BDS (or connect to --address), log in and save its data
+  read      Print an .nbt, .snbt or .json file as annotated SNBT or JSON
+  convert   Convert files or folders between .json, .nbt and .snbt
+  version   Print the tool's protocol and BDS versions
+
+Run "fetch-data <command> -h" for a command's flags.
+
+Data is saved in three forms:
+  json   JSON, as in behavior packs; Molang stays readable text
+  nbt    binary NBT (little-endian, Bedrock's file format)
+  snbt   NBT as text with the type of every value: count: 1b, // Byte
+
+Folders: setup and fetch use bds/ and data/ under FETCH_DATA_HOME, or the
+current folder when it is not set (Composer sets it to tools/fetch-data).
+`
+
 func main() {
-	dialer := minecraft.Dialer{
-		TokenSource: tokenSource(),
-		DownloadResourcePack: func(id uuid.UUID, version string, current, total int) bool {
-			return false
-		},
+	if len(os.Args) < 2 {
+		fmt.Fprint(os.Stderr, usageText)
+		os.Exit(2)
 	}
-
-	netherNetClient := endpoint.NewClient()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	conn, err := dialer.DialContextNetwork(
-		ctx,
-		minecraft.NetherNet{Signaling: netherNetClient},
-		"http://127.0.0.1:19132",
-	)
-
-	if err != nil {
-		fmt.Println("❌ Connection failed:", err)
-		panic(err)
+	commands := map[string]func([]string) error{
+		"setup":   cmdSetup,
+		"run":     cmdRun,
+		"fetch":   cmdFetch,
+		"read":    cmdRead,
+		"convert": cmdConvert,
+		"version": cmdVersion,
 	}
-	// fmt.Println("Connecting to server: 127.0.0.1:19132")
-	// conn, err := dialer.DialTimeout("raknet", "127.0.0.1:19132", 10*time.Second)
-	// if err != nil {
-	// 	fmt.Println("❌ Connection failed:", err)
-	// 	panic(err)
-	// }
-
-	defer conn.Close()
-
-	if err := conn.DoSpawn(); err != nil {
-		fmt.Println("❌ Failed to spawn")
-		panic(err)
+	name := os.Args[1]
+	if name == "help" || name == "-h" || name == "--help" {
+		fmt.Print(usageText)
+		return
 	}
-	fmt.Println("✅ Connected to Server!")
-
-	saveComponents(conn.GameData())
-
-	for _, item := range conn.GameData().Items {
-		//if strings.HasPrefix(item.Name, "minecraft:") {
-			//itemName := strings.TrimPrefix(item.Name, "minecraft:")
-			// dirName := filepath.Join("Data_Items", "vanilla_items")
-			// if err := os.MkdirAll(dirName, os.ModePerm); err != nil {
-				// panic(err)
-			// }
-			// fileName := filepath.Join(dirName, itemName+"_data.json")
-			// if err = saveAsJson(item.Data, fileName); err != nil {
-				// panic(err)
-			// }
-			// dirNameNBT := filepath.Join("Data_Items", "vanilla_items_nbt")
-			// dirNameSNBT := filepath.Join("Data_Items", "vanilla_items_snbt")
-			// nbtFile  := filepath.Join(dirNameNBT, itemName+".nbt")
-			// snbtFile := filepath.Join(dirNameSNBT, itemName+".snbt")
-			// if err := saveAsNBT(item.Data, nbtFile); err != nil {
-				// panic(err)
-			// }
-			// if err := saveAsSNBT(item.Data, snbtFile); err != nil {
-				// panic(err)
-			// }
-		//}
-		if strings.HasPrefix(item.Name, "nk:") {
-			itemName := strings.TrimPrefix(item.Name, "nk:")
-			dirName := filepath.Join("Data_Items", "custom_items")
-			if err := os.MkdirAll(dirName, os.ModePerm); err != nil {
-				panic(err)
-			}
-			fileName := filepath.Join(dirName, itemName+"_data.json")
-			if err = saveAsJson(item.Data, fileName); err != nil {
-				panic(err)
-			}
-			dirNameNBT := filepath.Join("Data_Items", "custom_items_nbt")
-			dirNameSNBT := filepath.Join("Data_Items", "custom_items_snbt")
-			nbtFile  := filepath.Join(dirNameNBT, itemName+".nbt")
-			snbtFile := filepath.Join(dirNameSNBT, itemName+".snbt")
-			if err := saveAsNBT(item.Data, nbtFile); err != nil {
-				panic(err)
-			}
-			if err := saveAsSNBT(item.Data, snbtFile); err != nil {
-				panic(err)
-			}
-		}
+	cmd, ok := commands[name]
+	if !ok {
+		fmt.Fprintf(os.Stderr, "fetch-data: unknown command %q\n\n%s", name, usageText)
+		os.Exit(2)
 	}
-
-	for _, item := range conn.GameData().CustomBlocks {
-		if strings.HasPrefix(item.Name, "minecraft:") {
-			itemName := strings.TrimPrefix(item.Name, "minecraft:")
-			dirName := filepath.Join("Data_Blocks", "vanilla_blocks")
-			if err := os.MkdirAll(dirName, os.ModePerm); err != nil {
-				panic(err)
-			}
-			fileName := filepath.Join(dirName, itemName+"_data.json")
-			if err = saveAsJson(item.Properties, fileName); err != nil {
-				panic(err)
-			}
-			dirNameNBT := filepath.Join("Data_Blocks", "vanilla_blocks_nbt")
-			dirNameSNBT := filepath.Join("Data_Blocks", "vanilla_blocks_snbt")
-			nbtFile  := filepath.Join(dirNameNBT, itemName+".nbt")
-			snbtFile := filepath.Join(dirNameSNBT, itemName+".snbt")
-			if err := saveAsNBT(item.Properties, nbtFile); err != nil {
-				panic(err)
-			}
-			if err := saveAsSNBT(item.Properties, snbtFile); err != nil {
-				panic(err)
-			}
-		}
-		if strings.HasPrefix(item.Name, "nk:") {
-			itemName := strings.TrimPrefix(item.Name, "nk:")
-			dirName := filepath.Join("Data_Blocks", "custom_blocks")
-			if err := os.MkdirAll(dirName, os.ModePerm); err != nil {
-				panic(err)
-			}
-			fileName := filepath.Join(dirName, itemName+"_data.json")
-			if err = saveAsJson(item.Properties, fileName); err != nil {
-				panic(err)
-			}
-			dirNameNBT := filepath.Join("Data_Blocks", "custom_blocks_nbt")
-			dirNameSNBT := filepath.Join("Data_Blocks", "custom_blocks_snbt")
-			nbtFile  := filepath.Join(dirNameNBT, itemName+".nbt")
-			snbtFile := filepath.Join(dirNameSNBT, itemName+".snbt")
-			if err := saveAsNBT(item.Properties, nbtFile); err != nil {
-				panic(err)
-			}
-			if err := saveAsSNBT(item.Properties, snbtFile); err != nil {
-				panic(err)
-			}
-		}
-	}
-}
-
-func nbtTypeName(v any) string {
-	switch v.(type) {
-	case map[string]any:
-		return "Compound"
-	case []any:
-		return "List"
-	case []byte:
-		return "ByteArray"
-	case []int32:
-		return "IntArray"
-	case []int64:
-		return "LongArray"
-	case string:
-		return "String"
-	case bool, int8, uint8:
-		return "Byte"
-	case int16, uint16:
-		return "Short"
-	case int32, uint32:
-		return "Int"
-	case int, int64, uint, uint64:
-		return "Long"
-	case float32:
-		return "Float"
-	case float64:
-		return "Double"
+	err := cmd(os.Args[2:])
+	switch {
+	case err == nil:
+	case errors.Is(err, flag.ErrHelp):
+	case errors.As(err, new(usageError)):
+		fmt.Fprintf(os.Stderr, "fetch-data %s: %v\n", name, err)
+		os.Exit(2)
 	default:
-		return "Unknown"
+		fmt.Fprintf(os.Stderr, "fetch-data %s: %v\n", name, err)
+		os.Exit(1)
 	}
 }
 
-func toSNBT(v any, indent int) string {
-	pad := strings.Repeat("  ", indent)
+// usageError is a mistake in the command line; it exits with status 2.
+type usageError struct{ msg string }
 
-	switch val := v.(type) {
-	// ---------- Byte Array ----------
-	case []byte:
-		if len(val) == 0 {
-			return "[B;] // ByteArray"
-		}
-		var b strings.Builder
-		b.WriteString("[B; ")
-		for i, v := range val {
-			if i > 0 {
-				b.WriteString(", ")
+func (e usageError) Error() string { return e.msg }
+
+func usageErrorf(format string, args ...any) error {
+	return usageError{fmt.Sprintf(format, args...)}
+}
+
+// newFlags returns a FlagSet whose -h output starts with the command's usage line.
+func newFlags(name, usage string) *flag.FlagSet {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	fs.Usage = func() {
+		fmt.Fprintf(fs.Output(), "Usage: fetch-data %s\n\nFlags:\n", usage)
+		fs.PrintDefaults()
+	}
+	return fs
+}
+
+// parseArgs parses flags placed before, between or after positional arguments, so that
+// "read FILE --to json" works as well as "read --to json FILE".
+func parseArgs(fs *flag.FlagSet, args []string) ([]string, error) {
+	var positional []string
+	for {
+		if err := fs.Parse(args); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return nil, err
 			}
-			b.WriteString(fmt.Sprintf("%db", v))
+			return nil, usageError{err.Error()}
 		}
-		b.WriteString("] // ByteArray")
-		return b.String()
-
-	// ---------- Int Array ----------
-	case []int32:
-		if len(val) == 0 {
-			return "[I;] // IntArray"
+		args = fs.Args()
+		if len(args) == 0 {
+			return positional, nil
 		}
-		var b strings.Builder
-		b.WriteString("[I; ")
-		for i, v := range val {
-			if i > 0 {
-				b.WriteString(", ")
-			}
-			b.WriteString(fmt.Sprintf("%d", v))
-		}
-		b.WriteString("] // IntArray")
-		return b.String()
-
-	// ---------- Long Array ----------
-	case []int64:
-		if len(val) == 0 {
-			return "[L;] // LongArray"
-		}
-		var b strings.Builder
-		b.WriteString("[L; ")
-		for i, v := range val {
-			if i > 0 {
-				b.WriteString(", ")
-			}
-			b.WriteString(fmt.Sprintf("%dL", v))
-		}
-		b.WriteString("] // LongArray")
-		return b.String()
-
-	case []int16:
-		if len(val) == 0 {
-			return "[S;] // ShortArray"
-		}
-		var b strings.Builder
-		b.WriteString("[S; ")
-		for i, v := range val {
-			if i > 0 {
-				b.WriteString(", ")
-			}
-			b.WriteString(fmt.Sprintf("%ds", v))
-		}
-		b.WriteString("] // ShortArray")
-		return b.String()
-
-	// ---------- Float Array ----------
-	case []float32:
-		if len(val) == 0 {
-			return "[F;] // FloatArray"
-		}
-		var b strings.Builder
-		b.WriteString("[F; ")
-		for i, v := range val {
-			if i > 0 {
-				b.WriteString(", ")
-			}
-			b.WriteString(fmt.Sprintf("%ff", v))
-		}
-		b.WriteString("] // FloatArray")
-		return b.String()
-
-	// ---------- Double Array ----------
-	case []float64:
-		if len(val) == 0 {
-			return "[D;] // DoubleArray"
-		}
-		var b strings.Builder
-		b.WriteString("[D; ")
-		for i, v := range val {
-			if i > 0 {
-				b.WriteString(", ")
-			}
-			b.WriteString(fmt.Sprintf("%fd", v))
-		}
-		b.WriteString("] // DoubleArray")
-		return b.String()
-
-	// ---------- Compound ----------
-	case map[string]any:
-		if len(val) == 0 {
-			return "{} // Compound"
-		}
-		var b strings.Builder
-		b.WriteString("{ // Compound\n")
-
-		keys := make([]string, 0, len(val))
-		for k := range val {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-
-		for _, k := range keys {
-			b.WriteString(pad)
-			b.WriteString("  ")
-			b.WriteString(k)
-			b.WriteString(": ")
-			b.WriteString(toSNBT(val[k], indent+1))
-			b.WriteString(",\n")
-		}
-		b.WriteString(pad)
-		b.WriteString("}")
-		return b.String()
-
-	// ---------- List ----------
-	case []any:
-		if len(val) == 0 {
-			return "[] // List"
-		}
-
-		// Try to infer list element type
-		elemType := "Unknown"
-		if len(val) > 0 {
-			elemType = nbtTypeName(val[0])
-		}
-
-		var b strings.Builder
-		b.WriteString("[ // List<")
-		b.WriteString(elemType)
-		b.WriteString(">\n")
-		for _, elem := range val {
-			b.WriteString(pad)
-			b.WriteString("  ")
-			b.WriteString(toSNBT(elem, indent+1))
-			b.WriteString(",\n")
-		}
-		b.WriteString(pad)
-		b.WriteString("]")
-		return b.String()
-
-	// ---------- String ----------
-	case string:
-		return strconv.Quote(val) + " // String"
-
-	// ---------- Boolean (Byte) ----------
-	case bool:
-		if val {
-			return "1b // Byte"
-		}
-		return "0b // Byte"
-
-	// ---------- Float ----------
-	case float32:
-		return fmt.Sprintf("%ff // Float", val)
-
-	case float64:
-		return fmt.Sprintf("%ff // Double", val)
-
-	// ---------- Signed Integers ----------
-	case int8:
-		return fmt.Sprintf("%db // Byte", val)
-
-	case int16:
-		return fmt.Sprintf("%ds // Short", val)
-
-	case int32:
-		return fmt.Sprintf("%d // Int", val)
-
-	case int, int64:
-		return fmt.Sprintf("%dL // Long", val)
-
-	// ---------- Unsigned (mapped to Int/Long) ----------
-	case uint8:
-		return fmt.Sprintf("%db // Byte", val)
-
-	case uint16:
-		return fmt.Sprintf("%ds // Short", val)
-
-	case uint32:
-		return fmt.Sprintf("%d // Int", val)
-
-	case uint, uint64:
-		return fmt.Sprintf("%dL // Long", val)
-
-	default:
-		return strconv.Quote(fmt.Sprintf("<unsupported %T>", val))
+		positional = append(positional, args[0])
+		args = args[1:]
 	}
 }
 
-func saveAsSNBT(v any, fileName string) error {
-    dir := filepath.Dir(fileName)
-	if err := os.MkdirAll(dir, os.ModePerm); err != nil {
+// homeDir is where bds/, data/ and the sign-in token live: $FETCH_DATA_HOME, or the current folder.
+func homeDir() string {
+	if h := os.Getenv("FETCH_DATA_HOME"); h != "" {
+		return h
+	}
+	return "."
+}
+
+func defaultPath(name string) string {
+	return filepath.Join(homeDir(), name)
+}
+
+func cmdVersion(args []string) error {
+	fs := newFlags("version", "version")
+	if _, err := parseArgs(fs, args); err != nil {
 		return err
 	}
-
-	snbt := toSNBT(v, 0)
-	return os.WriteFile(fileName, []byte(snbt), 0666)
-}
-
-func saveAsNBT(v any, fileName string) error {
-	dir := filepath.Dir(fileName)
-	if err := os.MkdirAll(dir, os.ModePerm); err != nil {
-		return err
-	}
-
-	f, err := os.Create(fileName)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-
-	enc := nbt.NewEncoder(f)
-	return enc.Encode(v)
-}
-
-func saveComponents(gameData minecraft.GameData) {
-	if err := saveAsJson(gameData.CustomBlocks, filepath.Join("Extracted_Data", "blocks_data.json")); err != nil {
-		fmt.Println("❌ Failed to save blocks data:", err)
+	fmt.Printf("gophertunnel protocol: %d (Minecraft %s)\n", protocol.CurrentProtocol, protocol.CurrentVersion)
+	fmt.Printf("default BDS version:   %s\n", defaultBDSVersion)
+	if st, err := loadInstallState(defaultPath("bds")); err == nil {
+		fmt.Printf("installed BDS:         %s (%s, %s transport, port %d)\n", st.Version, st.Platform, st.Transport, st.Port)
 	} else {
-		fmt.Println("✅ Saved Blocks Data")
+		fmt.Println("installed BDS:         none (run setup)")
 	}
-	if err := saveAsJson(gameData.Items, filepath.Join("Extracted_Data", "items_data.json")); err != nil {
-		fmt.Println("❌ Failed to save items data:", err)
-	} else {
-		fmt.Println("✅ Saved Item Data")
-	}
+	return nil
 }
 
-func saveAsJson(v any, fileName string) error {
-	rawJson, err := json.MarshalIndent(v, "", "  ")
-	if err != nil {
-		return err
-	}
-	dir := filepath.Dir(fileName)
-	if err := os.MkdirAll(dir, os.ModePerm); err != nil {
-		return err
-	}
-	return os.WriteFile(fileName, rawJson, 0666)
+// stdinIsTerminal reports whether a person can answer a prompt.
+func stdinIsTerminal() bool {
+	fi, err := os.Stdin.Stat()
+	return err == nil && fi.Mode()&os.ModeCharDevice != 0
 }
 
-func tokenSource() oauth2.TokenSource {
-	check := func(err error) {
-		if err != nil {
-			panic(err)
+// prompt prints a question and reads one line from standard input.
+func prompt(question string) string {
+	fmt.Print(question)
+	var b strings.Builder
+	buf := make([]byte, 1)
+	for {
+		n, err := os.Stdin.Read(buf)
+		if n == 1 {
+			if buf[0] == '\n' {
+				break
+			}
+			b.WriteByte(buf[0])
+		}
+		if err == io.EOF || err != nil {
+			break
 		}
 	}
-	token := new(oauth2.Token)
-	tokenData, err := os.ReadFile("token.tok")
-	if err == nil {
-		_ = json.Unmarshal(tokenData, token)
-	} else {
-		token, err = auth.RequestLiveToken()
-		check(err)
-	}
-	src := auth.RefreshTokenSource(token)
-	_, err = src.Token()
-	if err != nil {
-		token, err = auth.RequestLiveToken()
-		check(err)
-		src = auth.RefreshTokenSource(token)
-	}
-	go func() {
-		c := make(chan os.Signal, 3)
-		signal.Notify(c, syscall.SIGTERM, syscall.SIGINT)
-		<-c
-
-		tok, _ := src.Token()
-		b, _ := json.Marshal(tok)
-		_ = os.WriteFile("token.tok", b, 0644)
-		os.Exit(0)
-	}()
-	return src
+	return strings.TrimSpace(b.String())
 }

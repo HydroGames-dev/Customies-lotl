@@ -27,6 +27,7 @@ run it. It describes the branches as they were on 2026-12-03 (`feat/ai-made` at 
 | --- | --- | --- | --- |
 | `tools/doctor.php` | all | Report | `php tools/doctor.php HOST [--server=SERVER_DATA]` |
 | `tools/component-coverage.php` | all | Report | `php tools/component-coverage.php SAMPLES [REF] [--beta] [--strict]` |
+| `tools/fetch-data` (Go, run through Composer) | `feat/ai-made` | Report, generator | `composer bds:setup -- --accept-eula`, `composer bds:fetch [-- FLAGS]` |
 | `tests/run.php` | all | Test | `php tests/run.php HOST` |
 | `tests/protocol.php` | all | Test | `php tests/protocol.php HOST` |
 | `tests/mc2660.php` | all | Test | `php tests/mc2660.php HOST` |
@@ -137,6 +138,43 @@ server-side), exit 0. On `feat/ai-made`, `origin/preview --beta --strict` (1.27.
 `feat/preview_updates` the same command exits 0: the beta item schema
 (`Item Components (Beta).json`) is found, and `minecraft:climbable` and `flammable.infinite_burning`
 are classified as "beta, not wrapped".
+
+### tools/fetch-data
+
+```bash
+composer bds:setup -- --accept-eula [--version 1.26.66.1|latest|preview] [--transport raknet|nethernet] [--port 19132]
+composer bds:fetch [-- --address HOST:PORT] [--namespace minecraft] [--auth] [--formats json,nbt,snbt]
+composer bds:run
+composer nbt:read -- FILE [--to snbt|json] [--plain]
+composer nbt:convert -- INPUT [OUTPUT] [--to json|nbt|snbt] [--encoding little|network|big]
+composer fetch-data:test
+```
+
+A Go program (Go 1.25 or later) that the Composer scripts build into `tools/fetch-data/bin/` and run
+through `tools/fetch-data/fetch-data.php`. `bds:setup` downloads Bedrock Dedicated Server into
+`tools/fetch-data/bds/` and sets `transport=raknet`, `online-mode=false` and `allow-list=false`.
+`bds:fetch` starts that server, logs in with gophertunnel (protocol 2225), saves what the server sends
+and stops it. With `--address` it fetches from a server that is already running, such as an Axolotl
+server with Customies. A snapshot in `tools/fetch-data/data/<label>/` holds item components,
+data-driven block definitions, entity identifiers and entity properties in three forms (`json/`,
+little-endian `nbt/`, and `snbt/` with a `// Type` comment after every value), the content packets
+(recipes, creative content, biomes, voxel shapes, commands) as JSON, and the index files
+`summary.json`, `items.json`, `blocks.json`, `entity_properties.json` and `start_game.json`.
+`nbt:read` and `nbt:convert` read `.nbt` (little-endian, network varint or big-endian, gzip,
+`level.dat`), `.snbt` and `.json`.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Done |
+| 1 | A download, server start, login, read or conversion failed; the message says which and how to fix it |
+| 2 | A mistake in the command line, the EULA was not accepted, or `--transport nethernet` without `--auth` |
+
+Run it after a Bedrock release to see what vanilla sends for a component before wrapping it, and to
+diff two versions. On 2026-12-05, BDS 1.26.66.1 for Linux sent 2,080 items (78 with component data),
+98 data-driven blocks, 138 entities and 13 entity property sets. All 190 SNBT files converted back to
+NBT identical to the `.nbt` files. Over NetherNet, BDS refuses clients without a Minecraft sign-in
+(error 37), so the default is RakNet; BDS then logs that game clients need NetherNet. See
+`tools/fetch-data/README.md`.
 
 ## Library tests
 

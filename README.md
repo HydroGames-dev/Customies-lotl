@@ -34,6 +34,12 @@ Use a compatible Axolotl checkout with its locked Composer dependencies. Run the
 [documentation](website/README.md). Browser tools use pinned npm dependencies;
 inputs stay local and uploaded scripts are parsed rather than executed.
 
+To see exactly what vanilla Bedrock sends for an item, block or entity, run
+`composer bds:setup -- --accept-eula` and `composer bds:fetch`.
+[tools/fetch-data](tools/fetch-data/README.md) downloads Bedrock Dedicated Server, logs in
+and saves the definitions as JSON, binary NBT and SNBT annotated with every value's type.
+It needs Go 1.25 or later.
+
 Historical upstream documentation remains at the [Customies Wiki](https://github.com/CustomiesDevs/Customies/wiki).
 Native concepts are documented in the [Microsoft item](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponentlist?view=minecraft-bedrock-stable)
 and [block](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/blockcomponentslist?view=minecraft-bedrock-stable) references.

@@ -23,6 +23,23 @@ does not establish Bedrock client rendering or prediction compatibility.
 - `tests/restart-server.py` takes `--port` (default 19265), so several restart tests
   can run at once.
 
+### Added
+
+- `tools/fetch-data` and Composer scripts to run it (`composer bds:setup`, `bds:run`,
+  `bds:fetch`, `nbt:read`, `nbt:convert`, `fetch-data:test`) in a new root `composer.json`.
+  `bds:setup` downloads Bedrock Dedicated Server 1.26.66.1 (or `--version latest`/`preview`)
+  and sets it up for a local login: RakNet transport, `online-mode=false`,
+  `allow-list=false`. `bds:fetch` starts it, logs in with gophertunnel v1.63.0 (protocol
+  2225), saves what the server sends and stops it. Item components, data-driven block
+  definitions, entity identifiers and entity properties are written three ways: JSON with
+  readable Molang, little-endian binary NBT, and SNBT with the type of every value
+  (`nutrition: 4, // Int`). Recipes, creative content, biomes, voxel shapes, commands and
+  other content packets are written as JSON. `--address` fetches from a running server,
+  such as Axolotl with Customies, and `--namespace` limits the files to some namespaces.
+  `nbt:read` and `nbt:convert` read and convert `.nbt` (any encoding, gzip, `level.dat`),
+  `.snbt` and `.json`. SNBT converts back to identical NBT. See
+  [tools/fetch-data/README.md](tools/fetch-data/README.md).
+
 ## 1.11.0 · 2026-12-03
 
 **Areas:** library, showcase, tools, website, compatibility

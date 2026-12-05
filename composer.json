@@ -1,0 +1,29 @@
+{
+    "name": "hydrogames-dev/customies-lotl",
+    "description": "Customies for Axolotl-PM. The Composer scripts set up Bedrock Dedicated Server and fetch its item, block and entity data with tools/fetch-data.",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1"
+    },
+    "config": {
+        "process-timeout": 0
+    },
+    "scripts": {
+        "bds:setup": "@php tools/fetch-data/fetch-data.php setup",
+        "bds:run": "@php tools/fetch-data/fetch-data.php run",
+        "bds:fetch": "@php tools/fetch-data/fetch-data.php fetch",
+        "nbt:read": "@php tools/fetch-data/fetch-data.php read",
+        "nbt:convert": "@php tools/fetch-data/fetch-data.php convert",
+        "fetch-data": "@php tools/fetch-data/fetch-data.php",
+        "fetch-data:test": "@php tools/fetch-data/fetch-data.php --go test ./..."
+    },
+    "scripts-descriptions": {
+        "bds:setup": "Download Bedrock Dedicated Server into tools/fetch-data/bds and configure it (add -- --accept-eula to skip the question)",
+        "bds:run": "Start the installed Bedrock Dedicated Server in this console; type stop to shut it down",
+        "bds:fetch": "Start BDS, log in and save item, block and entity data as JSON, NBT and SNBT in tools/fetch-data/data",
+        "nbt:read": "Print an .nbt, .snbt or .json file as annotated SNBT (-- FILE [--to json])",
+        "nbt:convert": "Convert files or folders between .json, .nbt and .snbt (-- INPUT [OUTPUT] [--to FORMAT])",
+        "fetch-data": "Run any tools/fetch-data command (-- COMMAND [ARGS])",
+        "fetch-data:test": "Run the tools/fetch-data Go tests"
+    }
+}
