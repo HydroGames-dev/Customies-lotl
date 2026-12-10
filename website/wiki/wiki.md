@@ -2,7 +2,7 @@
 The changelog lists what changed in each release. This wiki explains each change: why it was
 made, how it works, the classes and methods involved with their exact signatures, the tools
 and tests that check it, and worked examples. It covers the main code line from the first
-block trait work to 1.11.0, and every feature branch that is still in development.
+block trait work to 1.12.0, and every feature branch that is still in development.
 
 ## How the wiki is organised
 
@@ -16,11 +16,12 @@ block trait work to 1.11.0, and every feature branch that is still in developmen
 | [1.9.1](wiki-1-9-1.html) | Login item registries, restart persistence and the identifier fingerprint |
 | [1.10.0](wiki-1-10.html) | Redstone conductivity, Bedrock version gates and component coverage |
 | [1.11.0](wiki-1-11.html) | Hashed block network IDs, 1.26.70 readiness, texture fixes, the model texture checker and the unreleased 1.11.1 fixes |
+| [1.12.0](wiki-1-12.html) | Minecraft 26.70 on Axolotl 5.53.0, 26.60 hosts still supported, the merged preview work and the projectile default |
 | [Custom entities](wiki-entities.html) | `feat/entity-support`: entity definitions, properties, components, groups, events and spawn eggs |
 | [Recipes](wiki-recipes.html) | `feat/recipes`: recipe helpers, recipe files and custom crafting tables |
 | [WaterdogPE proxy](wiki-proxy.html) | `feat/waterdog-proxy`: identical IDs on every server behind a proxy |
 | [Multi-version hosts](wiki-multi-version.html) | `feat/multi-version`: one server for Bedrock 1.20.0 to 1.26.60 clients |
-| [Bedrock previews](wiki-preview.html) | `feat/preview_updates`: Bedrock 1.26.70 and 1.27.0.20 preview data |
+| [Bedrock previews](wiki-preview.html) | `feat/preview_updates`: Bedrock 1.26.70 and 1.27.0.20 preview data, merged into 1.12.0 |
 | [Tools and tests](wiki-tools.html) | Every tool, test script and workflow on every branch, with its command line, including `tools/fetch-data` and the Bedrock data build |
 
 ## Branches
@@ -30,12 +31,12 @@ main code plus one feature, so a feature branch has everything on the main pages
 
 | Branch | Library | Adds | Example plugin | Wiki |
 | --- | --- | --- | --- | --- |
-| [`feat/ai-made`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made) | 1.11.0 | Main code | [CustomiesShowcase](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made/examples/CustomiesShowcase) | Main release pages |
+| [`feat/ai-made`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made) | 1.12.0, unreleased | Main code, Minecraft 26.70 | [CustomiesShowcase](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made/examples/CustomiesShowcase), [CustomiesPreview](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made/examples/CustomiesPreview) | Main release pages |
 | [`feat/entity-support`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/entity-support) | 1.12.0, unreleased | Custom entities | [CustomiesEntities](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/entity-support/examples/CustomiesEntities) | [Custom entities](wiki-entities.html) |
 | [`feat/recipes`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/recipes) | 1.12.0, unreleased | Recipe helpers | [CustomiesRecipes](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/recipes/examples/CustomiesRecipes) | [Recipes](wiki-recipes.html) |
 | [`feat/waterdog-proxy`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/waterdog-proxy) | 1.12.0, unreleased | WaterdogPE support | [CustomiesNetwork](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/waterdog-proxy/examples/CustomiesNetwork) | [WaterdogPE proxy](wiki-proxy.html) |
 | [`feat/multi-version`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/multi-version) | 1.12.0, unreleased | Multi-version hosts | [CustomiesMultiVersion](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/multi-version/examples/CustomiesMultiVersion) | [Multi-version hosts](wiki-multi-version.html) |
-| [`feat/preview_updates`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/preview_updates) | 1.12.0, unreleased | Bedrock preview data | [CustomiesPreview](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/preview_updates/examples/CustomiesPreview) | [Bedrock previews](wiki-preview.html) |
+| [`feat/preview_updates`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/preview_updates) | 1.12.0, unreleased | Bedrock preview data, merged into the main code | [CustomiesPreview](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/preview_updates/examples/CustomiesPreview) | [Bedrock previews](wiki-preview.html) |
 
 Every branch also keeps a `BRANCH-CHANGES.md` that lists each of its commits with the
 reason for it; the [development branches](branches.html) page links them all. The feature
@@ -58,6 +59,7 @@ branches each add a `1.12.0 · Unreleased` changelog section, so they conflict i
 | 2026-12-03 | `feat/waterdog-proxy`, `feat/entity-support`, `feat/recipes`, `feat/preview_updates` | Proxy support, custom entities, recipes, preview data |
 | 2026-12-03 | All feature branches | Example plugins; 1.11.1 fixes (doctor `--server`, readable hash collisions) |
 | 2026-12-05 | `feat/ai-made` | `tools/fetch-data` for Bedrock Dedicated Server data, the BDS 1.26.66.1 snapshot and the [Bedrock data](bedrock-data.html) section |
+| 2026-12-10 | 1.12.0 (unreleased) | Minecraft 26.70 on Axolotl 5.53.0; `feat/preview_updates` merged |
 
 ## Reading the API references
 
@@ -72,8 +74,9 @@ branches each add a `1.12.0 · Unreleased` changelog section, so they conflict i
 
 ## What was tested
 
-Each page lists the hosts it was tested on. The usual set is Axolotl 5.51.3, 5.51.4,
-5.52.0 (with and without hashed block network IDs) and Axolotl's unreleased
-`bedrock-1.26.70` branch (protocol 2259); multi-version work also runs on NetherGames
-PocketMine-MP. The tests include real server starts and restarts. No Bedrock client was
+Each page lists the hosts it was tested on. Up to 1.11.0 and on the feature branches the
+usual set is Axolotl 5.51.3, 5.51.4, 5.52.0 (with and without hashed block network IDs)
+and Axolotl's unreleased `bedrock-1.26.70` branch (protocol 2259). From 1.12.0 it is the
+released Axolotl 5.51.0, 5.51.3, 5.52.0 and 5.53.0 (protocol 2259) and stable; multi-version
+work also runs on NetherGames PocketMine-MP. The tests include real server starts and restarts. No Bedrock client was
 connected for any of it, so how content looks and feels in game is not verified.

@@ -192,9 +192,10 @@ python3 examples/CustomiesPreview/tests/preview-server.py /path/to/axolotl --php
   reload the blocks and locker items from world storage, and ask every async worker for
   each placed state's class and network ID.
 
-Both pass on Axolotl's `bedrock-1.26.70` branch (2259), stable (2225), 5.51.3 and
-5.52.0; the server test was run on the 2259 and stable hosts. CI runs both on every host
-in `.github/workflows/compatibility.yml`.
+CI runs both on every host in `.github/workflows/compatibility.yml`: Axolotl 5.53.0
+and stable (26.70, protocol 2259) and 5.51.0, 5.51.3 and 5.52.0 (26.60, protocol 2225).
+All pass. Before the 26.70 release they were also run on Axolotl's `bedrock-1.26.70`
+development branch.
 
 ## Limits
 
@@ -202,7 +203,7 @@ in `.github/workflows/compatibility.yml`.
   playback and the `show_ui_on_interaction` field are untested in a client.
 - The fallback is chosen per host, not per player.
 - `InstrumentSoundComponent` is experimental client metadata.
-- Moving a world between a 1.26.70 and a 26.60 host was not tested. The identifiers
+- Moving a world between a 26.70 and a 26.60 host was not tested. The identifiers
   stay the same, but the models and the spikes class change.
 
 See [Bedrock version support](../../docs/bedrock-version-support.md) for every

@@ -6,12 +6,13 @@ is an example; it is not a dependency of your project.
 
 ### Check the target first
 
-This branch targets **Axolotl API 5.51.0**, **Minecraft Bedrock 26.60** and **protocol
-2225**. Use the host's matching PHP distribution. Automated checks currently use
-PHP 8.4; the [compatibility matrix](protocol-updates.html) lists exact commits.
-Axolotl 5.52.0, including its hashed block network IDs, and the 1.26.70 development
-branch also pass the test suite. Customies uses the host protocol and does not
-translate older clients.
+This branch targets **Axolotl 5.53.0**, **Minecraft Bedrock 26.70** and **protocol
+2259**. Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Bedrock 26.60
+(protocol 2225) still load it. Use the host's matching PHP distribution. Automated
+checks currently use PHP 8.4 on Axolotl 5.51.0, 5.51.3, 5.52.0 and 5.53.0, with hashed
+block network IDs on 5.52.0 and 5.53.0; the [compatibility matrix](protocol-updates.html)
+lists exact commits. Customies uses the host protocol and does not translate other
+clients: each Axolotl release accepts one Minecraft version.
 
 ### Install the library and your plugin
 

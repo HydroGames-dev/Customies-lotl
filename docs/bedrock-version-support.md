@@ -1,4 +1,4 @@
-# Bedrock version support · 2026-12-03
+# Bedrock version support · 2026-12-10
 
 Customies uses the host's codec and does not negotiate protocols, so Axolotl decides
 which Bedrock version clients run. This record lists what each Bedrock release
@@ -9,15 +9,19 @@ the next release.
 
 | Item | Value |
 | --- | --- |
-| Customies | 1.11.0 |
-| Axolotl | API 5.51.0; released [5.51.0 `f5e6a67`](https://github.com/axolotl-pm/PocketMine-MP/tree/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8) and [5.51.3 `155f720`](https://github.com/axolotl-pm/PocketMine-MP/tree/155f7209e725cf70dc0dd684479d791a7310990e), [5.52.0 release branch `f104ac0`](https://github.com/axolotl-pm/PocketMine-MP/tree/f104ac07908c7a7b5e9d0b49dec25815b6e5c47e), stable [`938ab53`](https://github.com/axolotl-pm/PocketMine-MP/tree/938ab537cad430ebfcaff0371297e39bc784b81c) |
-| Minecraft | 1.26.60 (display 26.60), protocol 2225 |
-| Next Minecraft | 1.26.70, protocol 2259, on Axolotl's [`bedrock-1.26.70` branch `d520d54`](https://github.com/axolotl-pm/PocketMine-MP/tree/d520d544903799008dd9527207d4f12b7ea47494) (development, not released) |
-| Mojang schemas, release | [bedrock-samples `15701fa`](https://github.com/Mojang/bedrock-samples/tree/15701fa9c13923f12662984c32c124327e40e3d3), 1.26.60.5, 27 October 2026 |
-| Mojang schemas, preview | [1.26.70.26 `5da555c`](https://github.com/Mojang/bedrock-samples/tree/5da555cdbe85316ba56f4bc233fe1076f2af6ea8), 17 November 2026; [1.27.0.20 `5258bd1`](https://github.com/Mojang/bedrock-samples/tree/5258bd1e0425f1c56b03292cd547af3f2620adf3), 1 December 2026 |
+| Customies | 1.12.0 |
+| Minecraft | 26.70 (network 1.26.70), protocol 2259, released 8 December 2026 |
+| Axolotl, 26.70 | [5.53.0 `6f76778`](https://github.com/axolotl-pm/PocketMine-MP/tree/6f76778a7bed75ca75046d2f0c185bef1ed59ae9) (9 December 2026): BedrockProtocol 65.0.0, BedrockData 6.11.0, block upgrade schema 5.6.0, item upgrade schema 1.21.0; stable [`dab825d`](https://github.com/axolotl-pm/PocketMine-MP/tree/dab825deb2439736bea3454d0bdb6fa0a67c17e7) |
+| Axolotl, 26.60 (still supported) | Plugin API 5.51.0. [5.51.0 `f5e6a67`](https://github.com/axolotl-pm/PocketMine-MP/tree/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8), [5.51.3 `155f720`](https://github.com/axolotl-pm/PocketMine-MP/tree/155f7209e725cf70dc0dd684479d791a7310990e), [5.52.0 `c74f799`](https://github.com/axolotl-pm/PocketMine-MP/tree/c74f799cf1bea81e1aadd875a3f87691d438f7a0); protocol 2225 |
+| Mojang schemas, release | [bedrock-samples v1.26.70.3 `8f675ac`](https://github.com/Mojang/bedrock-samples/tree/8f675ac1018d3c170a8cc1027421275c7867ad2b); 26.60: [v1.26.60.5 `15701fa`](https://github.com/Mojang/bedrock-samples/tree/15701fa9c13923f12662984c32c124327e40e3d3) |
+| Mojang schemas, preview | [1.27.0.20 `5258bd1`](https://github.com/Mojang/bedrock-samples/tree/5258bd1e0425f1c56b03292cd547af3f2620adf3), 1 December 2026 |
+| Bedrock Dedicated Server | 1.26.70.3 (`tools/fetch-data` default) |
 
-All Customies tests pass on every host above, including the 1.26.70 branch. Released
-Axolotl builds still use protocol 2225.
+Axolotl 5.53.0 accepts only 26.70 clients, and 5.51/5.52 only 26.60 clients. The
+version gates below switch Customies between the two. `RuntimeCompatibility` reports
+protocol 2259 as the release target and 2225 as still supported. CI runs every test on
+5.51.0, 5.51.3, 5.52.0, 5.53.0 and stable; see the
+[26.70 verification record](../docs/bedrock-26.70-verification.md) for the results.
 
 ## Hashed block network IDs
 
@@ -34,19 +38,22 @@ Customies 1.10 and earlier wrote offsets in both modes. Do not enable the settin
 those versions: custom blocks, and vanilla blocks sorted after them, show as the wrong
 block.
 
-## Component coverage at 1.26.60
+## Component coverage at 1.26.70
 
-Customies wraps 34 of the 52 block components and 42 of the 44 item components in
-Mojang's 1.26.60 schemas. Eleven of the remaining block components are deprecated
-event components (`on_interact`, `queued_ticking`, `unit_cube` and similar). The rest
-describe server behavior, which Customies does not send to clients:
+Customies wraps 34 of the 53 block components and 42 of the 44 item components in
+Mojang's 1.26.70.3 schemas (1.26.60.5: 52 block components; 1.26.70 adds
+`jukebox_playlist_source`). The 1.26.70.3 block and item schemas are identical to the
+1.26.70.26 preview's. Eleven of the remaining block components are deprecated event
+components (`on_interact`, `queued_ticking`, `unit_cube` and similar). The rest describe
+server behavior, which Customies does not send to clients:
 
 | Component | Customies | Server-side equivalent on Axolotl |
 | --- | --- | --- |
 | `redstone_conductivity` | `RedstoneConductivityComponent`, new in 1.10.0 | Server conductor rule, see [Redstone](#redstone-on-axolotl-551) |
-| `vibration_properties` (new in 1.26.60) | Not sent | Axolotl has no sculk or vibration system |
-| `neighbor_change` (new in 1.26.60) | Not sent | A Script API event filter; override `onNearbyBlockChange()` (it does not report the changed side) |
-| `enchantment_power_transmitter` (new in 1.26.60) | Not sent | Needs host support: `EnchantingHelper` only counts bookshelves through air gaps |
+| `vibration_properties` (format 1.26.60; out of experiments in 26.70) | Not sent | Axolotl has no sculk or vibration system |
+| `neighbor_change` (format 1.26.60; out of experiments in 26.70) | Not sent | A Script API event filter; override `onNearbyBlockChange()` (it does not report the changed side) |
+| `enchantment_power_transmitter` (format 1.26.60; out of experiments in 26.70) | Not sent | Needs host support: `EnchantingHelper` only counts bookshelves through air gaps |
+| `jukebox_playlist_source` (new in 26.70; format 1.26.70 and Upcoming Creator Features) | Not sent | Jukebox playlists run on the server; Axolotl 5.53.0 has none |
 | `redstone_producer` | Not sent | Implement `pocketmine\block\utils\RedstoneSignalEmitter` |
 | `redstone_consumer` | Not sent | Axolotl computes power in PHP |
 | `loot` | Not sent | Override `getDropsForCompatibleTool()` |
@@ -97,16 +104,39 @@ Axolotl moves to that Minecraft version, so content keeps loading on 26.60 hosts
 | `container_show_ui` | 1.26.70 | `BlockEntityComponent(..., showUiOnInteraction: false)` sends `container.show_ui_on_interaction: false` |
 
 `CollisionBoxComponent::MAX_BOXES` stays 16 for existing callers. `tools/doctor.php`
-lists every gate and whether it is active under `bedrock_features`. Gates taken from
-preview schemas are re-checked against the released schemas before a host update is
-accepted.
+lists every gate and whether it is active under `bedrock_features`. All three gates were
+taken from previews and Axolotl's `bedrock-1.26.70` branch, and re-checked against the
+release: Mojang's 1.26.70.3 schemas still allow 32 boxes and add
+`show_ui_on_interaction`, and Axolotl 5.53.0's vanilla `data_driven_blocks.nbt` still
+networks `shape` and `useVoxelShapes`.
 
-## 1.26.70
+## 26.70 (1.26.70)
 
-Checked against Axolotl `bedrock-1.26.70` `d520d54` (protocol 2259), whose vanilla
-data comes from the 1.26.70.26 preview, and Mojang's 1.26.70.26 schemas. The networked vanilla block definitions differ from 26.60 in three
-places: `collision_box` adds `shape` and `useVoxelShapes`, `light_dampening`
-(`lightLevel`, a byte) is now sent for vanilla blocks, and `vanilla_block_data` drops
+Checked against the release: Axolotl 5.53.0 (protocol 2259), Mojang's v1.26.70.3
+schemas and the 26.70 release notes. The release notes were read from
+[minecraft.wiki](https://minecraft.wiki/w/Bedrock_Edition_26.70) because
+[Mojang's changelog page](https://feedback.minecraft.net/hc/en-us/articles/50315932701837-Minecraft-Bedrock-Edition-26-70-Changelog)
+refused automated requests.
+
+The work was first done against Axolotl's `bedrock-1.26.70` branch `d520d54`, whose data
+came from the 1.26.70.26 preview. The release differs from that branch only where
+Customies does not look:
+
+- BedrockProtocol 65.0.0 against the branch's `90b40fb`: chat, music playback, virtual
+  container and `PassengerOfBlockData` code. `ResourcePackStackPacket`,
+  `LevelSoundEvent`, `StartGamePacket`, `ItemRegistryPacket` and the block palette types
+  are unchanged.
+- BedrockData 6.11.0 against the branch's `3f2f566`: `protocol_info.json` (revision 3
+  instead of 26) and `required_item_list.json`, where 34 vanilla items (apple, bundles,
+  spears, trial keys, wind charge, ice ball and others) now send
+  `item_properties.allow_off_hand: true` for the 26.70 Off-hand Parity experiment.
+  `canonical_block_states.nbt`, `data_driven_blocks.nbt`, `level_sound_id_map.json`
+  and `voxel_shapes.json` are byte-identical.
+- Mojang's block and item schemas: no difference between 1.26.70.26 and 1.26.70.3.
+
+The networked vanilla block definitions differ from 26.60 in three places:
+`collision_box` adds `shape` and `useVoxelShapes`, `light_dampening` (`lightLevel`, a
+byte) is now sent for vanilla blocks, and `vanilla_block_data` drops
 `can_dampen_vibrations` and `can_occlude_vibrations`. Customies matches the first two
 and never sent the vibration flags.
 
@@ -115,27 +145,32 @@ and never sent the vibration flags.
 | `collision_box` accepts up to 32 boxes | Gated, see above |
 | `collision_box` network envelope adds `shape` and `useVoxelShapes` | Gated; sends an empty shape and `false`, as vanilla does |
 | `collision_box` accepts a shape identifier (`minecraft:empty`, `minecraft:unit_cube` or a custom voxel shape) behind the VoxelShape experiment | The converter turns `minecraft:unit_cube` into a full box and `minecraft:empty` into disabled collision, which need no experiment. Custom voxel shapes are not supported; they need shape registration on the host |
-| Format 1.26.70 `collision_box` boxes use `min`/`max` (0–16) instead of `origin`/`size` | The converter accepts both and notes the field names that do not match the file's format |
+| Format 1.26.70 `collision_box` boxes use `min`/`max` (0–16); `origin`/`size` is deprecated. `min`/`max` no longer needs Upcoming Creator Features | The converter accepts both and notes the field names that do not match the file's format |
 | `destructible_by_mining` at format 1.26.70 renames `seconds_to_destroy` to `base_time_to_destroy` | Sent unchanged as `value`. Mojang's schema calls the number server ticks, but Mojang's own 1.26.70 packs keep the old values (`calcite_stairs` 0.75, `packed_ice_brick_slab` 0.5) and the 2259 host networks them unchanged. Customies 1.10.0 and 1.11.0 divided the number by 20; convert those packs again |
-| Block entity `container.show_ui_on_interaction` (default true) | `BlockEntityComponent` parameter `showUiOnInteraction`, behind the `container_show_ui` gate. No vanilla block sends it, so the networked name follows the other container fields and is unverified |
-| Six new sounds: `convert_to_frostbite`, `convert_to_zombie`, `crack`, `ice_ball.throw`, `record.flurry`, `imitate.frostbite` | Added to `SoundEvent` and marked 1.26.70 and later; 26.60 clients do not know them. In the 2259 host's `level_sound_id_map.json`, ID 614 changes from `ice_ball.break` to `convert_to_frostbite` and the other five take 615–619; no other ID changes. Mojang's 1.26.70 list drops `ice_ball.break`, which `SoundEvent` never had. Sound fields and `LevelSoundEventPacket` carry names, not IDs. [CustomiesPreview](../examples/CustomiesPreview/README.md) falls back to older sounds on 26.60 hosts |
+| Block entity containers leave Upcoming Creator Features (format 1.26.20 and later); `container.show_ui_on_interaction` (default true) is new | `BlockEntityComponent` parameter `showUiOnInteraction`, behind the `container_show_ui` gate. No vanilla block sends it, so the networked name follows the other container fields and is unverified |
+| Six new sounds: `convert_to_frostbite`, `convert_to_zombie`, `crack`, `ice_ball.throw`, `record.flurry`, `imitate.frostbite` | Added to `SoundEvent` and marked 1.26.70 and later; 26.60 clients do not know them. In Axolotl 5.53.0's `level_sound_id_map.json`, ID 614 changes from `ice_ball.break` to `convert_to_frostbite` and the other five take 615–619; no other ID changes. Mojang's 1.26.70 list drops `ice_ball.break`, which `SoundEvent` never had. Sound fields and `LevelSoundEventPacket` carry names, not IDs. [CustomiesPreview](../examples/CustomiesPreview/README.md) falls back to older sounds on 26.60 hosts |
+| Item `projectile.minimum_critical_power` defaults to -1 at item format 1.26.70; negative values disable critical hits | Customies always sends the value; `ProjectileComponent::NO_CRITICAL_HITS` is -1. The converter now converts `minecraft:projectile` and writes -1 when a format 1.26.70 file leaves the field out (0 for older formats) |
+| `jukebox_playlist_source` (Upcoming Creator Features) | Not wrapped: playlists are server behavior. The converter reports it |
+| `vibration_properties`, `neighbor_change`, `enchantment_power_transmitter` leave Upcoming Creator Features | Still not sent: they describe server behavior, see above |
 | `PassengerOfBlockData` gains `blockType` and `packUUID` | Host codec change; Customies does not build this packet |
-| Item `projectile.minimum_critical_power` defaults to -1; negative values disable critical hits | Customies always sends the value; `ProjectileComponent::NO_CRITICAL_HITS` is -1 |
-| `jukebox_playlist_source` (Upcoming Creator Features) | Not wrapped. The converter reports it |
-| `ResourcePackStackPacket` editor pack type becomes an int | Host codec change; Customies does not build this packet |
+| `ResourcePackStackPacket` editor pack type becomes an int (`EditorPackType`) | Host codec change. Customies only merges experiments into the packet; `tests/protocol.php` builds it with either signature |
+| Off-hand Parity experiment: every item can be held in the off-hand | Vanilla items send `allow_off_hand: true`. Custom items keep what `AllowOffHandComponent` says |
+| Repeaters gain a `locked` block state (Axolotl 5.53.0 `RedstoneRepeater::isLocked()`) | Vanilla block; no effect on custom blocks |
 
-The 2259 branch does not have the hashed block network ID support of Axolotl 5.52.0, so
-`tests/hashed-ids.php` skips there.
+Axolotl 5.53.0 keeps 5.52.0's hashed block network IDs, so `tests/hashed-ids.php` and the
+hashed restart test run on it. (The `bedrock-1.26.70` development branch had no hashed IDs.)
 
 The [CustomiesPreview example](../examples/CustomiesPreview/README.md) uses each
-1.26.70 change with its 26.60 fallback: a 32- or 16-box block, a container with
+26.70 change with its 26.60 fallback: a 32- or 16-box block, a container with
 `showUiOnInteraction: false`, the new sounds, and blocks converted from format 1.26.70
 files. Its startup log lists which gates are active on the host.
 
 ## 1.27.0.20 preview
 
 Mojang's 1.27.0.20 schemas add no released-format block or item components, and no
-Axolotl branch targets 1.27 yet, so Customies has no 1.27 profile. The beta schemas
+Axolotl branch targets 1.27 yet, so Customies has no 1.27 profile. BDS offers the
+1.27.0.22 preview; `composer bds:setup -- --version preview` installs it, but
+gophertunnel v1.64.0 speaks only protocol 2259. The beta schemas
 (Upcoming Creator Features) list two additions that no vanilla block sends:
 
 | Change | Customies status |

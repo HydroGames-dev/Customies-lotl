@@ -1,17 +1,16 @@
-## Minecraft 26.60 is the current target
+## Minecraft 26.70 is the current target
 
-Customies 1.11.0 requires Axolotl API 5.51.0 and targets protocol 2225 with released 26.60 dependencies. It also runs on Axolotl 5.52.0, including its hashed block network IDs, and on Axolotl's 1.26.70 development branch. Customies extends the host's registries and uses its codecs rather than translating client protocols.
+Customies 1.12.0 targets Axolotl 5.53.0, Minecraft 26.70 and protocol 2259. Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60 (protocol 2225) still load it; [version gates](#version-gates-and-minecraft-12670) pick each host's limits and fields. Each Axolotl release accepts one Minecraft version: 5.53.0 only 26.70 clients, 5.51 and 5.52 only 26.60 clients. Customies extends the host's registries and uses its codecs rather than translating client protocols.
 
-| CI target | Axolotl commit | Protocol source |
+| CI target | Axolotl commit | Minecraft / protocol |
 | --- | --- | --- |
-| Released 5.51.0 | `f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8` | Host lockfile, `64.0.0+bedrock-1.26.60` |
-| Released 5.51.3 | `155f7209e725cf70dc0dd684479d791a7310990e` | Same released dependency |
-| 5.52.0 release branch | `f104ac07908c7a7b5e9d0b49dec25815b6e5c47e` | Same; adds hashed block network IDs |
-| Stable snapshot | `938ab537cad430ebfcaff0371297e39bc784b81c` | Same; includes hashed block network IDs |
-| Protocol master | Stable `7831952d6a970d1700ca82742ab2ac4dbe61ff80` | `64eae48f05b8d1e4d474ead89711600996f1c5af` |
-| 1.26.70 branch (allowed to fail) | `d520d544903799008dd9527207d4f12b7ea47494` | Protocol 2259, Minecraft 1.26.70 |
+| Released 5.51.0 | `f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8` | 26.60 / 2225, `64.0.0+bedrock-1.26.60` |
+| Released 5.51.3 | `155f7209e725cf70dc0dd684479d791a7310990e` | 26.60 / 2225 |
+| Released 5.52.0 | `c74f799cf1bea81e1aadd875a3f87691d438f7a0` | 26.60 / 2225; adds hashed block network IDs |
+| Released 5.53.0 | `6f76778a7bed75ca75046d2f0c185bef1ed59ae9` | 26.70 / 2259, `65.0.0+bedrock-1.26.70` |
+| Stable snapshot | `dab825deb2439736bea3454d0bdb6fa0a67c17e7` | 26.70 / 2259 (5.53.1 development) |
 
-The released dependency uses protocol source `f9d8b40da3940cef8242b0da34ba41fe49ea7364`. The host locks BedrockData `6.10.0+bedrock-1.26.60`, block-upgrade schema `5.5.0` and item-upgrade schema `1.20.0`. Tests use PHP 8.4.16. The pinned workflow is the reproducible record.
+CI runs every test on all five, with hashed block network IDs on 5.52.0, 5.53.0 and stable. Axolotl 5.53.0 locks BedrockProtocol `65.0.0+bedrock-1.26.70` (`b524414`), BedrockData `6.11.0+bedrock-1.26.70`, block-upgrade schema `5.6.0` and item-upgrade schema `1.21.0`; 5.51.0 locks BedrockProtocol `64.0.0+bedrock-1.26.60`, BedrockData `6.10.0+bedrock-1.26.60`, block-upgrade schema `5.5.0` and item-upgrade schema `1.20.0`. Tests use PHP 8.4. The pinned workflow is the reproducible record; the [26.70 verification record](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/docs/bedrock-26.70-verification.md) lists the results.
 
 ## Hashed block network IDs (Axolotl 5.52.0)
 
@@ -62,7 +61,7 @@ The other components added in Mojang's 1.26.60 schemas, `vibration_properties`, 
 
 ## Version gates and Minecraft 1.26.70
 
-`BedrockVersion` reads the host's Minecraft network version. Gated behavior switches on only when Axolotl moves to that version, so 26.60 hosts are unaffected:
+`BedrockVersion` reads the host's Minecraft network version. Gated behavior switches on only on hosts at that version or later, so 26.60 hosts keep their behavior:
 
 | Gate | From | Effect |
 | --- | --- | --- |
@@ -70,9 +69,11 @@ The other components added in Mojang's 1.26.60 schemas, `vibration_properties`, 
 | `collision_box_shape` | 1.26.70 | `collision_box` also sends `shape: ""` and `useVoxelShapes: false` |
 | `container_show_ui` | 1.26.70 | `BlockEntityComponent` can send `container.show_ui_on_interaction: false` |
 
-`MAX_BOXES` stays 16, and `tools/doctor.php` lists every gate under `bedrock_features`.
+`MAX_BOXES` stays 16, and `tools/doctor.php` lists every gate under `bedrock_features`. The gates were built on Axolotl's `bedrock-1.26.70` branch and the 1.26.70.26 preview. The released 26.70 data in Axolotl 5.53.0 and Mojang's 1.26.70.3 schemas match them wherever Customies reads them, so none changed.
 
-Axolotl's `bedrock-1.26.70` branch (protocol 2259) passes every Customies test, and CI runs it as an allowed-to-fail target until Axolotl releases it. Compared with 26.60, its vanilla block definitions add the two collision fields above and send `light_dampening`, and drop the vibration flags from `vanilla_block_data`; Customies already sent neither. Format 1.26.70 renames `seconds_to_destroy` to `base_time_to_destroy`. Mojang's schema calls it server ticks, but Mojang's own 1.26.70 packs keep the old numbers (`calcite_stairs` 0.75) and the host networks them unchanged as `value`, so the converter passes the number through; 1.10.0 and 1.11.0 divided it by 20. The converter accepts 32 collision boxes and the `minecraft:unit_cube` and `minecraft:empty` shapes in format 1.26.70 files; custom voxel shapes and `jukebox_playlist_source` remain unsupported. Block entity containers gain `show_ui_on_interaction`, `SoundEvent` gains the six 1.26.70 sounds, and a negative projectile `minimum_critical_power` disables critical hits (`ProjectileComponent::NO_CRITICAL_HITS`). The branch's data comes from the 1.26.70.26 preview and it lacks the hashed block IDs of 5.52.0.
+Compared with 26.60, 26.70's vanilla block definitions add the two collision fields above and send `light_dampening`, and drop the vibration flags from `vanilla_block_data`; Customies already sent neither. In 26.70, `min`/`max` collision boxes (format 1.26.70, up to 32), block entity containers, `neighbor_change`, `enchantment_power_transmitter` and `vibration_properties` leave Upcoming Creator Features. Customies still enables that experiment for every client, which the remaining experimental fields (`entityStorage`, `jukebox_playlist_source`) need.
+
+Format 1.26.70 renames `seconds_to_destroy` to `base_time_to_destroy`. Mojang's schema calls it server ticks, but Mojang's own 1.26.70 packs keep the old numbers (`calcite_stairs` 0.75) and the host networks them unchanged as `value`, so the converter passes the number through; 1.10.0 and 1.11.0 divided it by 20. The converter accepts 32 collision boxes and the `minecraft:unit_cube` and `minecraft:empty` shapes in format 1.26.70 files; custom voxel shapes and `jukebox_playlist_source` remain unsupported. Block entity containers gain `show_ui_on_interaction`, `SoundEvent` gains the six 1.26.70 sounds, and a negative projectile `minimum_critical_power` disables critical hits (`ProjectileComponent::NO_CRITICAL_HITS`). From item format 1.26.70 that is also Mojang's default, which the converter now writes out.
 
 Mojang's 1.27.0.20 preview schemas add no released-format block or item components. Their beta schemas add `minecraft:climbable` and `flammable.infinite_burning`, which no vanilla block sends yet, so Customies does not wrap them. Run `php tools/component-coverage.php /path/to/bedrock-samples origin/preview --strict` to compare Mojang's newest schemas with Customies; the [Bedrock version support](bedrock-versions.html) page has the full checklist.
 
@@ -92,4 +93,4 @@ Tests cover join/registry codecs, state persistence, cache invalidation, hashed 
 
 Mojang's Script API, stricter entity JSON schemas, loot changes and new experimental script components do not automatically become PocketMine PHP systems. Customies does not run `@minecraft/server` or a BDS behavior-pack interpreter. Use PHP hooks for authoritative gameplay. Test a real Minecraft client for rendering, custom sounds, prediction and experimental metadata acceptance.
 
-Sources: [Axolotl 5.52.0 changelog](https://github.com/axolotl-pm/PocketMine-MP/blob/f104ac07908c7a7b5e9d0b49dec25815b6e5c47e/changelogs/5.52.md), [Mojang changelog](https://feedback.minecraft.net/hc/en-us/articles/49852828563853-Minecraft-Bedrock-Edition-26-60-Changelog), [Axolotl 5.51.0](https://github.com/axolotl-pm/PocketMine-MP/tree/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8), [released lockfile](https://github.com/axolotl-pm/PocketMine-MP/blob/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8/composer.lock).
+Sources: [Axolotl 5.53.0](https://github.com/axolotl-pm/PocketMine-MP/tree/6f76778a7bed75ca75046d2f0c185bef1ed59ae9), [26.70 release notes](https://minecraft.wiki/w/Bedrock_Edition_26.70), [Mojang 26.70 changelog](https://feedback.minecraft.net/hc/en-us/articles/50315932701837-Minecraft-Bedrock-Edition-26-70-Changelog), [Axolotl 5.52.0 changelog](https://github.com/axolotl-pm/PocketMine-MP/blob/f104ac07908c7a7b5e9d0b49dec25815b6e5c47e/changelogs/5.52.md), [Mojang 26.60 changelog](https://feedback.minecraft.net/hc/en-us/articles/49852828563853-Minecraft-Bedrock-Edition-26-60-Changelog), [Axolotl 5.51.0](https://github.com/axolotl-pm/PocketMine-MP/tree/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8), [released lockfile](https://github.com/axolotl-pm/PocketMine-MP/blob/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8/composer.lock).

@@ -4,6 +4,11 @@ The `feat/preview_updates` branch follows Bedrock's 1.26.70 and 1.27.0.20 previe
 field `show_ui_on_interaction` and the new sounds behind version checks, teaches the website converter format
 1.26.70 files, and adds the CustomiesPreview example plugin, which uses every change with a 26.60 fallback.
 
+> **Merged into 1.12.0.** Minecraft 26.70 was released on 8 December 2026 and Axolotl 5.53.0 runs it.
+> This branch was merged into the main code for [1.12.0](wiki-1-12.html), which checks every change below
+> against the released data (none needed changing) and makes 26.70 the target. This page describes the
+> branch as it was built, on the preview data.
+
 ## Summary
 
 | Commit | Change |

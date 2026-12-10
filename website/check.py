@@ -61,7 +61,7 @@ for scope in ('customies','showcase','migration','wiki','data'):
     assert all((r['url'].split('.html')[0] in wiki)==(scope=='wiki') for r in records)
     assert all((r['url'].split('.html')[0] in data_pages)==(scope=='data') for r in records)
 # Changelog wiki: every page is published in its own section, reachable from the workspace tabs.
-assert {'wiki','wiki-tools','wiki-1-11','wiki-entities','wiki-recipes','wiki-proxy','wiki-multi-version','wiki-preview'}<=wiki
+assert {'wiki','wiki-tools','wiki-1-11','wiki-1-12','wiki-entities','wiki-recipes','wiki-proxy','wiki-multi-version','wiki-preview'}<=wiki
 for name in wiki:
     page=(OUT/(name+'.html')).read_text(encoding='utf-8')
     assert 'data-scope="wiki"' in page and 'href="wiki.html" aria-current=page' in page,name+': not in the wiki section'

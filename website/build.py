@@ -84,7 +84,7 @@ MIGRATION_KEYS=set(MIGRATION_PAGES)
 # <!-- title: ... | description: ... -->.
 WIKI_GROUPS=[
  ('Overview',['wiki']),
- ('Main releases',['wiki-before-1-6','wiki-1-6','wiki-1-7','wiki-1-8','wiki-1-9','wiki-1-9-1','wiki-1-10','wiki-1-11']),
+ ('Main releases',['wiki-before-1-6','wiki-1-6','wiki-1-7','wiki-1-8','wiki-1-9','wiki-1-9-1','wiki-1-10','wiki-1-11','wiki-1-12']),
  ('Feature branches',['wiki-entities','wiki-recipes','wiki-proxy','wiki-multi-version','wiki-preview']),
  ('Reference',['wiki-tools']),
 ]
@@ -130,7 +130,7 @@ for key,label,category,description in articles:
     position=next(i for i,p in enumerate(pages) if p[0]==('block-components' if category=='Blocks' else 'item-components'))
     pages.insert(position,(key,label,category,description,(BASE/'articles'/(key+'.md')).read_text(encoding='utf-8')))
 extra_articles=[
- ('protocol-updates','Protocol compatibility','Server & compatibility','Pinned Axolotl 26.60 targets, cache correctness and verification.'),
+ ('protocol-updates','Protocol compatibility','Server & compatibility','Pinned Axolotl 26.70 and 26.60 targets, cache correctness and verification.'),
  ('diagnostics','Runtime diagnostics','Server & compatibility','Inspect definitions and collect precise host information.'),
  ('how-it-works','How Customies works','Understanding Customies','From registration through joining, gameplay and persistence.'),
  ('data-guide','Data & persistence','Understanding Customies','Choose storage, validate NBT and plan migrations.'),
@@ -145,7 +145,7 @@ insert=next(i for i,p in enumerate(pages) if p[0]=='showcase')
 for offset,(key,label,category,description) in enumerate(extra_articles):pages.insert(insert+offset,(key,label,category,description,(BASE/'articles'/(key+'.md')).read_text(encoding='utf-8')))
 # The dated version record stays in docs/ beside the other verification records; publish it unchanged.
 VERSION_RECORD='docs/bedrock-version-support.md'
-pages.insert(next(i for i,p in enumerate(pages) if p[0]=='protocol-updates')+1,('bedrock-versions','Bedrock version support','Server & compatibility','26.60 and 1.26.70 coverage, hashed block IDs, version gates and server-side equivalents.',(ROOT/VERSION_RECORD).read_text(encoding='utf-8')))
+pages.insert(next(i for i,p in enumerate(pages) if p[0]=='protocol-updates')+1,('bedrock-versions','Bedrock version support','Server & compatibility','26.70 and 26.60 coverage, hashed block IDs, version gates and server-side equivalents.',(ROOT/VERSION_RECORD).read_text(encoding='utf-8')))
 insert=next(i for i,p in enumerate(pages) if p[0]=='showcase')
 pages.insert(insert,('tools','Browser toolbox','Tools','Small local tools for authoring and reviewing Customies content.',TOOLS_LANDING))
 for offset,(key,(label,description,source)) in enumerate(TOOL_PAGES.items(),1):pages.insert(insert+offset,(key,label,'Tools',description,source))
@@ -155,12 +155,13 @@ pages.insert(insert,('changelog','Changelog','Library','Release changes, migrati
 # and publishes this branch's record, with its branch map table replaced by one that links every branch.
 BRANCH_RECORD='BRANCH-CHANGES.md'
 BRANCHES=[
- ('feat/ai-made','the 1.11.0 branch','Main code: library 1.11.0 and this website',None),
+ ('feat/ai-made','the 1.11.0 branch','Main code: library 1.12.0 (Bedrock 26.70) and this website',None),
  ('feat/entity-support','`feat/ai-made`','Custom entities: properties, components, groups, events, spawn eggs','docs/entities.md'),
  ('feat/recipes','`feat/ai-made`','Recipe helpers, behavior pack recipe files, custom crafting tables','docs/recipes.md'),
- ('feat/preview_updates','`feat/ai-made`','Bedrock 1.26.70 and 1.27.0.20 preview data','docs/bedrock-version-support.md'),
+ ('feat/preview_updates','`feat/ai-made`','Bedrock 1.26.70 and 1.27.0.20 preview data; merged into `feat/ai-made` for 1.12.0','docs/bedrock-version-support.md'),
  ('feat/waterdog-proxy','the 1.11.0 branch','Several servers behind WaterdogPE','docs/proxy.md'),
  ('feat/multi-version','1.10.0, then 1.11.0 merged in','NetherGames hosts that accept Bedrock 1.20.0 to 1.26.60','docs/multi-version.md'),
+ ('claude/fervent-einstein-8jdsuh','`feat/ai-made` (1.11.1)','Working branch of the 1.12.0 update (Bedrock 26.70)','CHANGELOG.md'),
  ('claude/customies-bedrock-updates-38f3t5','`feat/block-traits-presets` (1.10.0)','Working branch of the 1.11.0 update','CHANGELOG.md'),
 ]
 def branch_page():
@@ -340,7 +341,7 @@ python examples/CustomiesShowcase/tools/build.py --php /path/to/pmmp/php
 
 Building committed assets needs Python and PHP with Phar. Regenerating textures
 also needs Pillow and ffmpeg. The host's protocol dependencies determine accepted
-Minecraft versions; 1.26.52/1.26.60 have not been client-tested here.
+Minecraft versions; 26.60 and 26.70 have not been client-tested here.
 ''')
 
 for key,title,category,description,source in pages:

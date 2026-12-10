@@ -128,7 +128,7 @@ CI rejects fixture drift. The eight-cell occupancy check fully describes these
 half-cube stairs, not arbitrary meshes. The builder removes the retired toolbox
 pages and scripts when rebuilding an existing preview directory.
 
-`articles/protocol-updates.md` records the 1.7.0 released 26.60 host/protocol matrix and
+`articles/protocol-updates.md` records the released 26.70 and 26.60 host/protocol matrix (1.12.0) and
 `articles/diagnostics.md` documents the PHP API and standalone CLI doctor; the library has no in-game commands.
 The library version in page headers/download labels comes from `plugin.yml`.
 

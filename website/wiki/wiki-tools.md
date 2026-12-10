@@ -79,9 +79,9 @@ run it. It describes the branches as they were on 2026-12-03 (`feat/ai-made` at 
 | `examples/CustomiesMultiVersion/tests/server.py` (+ `server-probe/`) | `feat/multi-version` | Test, real server | `python3 examples/CustomiesMultiVersion/tests/server.py HOST [--php PHP] [--port N] [--hashed-ids]` |
 | `examples/CustomiesMultiVersion/tests/verify_assets.py` | `feat/multi-version` | Test | `python3 examples/CustomiesMultiVersion/tests/verify_assets.py` |
 | `examples/CustomiesMultiVersion/tools/inspect.php` | `feat/multi-version` | Report | `php -d memory_limit=2G examples/CustomiesMultiVersion/tools/inspect.php HOST [--protocol=P,...] [--as=V,...] [--hashed] [--summary/--markdown/--json]` |
-| `examples/CustomiesPreview/tests/verify.php` | `feat/preview_updates` | Test | `php examples/CustomiesPreview/tests/verify.php HOST` |
-| `examples/CustomiesPreview/tests/preview-server.py` (+ `server-probe/`) | `feat/preview_updates` | Test, two real servers | `python3 examples/CustomiesPreview/tests/preview-server.py HOST [--php PHP] [--port N] [--cycles N]` |
-| `examples/CustomiesPreview/tools/convert.cjs` | `feat/preview_updates` | Generator | `node examples/CustomiesPreview/tools/convert.cjs [--check]` |
+| `examples/CustomiesPreview/tests/verify.php` | `feat/ai-made` (from 1.12.0), `feat/preview_updates` | Test | `php examples/CustomiesPreview/tests/verify.php HOST` |
+| `examples/CustomiesPreview/tests/preview-server.py` (+ `server-probe/`) | `feat/ai-made` (from 1.12.0), `feat/preview_updates` | Test, two real servers | `python3 examples/CustomiesPreview/tests/preview-server.py HOST [--php PHP] [--port N] [--cycles N]` |
+| `examples/CustomiesPreview/tools/convert.cjs` | `feat/ai-made` (from 1.12.0), `feat/preview_updates` | Generator | `node examples/CustomiesPreview/tools/convert.cjs [--check]` |
 
 ## Library reports
 
@@ -511,16 +511,31 @@ tests or resource pack, or the website's authoring, migration and PHP check file
 | --- | --- | --- |
 | `release-5.51.0` | `f5e6a67` | |
 | `release-5.51.3` | `155f720` | |
+| `release-5.52.0` | `c74f799` (tag) | `hashed` |
+| `release-5.53.0` | `6f76778` (tag), Minecraft 26.70 | `hashed` |
+| `stable-26.70` | `dab825d`, Minecraft 26.70 | `hashed` |
+
+That is the matrix from 1.12.0. Until 1.11.x, and on the feature branches, it was:
+
+| Entry | Host | Extra |
+| --- | --- | --- |
+| `release-5.51.0` | `f5e6a67` | |
+| `release-5.51.3` | `155f720` | |
 | `release-5.52.0` | `f104ac0` | `hashed` |
 | `stable-26.60` | `938ab53` | `hashed` |
 | `protocol-master-26.60` | `7831952` | `composer require axolotl-pm/bedrock-protocol:dev-master#64eae48...` |
 | `bedrock-1.26.70-preview` | `d520d54` | experimental, `continue-on-error` |
 
+The `protocol` and `experimental` matrix fields are still supported, so a protocol development commit
+or an allowed-to-fail branch can be added back for the next Minecraft version.
+
 Steps on `feat/ai-made`, in order: `tools/doctor.php`, `tests/protocol.php`, `tests/restarts.php`,
 `tests/restart-server.py --cycles 3`, `tests/restart-server.py --cycles 2 --hashed-ids` (hashed
 entries), `tests/mc2660.php`, `tests/versions.php`, `tests/hashed-ids.php`, Showcase `guide.php`,
 `shapes.php` with `git diff --exit-code -- website/shape-fixtures.json`, `npm ci`, then the authoring
-and migration tests with `--fixtures` and `check-php.php`/`check-migration.php`.
+and migration tests with `--fixtures` and `check-php.php`/`check-migration.php`. From 1.12.0 it also runs
+the CustomiesPreview `verify.php`, `preview-server.py --port 19268` and `convert.cjs --check`, merged
+from `feat/preview_updates`.
 
 Additions on feature branches:
 
@@ -530,7 +545,7 @@ Additions on feature branches:
 | `feat/recipes` | `php tests/recipes.php` |
 | `feat/waterdog-proxy` | `php tests/proxy.php`; `restart-server.py --cycles 2 --network-folder`; on hashed entries `--cycles 2 --hashed-ids --network-folder`; a `waterdogpe-plugin` job (Java 17) that downloads a pinned WaterdogPE snapshot, checks its SHA-1, runs `build.sh` and `BlockDefinitionsTest`. Trigger paths add `resources/**` and `proxy/**` |
 | `feat/multi-version` | A `repo` field per entry and a `nethergames-multiversion` entry (`NetherGamesMC/PocketMine-MP` `eaa2e58`); `php -d memory_limit=2G tests/multiversion.php` |
-| `feat/preview_updates` | No new steps (the existing tests were extended) |
+| `feat/preview_updates` | The three CustomiesPreview steps, now on `feat/ai-made` too |
 
 ### pages.yml
 
@@ -640,7 +655,7 @@ the built PHARs and a small probe plugin into a temporary server folder, start A
 Breaking the 16 px legacy collision clip or the old palette order in the library makes `protocols.php`
 fail; both were tried.
 
-### CustomiesPreview (`feat/preview_updates`)
+### CustomiesPreview (`feat/ai-made` from 1.12.0, `feat/preview_updates`)
 
 | Command | What it checks |
 | --- | --- |
@@ -678,7 +693,11 @@ plus the branch's own library test (`entities.php`, `recipes.php`, `proxy.php` o
 | `feat/preview_updates` | 5.51.4, 2259 | Suite passes; the example's `verify.php` passes on both and its server test on 2259; `convert.cjs --check` passes |
 
 CI ran every example's steps on all matrix hosts, including Axolotl 5.51.0 and protocol-master, which
-were not available locally; all passed. The Showcase `verify_assets.py`, `benchmark.php`, the website
+were not available locally; all passed.
+
+For 1.12.0, CI ran every step on Axolotl 5.51.0, 5.51.3, 5.52.0, 5.53.0 and stable `dab825d` on
+2026-12-10 ([run 48507054559](https://github.com/HydroGames-dev/Customies-lotl/actions/runs/48507054559)),
+and all passed; see [1.12.0](wiki-1-12.html#ci-host-matrix). The Showcase `verify_assets.py`, `benchmark.php`, the website
 Node tests, `check-php.php`, `check-migration.php` and `export-api.php` (output identical to the
 committed file) were run on `feat/ai-made` against Axolotl 5.51.4.
 

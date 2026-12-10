@@ -1,7 +1,7 @@
 """Customies authoring tools; all inputs stay in the browser."""
 import html, json
 
-INTRO='''<div class="wiki-callout"><strong>Create, inspect, then test</strong><p>Generate reviewable PHP and resource files locally. Target: Customies 1.11.0, Axolotl API 5.51.0 and Minecraft 26.60 (1.26.70 limits noted where they differ). Inputs stay on your device.</p></div>'''
+INTRO='''<div class="wiki-callout"><strong>Create, inspect, then test</strong><p>Generate reviewable PHP and resource files locally. Target: Customies 1.12.0, Axolotl 5.53.0 and Minecraft 26.70 (plugin API 5.51.0; 26.60 limits noted where they differ). Inputs stay on your device.</p></div>'''
 
 def select(name,label,values):
     return f'<label>{label}<select name="{name}">'+''.join(f'<option value="{key}">{label}</option>' for key,label in values)+'</select></label>'
@@ -52,7 +52,7 @@ commands. Add your own abilities in [PocketMine hooks](coding.html).
 Collision controls movement; selection controls targeting. Teal is collision and
 amber is selection. Use native `origin`/`size` model pixels or `min`/`max` voxel
 coordinates. Geometry X is mirrored when converting to server bounds. A collision
-array may contain 16 boxes on 26.60 and 32 from 1.26.70; selection is one box or a boolean.
+array may contain 32 boxes on 26.70 and 16 on 26.60; selection is one box or a boolean.
 
 '''+form('shapes','''<div class="authoring-grid">'''+select('example','Shape example',[('slab','Bottom slab'),('stair','Corner stair'),('pillar','Tall pillar'),('ghost','No collision')])+select('direction','Apply cardinal rotation',[('north','North · 0°'),('west','West · 90°'),('south','South · 180°'),('east','East · 270°')])+'''</div><label>Box JSON<textarea name="source" rows="10" spellcheck="false">{
   "collision": {"origin": [-8, 0, -8], "size": [16, 8, 16]},

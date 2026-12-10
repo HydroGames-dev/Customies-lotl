@@ -13,12 +13,13 @@ Every branch below starts from commit `4f482db` (2026-10-24), the point where
 | --- | --- | --- |
 | `master` | | Unchanged. Still at `730cc5c` |
 | `claude/customies-bedrock-updates-38f3t5` | `feat/block-traits-presets` (1.10.0, `ace343d`) | The 1.11.0 update |
+| `claude/fervent-einstein-8jdsuh` | `feat/ai-made` (`9f02223`) | The 1.12.0 update: Bedrock 26.70 on Axolotl 5.53.0 |
 | `feat/ai-made` | the 1.11.0 branch | Main code. Replaces `feat/block-traits-presets` and publishes the website |
 | `feat/multi-version` | 1.10.0, then 1.11.0 merged in | Hosts that accept many Bedrock versions (NetherGames PocketMine-MP) |
 | `feat/waterdog-proxy` | the 1.11.0 branch | Running several servers behind WaterdogPE |
 | `feat/entity-support` | `feat/ai-made` | Custom entities |
 | `feat/recipes` | `feat/ai-made` | Recipe helpers |
-| `feat/preview_updates` | `feat/ai-made` | Bedrock 1.26.70 and 1.27.0.20 preview data |
+| `feat/preview_updates` | `feat/ai-made` | Bedrock 1.26.70 and 1.27.0.20 preview data. Merged into the 1.12.0 update (`23731e2`) |
 | `feat/block-traits-presets` | | Old name of `feat/ai-made`. Deleting it was refused (HTTP 403), so it still exists; delete it on GitHub |
 
 `master` has four commits after the branch point that no other branch contains:
@@ -169,6 +170,30 @@ so the networked name `show_ui_on_interaction` is still unverified.
 | --- | --- |
 | The `e7e175b` fixes from `feat/ai-made`: `tools/doctor.php --server` reads `pocketmine.yml` and reports hashed IDs; hash collision messages name both states as `name[property=value,...]`; converter errors no longer repeat a component's path; `tests/restart-server.py --port`. `tests/hashed-ids.php` checks the readable collision message | `feat/preview_updates` took the main code's fixes; the merge keeps the main code's copy |
 
+### Bedrock 26.70 release (1.12.0)
+
+Minecraft 26.70 was released on 8 December 2026 and Axolotl 5.53.0 (protocol 2259)
+followed a day later. The preview work above was built on Axolotl's unreleased
+`bedrock-1.26.70` branch; these commits move the release target to 26.70 and keep
+26.60 hosts working. Details and test results are in
+[the 26.70 verification record](docs/bedrock-26.70-verification.md).
+
+| Change | Why |
+| --- | --- |
+| Merged `feat/preview_updates` (`23731e2`). Conflicts in the CI workflow, `website/authoring-lib.js`, `CHANGELOG.md` and this record kept both sides | The 1.26.70 version gates, sounds, converter changes and CustomiesPreview are needed for the release |
+| `RuntimeCompatibility` reports protocol 2259 as "26.70 (Axolotl 5.53.0 and later, release target)" and 2225 as "26.60 (Axolotl 5.51.0 to 5.52.x, still supported)"; `plugin.yml` version 1.12.0, plugin API still 5.51.0 (`6f82139`) | 5.53.0 is the released 26.70 host. It changed no plugin API, so keeping 5.51.0 lets 26.60 servers load the same phar |
+| The version gates and their docblocks were checked against Mojang's 1.26.70.3 schemas and Axolotl 5.53.0's BedrockData 6.11.0, and left unchanged (`6f82139`) | The released data matches the preview data wherever Customies reads it. Only `protocol_info.json` and 34 vanilla `allow_off_hand` flags differ |
+| `tools/component-coverage.php` and the converter say which server-side components left Upcoming Creator Features in 26.70, and that `jukebox_playlist_source` is new and not sent (`6f82139`) | Release wording; `--strict` passes against bedrock-samples v1.26.70.3 |
+| **Converter:** item `projectile` in format 1.26.70 files without `minimum_critical_power` becomes `ProjectileComponent::NO_CRITICAL_HITS`, with a note; earlier formats keep 0. The generator writes format 1.26.70 files with `base_time_to_destroy`. Tests in `website/authoring.test.cjs` and `website/check-php.php` (`6f82139`) | Mojang changed the default to -1 at item format 1.26.70. Without this, converted 1.26.70 projectiles would crit, unlike in Bedrock |
+| CI tests Axolotl 5.51.0, 5.51.3, 5.52.0 (`c74f799`, hashed IDs), 5.53.0 (`6f76778`, hashed IDs) and stable (`dab825d`); the 26.60 stable, protocol-master and allowed-to-fail `bedrock-1.26.70` targets were removed (`5ef9845`) | Released hosts for both Minecraft versions. The branch target is replaced by the release |
+| `tools/fetch-data`: gophertunnel v1.64.0 and BDS 1.26.70.3 by default (`5ef9845`) | v1.64.0 is the gophertunnel release for protocol 2259; it cannot log in to 26.60 servers, so check out `9f02223` to fetch 26.60 data again |
+| Website npm packages (Inter 5.3.1, Manrope 5.3.2) and Python packages (Markdown 3.11.4, Pygments 2.21.0) updated; `website/api-reference.json` exported from 5.53.0 (`5ef9845`) | Current versions. The exported collision example now shows the 26.70 `shape` and `useVoxelShapes` fields |
+| Showcase and CustomiesPreview READMEs, CustomiesPreview 1.1.0 (`0c2f36c`) | Describe 26.70 as the release and 26.60 as the fallback |
+| README, changelog, version support record, new `docs/bedrock-26.70-verification.md`, website pages and Changelog wiki page for 1.12.0 | Documents the above |
+
+Not tested with a Bedrock client. No BDS 1.26.70.3 snapshot was committed, because
+installing BDS needs a maintainer to accept the Minecraft EULA.
+
 ### Stray WaterdogPE jar removed
 
 | Change | Why |
@@ -249,8 +274,9 @@ The full list is in `CHANGELOG.md`.
 - No Bedrock client was connected for any branch. Rendering, the recipe book,
   crafting at custom tables, entity appearance, mining times and the 1.26.70 fields
   are checked against host data and server tests only.
-- The 1.26.70 host is Axolotl's unreleased `bedrock-1.26.70` branch. Its data comes
-  from the 1.26.70.26 preview and may change before release.
+- On the feature branches, the 1.26.70 host is Axolotl's unreleased `bedrock-1.26.70`
+  branch, whose data comes from the 1.26.70.26 preview. This branch tests the released
+  Axolotl 5.53.0 instead.
 
 ## Seeing the exact changes
 

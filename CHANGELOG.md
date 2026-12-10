@@ -6,22 +6,56 @@ does not establish Bedrock client rendering or prediction compatibility.
 
 ## 1.12.0 · Unreleased
 
-**Areas:** library, tools, website, compatibility (Bedrock 1.26.70 and 1.27.0.20 previews)
+**Areas:** library, tools, website, compatibility (Minecraft 26.70)
+
+Customies 1.12.0 targets Minecraft Bedrock 26.70 (protocol 2259) on Axolotl 5.53.0.
+Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
+(protocol 2225) still load it, with the 26.60 limits.
+
+### Changed
+
+- Release target: Axolotl 5.53.0 `6f76778` (BedrockProtocol 65.0.0, BedrockData
+  6.11.0) and Minecraft 26.70. `RuntimeCompatibility` reports protocol 2259 as "26.70
+  (Axolotl 5.53.0 and later, release target)" and 2225 as "26.60 (Axolotl 5.51.0 to
+  5.52.x, still supported)". `plugin.yml` version 1.12.0; `api` stays 5.51.0.
+- The 1.26.70 version gates (`collision_box_32`, `collision_box_shape`,
+  `container_show_ui`) were built on Axolotl's preview branch. They were checked against
+  Mojang's 1.26.70.3 schemas and Axolotl 5.53.0's data and did not need to change: the
+  released data matches wherever Customies reads it.
+- `tools/component-coverage.php` and the converter now say that `vibration_properties`,
+  `neighbor_change` and `enchantment_power_transmitter` left Upcoming Creator Features
+  in 26.70, and that the new `jukebox_playlist_source` is not sent (jukebox playlists
+  run on the server, and Axolotl has none). `--strict` passes against bedrock-samples
+  v1.26.70.3.
+- The website generator writes format 1.26.70 block files, with
+  `destructible_by_mining.base_time_to_destroy`.
+- CI runs Axolotl 5.51.0, 5.51.3, 5.52.0 `c74f799` and 5.53.0 `6f76778` and stable
+  `dab825d`, with hashed block network IDs on the last three. The 26.60 stable,
+  protocol master and allowed-to-fail `bedrock-1.26.70` targets were removed.
+- `tools/fetch-data` uses gophertunnel v1.64.0 (protocol 2259) and installs BDS 1.26.70.3
+  by default. It can no longer log in to 26.60 servers; check out `9f02223` to fetch
+  26.60 data.
+- Website packages: Inter 5.3.1, Manrope 5.3.2, Markdown 3.11.4 and Pygments 2.21.0.
+  The API reference is exported from Axolotl 5.53.0.
+- Documentation: README, installation guide, compatibility matrix, Bedrock version
+  record, Migration Lab matrix, tool pages and a Changelog wiki page for 1.12.0.
+  CustomiesPreview 1.1.0 and the Showcase README describe 26.70 as the target.
 
 ### Added
 
 - `BlockEntityComponent` takes `showUiOnInteraction` (default true). False sends
   `container.show_ui_on_interaction: false`, from Mojang's 1.26.70 container schema,
   so using the block runs normal interaction instead of opening the container screen.
-  It is sent only to 1.26.70 and later clients (new gate `container_show_ui`), needs a
-  container, and `getValueFor($version)` returns the form for a given client version.
-  No vanilla block sends the field, so its networked name is unverified.
+  Containers left Upcoming Creator Features in 26.70. The field is sent only to 26.70
+  and later clients (new gate `container_show_ui`), needs a container, and
+  `getValueFor($version)` returns the form for a given client version. No vanilla
+  block sends the field, so its networked name is unverified.
 - `SoundEvent` lists every sound in Mojang's 1.27.0.20 schema. New in 1.26.70:
   `CONVERT_TO_FROSTBITE`, `CONVERT_TO_ZOMBIE`, `CRACK`, `ICE_BALL_THROW`,
   `RECORD_FLURRY` and `IMITATE_FROSTBITE`, marked as unknown to 26.60 clients. Older
   sounds that were missing: `RECORD_NULL` and 20 `IMITATE_*` mob sounds.
 - The converter reads `format_version`. Format 1.26.70 files may have 32 collision
-  boxes (with a note that the generated PHP needs a 1.26.70 host) and the shapes
+  boxes (with a note that the generated PHP needs a 26.70 host) and the shapes
   `minecraft:unit_cube` and `minecraft:empty`, converted to a full box and to disabled
   collision. Custom voxel shapes are rejected. Box field names that do not match the
   file's format are noted.
@@ -34,6 +68,11 @@ does not establish Bedrock client rendering or prediction compatibility.
   container with `showUiOnInteraction: false` that opens a PHP menu, the six new sounds
   and older `IMITATE_*` sounds, four blocks converted from format 1.26.70 and 1.26.60
   files by the website converter, and a startup log of the active gates.
+- The converter fills in `projectile.minimum_critical_power` for item format 1.26.70
+  files that leave it out: -1 (`ProjectileComponent::NO_CRITICAL_HITS`), Mojang's
+  default from that format, with a note. Earlier formats keep 0.
+- [docs/bedrock-26.70-verification.md](docs/bedrock-26.70-verification.md): the sources,
+  differences from the preview data and test results for this release.
 
 ### Fixed
 
@@ -47,18 +86,40 @@ does not establish Bedrock client rendering or prediction compatibility.
   Only ID 614 changes, from `ice_ball.break` to `convert_to_frostbite`; the other five
   new sounds take 615–619.
 
-### Verification
+### Upgrading from 1.11.x
 
+- Replace the Customies PHAR and restart. Content plugins need no code change, and
+  `api: 5.51.0` still works on every supported host.
+- To move a server to 26.70, update Axolotl to 5.53.0 or later; it accepts only 26.70
+  clients. Customies then allows 32 collision boxes, sends `shape` and
+  `useVoxelShapes`, and sends `showUiOnInteraction: false` where a block sets it. On
+  5.51 and 5.52 it keeps the 26.60 behavior.
+- Blocks that call `addBox()` more than 16 times need a 26.70 host. Use
+  `CollisionBoxComponent::getMaxBoxes()` to fall back on 26.60, as CustomiesPreview
+  does.
+- Convert again any pack converted with Customies 1.10.0 or 1.11.x that used
+  `base_time_to_destroy`, and any format 1.26.70 projectile that relied on the default
+  critical power.
+
+### Compatibility and verification
+
+- Every CI step passes on Axolotl 5.51.0, 5.51.3, 5.52.0, 5.53.0 and stable `dab825d`
+  ([run 48507054559](https://github.com/HydroGames-dev/Customies-lotl/actions/runs/48507054559)).
+  On 5.53.0, `tests/mc2660.php` compares the wrappers with 107 vanilla data-driven
+  block definitions, and `tests/restart-server.py` restarts servers with offsets and
+  with hashed IDs.
 - `tests/versions.php` checks the `show_ui_on_interaction` gate and tag type; the
-  converter tests cover 32 boxes, both shape names, the pass-through and the new
-  container field, and `website/check-php.php` loads the generated 1.26.70 class.
-- Run on Axolotl 5.51.3, 5.51.4, 5.52.0 and the `bedrock-1.26.70` branch
-  (protocol 2259). No Bedrock client was used: whether 1.26.70 clients honour
-  `show_ui_on_interaction` under this name is unverified.
+  converter tests cover 32 boxes, both shape names, the pass-through, the container
+  field and the projectile default, and `website/check-php.php` loads the generated
+  classes on each host.
 - `examples/CustomiesPreview/tests/verify.php` registers the example on each host and
   checks box counts, the `show_ui_on_interaction` field and every sent sound against
   the host's sound list; `tests/preview-server.py` starts real servers that reload the
   blocks and the container's items from world storage.
+- No Bedrock client was connected. Whether 26.70 clients honour
+  `show_ui_on_interaction` under this name, and how they render 32 boxes and play the
+  new sounds, is unverified. No BDS 1.26.70.3 snapshot is committed yet: installing BDS
+  needs a maintainer to accept the Minecraft EULA.
 
 ## 1.11.1 · Unreleased
 

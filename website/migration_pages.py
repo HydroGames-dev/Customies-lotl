@@ -72,9 +72,9 @@ Known component fields become constructor calls. Supported state comparisons
 become server collision, selection, light and friction conditions. Y-axis quarter
 turns rotate PHP boxes too; scale, translation, other axes and custom pivots need
 your own physical implementation. Legacy collision objects are normalized to
-arrays in the exported 1.26.60 JSON. Format 1.26.70 mining times in server ticks
-become seconds, and components that only describe server behavior are listed for
-manual PHP work; see the [support matrix](migration-support.html#bedrock-2660-and-12670-definitions).
+arrays in the exported 1.26.60 JSON. Format 1.26.70 `base_time_to_destroy` mining
+times are sent unchanged, and components that only describe server behavior are listed for
+manual PHP work; see the [support matrix](migration-support.html#bedrock-2670-and-2660-definitions).
 
 Resource-pack files are copied unchanged. Behavior JSON is not installed as a
 resource pack. If the source has no resource manifest, add the required pack yourself.
@@ -124,24 +124,26 @@ infer arbitrary business logic or provide a Script API compatibility runtime.
 | Encrypted/split/ZIP64 archive | Rejected with an explanation; extract it with your own tools |
 | Entity JSON, recipes, loot tables, mcfunction | Preserved as reference; gameplay needs manual PHP |
 
-## Bedrock 26.60 and 1.26.70 definitions
+## Bedrock 26.70 and 26.60 definitions
 
-Customies handles these version-specific block fields. Generated PHP targets
-Bedrock 26.60 hosts; see [Bedrock version support](bedrock-versions.html).
+Customies handles these version-specific block and item fields. Generated PHP targets
+Bedrock 26.70 hosts (Axolotl 5.53.0) and loads on 26.60 hosts (Axolotl 5.51 and 5.52),
+where the 26.60 limits apply; see [Bedrock version support](bedrock-versions.html).
 
 | Definition data | Result |
 | --- | --- |
 | `minecraft:redstone_conductivity` | `RedstoneConductivityComponent` with both flags. Keep `redstone_conductor` equal to Axolotl's rule: full, non-transparent cubes conduct |
 | `destructible_by_mining.base_time_to_destroy` (format 1.26.70) | Sent unchanged, like `seconds_to_destroy`; Mojang's own 1.26.70 packs use the same numbers as before. Supplying both is rejected |
 | `collision_box` in format 1.26.70 | Up to 32 `min`/`max` boxes, `minecraft:unit_cube` (full box) or `minecraft:empty` (no collision). Custom voxel shapes are rejected |
-| `block_entity.container.show_ui_on_interaction` (1.26.70) | `BlockEntityComponent` parameter; sent to 1.26.70 and later clients only |
-| `vibration_properties`, `neighbor_change`, `enchantment_power_transmitter` (26.60) | Not sent to clients. The review entry names the PHP equivalent, such as `onNearbyBlockChange()` |
-| `jukebox_playlist_source` (1.26.70 preview) | Not converted; 26.60 hosts and clients do not support it |
-| More than 16 collision boxes | Rejected in files before format 1.26.70. Format 1.26.70 files may have 32; the generated PHP then needs a 1.26.70 host |
+| `block_entity.container.show_ui_on_interaction` (1.26.70) | `BlockEntityComponent` parameter; sent to 26.70 and later clients only |
+| `projectile.minimum_critical_power` (item format 1.26.70) | Missing values become -1 (`ProjectileComponent::NO_CRITICAL_HITS`), Mojang's 1.26.70 default; earlier formats keep 0 |
+| `vibration_properties`, `neighbor_change`, `enchantment_power_transmitter` (format 1.26.60, released in 26.70) | Not sent to clients. The review entry names the PHP equivalent, such as `onNearbyBlockChange()` |
+| `jukebox_playlist_source` (26.70, Upcoming Creator Features) | Not converted; jukebox playlists run on the server and Axolotl has none |
+| More than 16 collision boxes | Rejected in files before format 1.26.70. Format 1.26.70 files may have 32; the generated PHP then needs a 26.70 host |
 
 Projects converted from format 1.26.70 packs that use `base_time_to_destroy` should be
 converted again: Customies 1.9.x gave those blocks a zero mining time, and 1.10.0 and
-1.11.0 divided the number by 20.
+1.11.x divided the number by 20.
 
 ## Script hooks
 

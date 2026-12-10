@@ -16,7 +16,7 @@ The helper loads that host's Composer autoloader and prints PHP, host/protocol a
 | 1 | A checked registry contract is missing |
 | 2 | The host checkout/autoloader was not supplied or found |
 
-Run the component, state and packet tests against the same host, then test a real server/client. See the [compatibility matrix](protocol-updates.html) for pinned 26.60 targets.
+Run the component, state and packet tests against the same host, then test a real server/client. See the [compatibility matrix](protocol-updates.html) for the pinned 26.70 and 26.60 targets.
 
 ## Inspect registrations from your own PHP
 

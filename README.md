@@ -15,23 +15,25 @@ is a library dependency; CustomiesShowcase is an optional example project.
 
 ## Current target
 
-Customies 1.11.0 targets Axolotl API 5.51.0 and Minecraft Bedrock 26.60 / protocol
-2225. It supports Axolotl 5.52.0's hashed block network IDs and passes its tests on
-Axolotl's 1.26.70 development branch (protocol 2259). Version-dependent fields and
-limits follow the host's Minecraft version; see the
+Customies 1.12.0 targets Axolotl 5.53.0 and Minecraft Bedrock 26.70 / protocol 2259.
+Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
+(protocol 2225) still load it, including 5.52.0's hashed block network IDs.
+Version-dependent fields and limits follow the host's Minecraft version: 32 collision
+boxes and `showUiOnInteraction` on 26.70, 16 boxes on 26.60. See the
 [Bedrock version support record](docs/bedrock-version-support.md). The host handles protocol negotiation. This library does not translate
 arbitrary protocols or run behavior-pack JavaScript, and registers no in-game commands.
 
 Register content in `onLoad()` before inventories or worlds using it are read. Keep event listeners and world-dependent work in `onEnable()`.
 Install the matching resource pack, restart and reconnect after definitions change.
 See the [compatibility matrix](https://hydrogames-dev.github.io/Customies-lotl/protocol-updates.html)
-and [verification record](docs/bedrock-26.60-verification.md). Automated PHP/packet/asset
-tests do not replace a real Bedrock client playtest.
+and the verification records for [26.70](docs/bedrock-26.70-verification.md) and
+[26.60](docs/bedrock-26.60-verification.md). Automated PHP/packet/asset tests do not
+replace a real Bedrock client playtest.
 
 ## Development
 
 Use a compatible Axolotl checkout with its locked Composer dependencies. Run the
-[verification workflow](docs/bedrock-26.60-verification.md), then build the
+[verification workflow](docs/bedrock-26.70-verification.md), then build the
 [documentation](website/README.md). Browser tools use pinned npm dependencies;
 inputs stay local and uploaded scripts are parsed rather than executed.
 
@@ -39,8 +41,9 @@ To see exactly what vanilla Bedrock sends for an item, block or entity, run
 `composer bds:setup -- --accept-eula` and `composer bds:fetch`.
 [tools/fetch-data](tools/fetch-data/README.md) downloads Bedrock Dedicated Server, logs in
 and saves the definitions as JSON, binary NBT and SNBT annotated with every value's type.
-It needs Go 1.25 or later. Snapshots committed to `tools/fetch-data/mc-versions` (BDS 1.26.66.1
-so far) are published on the website's Bedrock data pages.
+It needs Go 1.25 or later and installs BDS 1.26.70.3 by default. Snapshots committed to
+`tools/fetch-data/mc-versions` (BDS 1.26.66.1 so far) are published on the website's
+Bedrock data pages.
 
 Historical upstream documentation remains at the [Customies Wiki](https://github.com/CustomiesDevs/Customies/wiki).
 Native concepts are documented in the [Microsoft item](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponentlist?view=minecraft-bedrock-stable)
@@ -68,4 +71,4 @@ See [traits, presets, compatibility, and regression checks](docs/traits-and-pres
 
 [Customies Showcase](examples/CustomiesShowcase/README.md) includes 73 blocks, 66 items, a resource pack, complete component specimens, and reproducible build tools.
 
-[CustomiesPreview](examples/CustomiesPreview/README.md) shows the Bedrock 1.26.70 features behind version gates (32 collision boxes, `showUiOnInteraction: false`, the new sounds, format 1.26.70 conversions) and what 26.60 hosts do instead.
+[CustomiesPreview](examples/CustomiesPreview/README.md) shows the Bedrock 26.70 features behind version gates (32 collision boxes, `showUiOnInteraction: false`, the new sounds, format 1.26.70 conversions) and what 26.60 hosts do instead.
