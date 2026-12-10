@@ -26,9 +26,19 @@
     if(min.some((x,i)=>x<0||max[i]>[16,24,16][i]||x>=max[i]))error(path+': bounds must increase inside X/Z 0–16 and Y 0–24.');
     return {min,max,local:[...min.map(x=>x/16),...max.map(x=>x/16)]};
   }
-  function boxes(v,path='collision'){
+  // Format 1.26.70 named shapes; a custom voxel shape needs the VoxelShape experiment and is not converted.
+  const SHAPES={'minecraft:unit_cube':true,'minecraft:empty':false};
+  function boxes(v,path='collision',limit=32){
+    if(typeof v==='string'){if(!own(SHAPES,v))error(path+': custom voxel shape '+v+' is experimental (VoxelShape); use boxes, minecraft:unit_cube or minecraft:empty.');v=SHAPES[v];}
     if(v===false)return []; if(v===true||v===undefined)return [bounds({})];
-    const list=Array.isArray(v)?v:[v];if(list.length>16)error(path+': at most 16 boxes on Bedrock 26.60 (1.26.70 hosts allow 32).');return list.map((b,i)=>bounds(b,path+'['+i+']'));
+    const list=Array.isArray(v)?v:[v];if(list.length>limit)error(path+': at most '+limit+' boxes'+(limit<32?' on Bedrock 26.60 (format 1.26.70 and 1.26.70 hosts allow 32).':'.'));return list.map((b,i)=>bounds(b,path+'['+i+']'));
+  }
+  // True when a format_version string is at least the given release; missing or malformed versions count as older.
+  function versionAtLeast(format,minimum){
+    if(typeof format!=='string'||!/^\d+(\.\d+){1,3}$/.test(format))return false;
+    const a=format.split('.').map(Number),b=minimum.split('.').map(Number);
+    for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]??0,y=b[i]??0;if(x!==y)return x>y;}
+    return true;
   }
   function rotate(b,direction='north'){
     let [x,y,z,xx,yy,zz]=b;const turns=['north','west','south','east'].indexOf(direction);if(turns<0)error('Choose a cardinal direction.');
@@ -70,7 +80,8 @@
     function or(){let x=and();while(tokens[i]?.type==='||'){i++;x='('+x+' || '+and()+')';}return x;}
     try{const result=or();return i===tokens.length?result:null;}catch{return null;}
   }
-  function adapter(kind,name,v,notes,path){
+  function adapter(kind,name,v,notes,path,format){
+    const modern=versionAtLeast(format,'1.26.70');
     const n=(x,lo=-1e6,hi=1e6,int=false)=>number(x,path,lo,hi,int),t=x=>text(x,path),p=x=>php(t(x));
     function fields(keys){if(!obj(v))error(path+': expected an object.');for(const key of Object.keys(v))if(!keys.includes(key))notes.push(path+'.'+key+': not converted; review manually.');return v;}
     const simple=kind==='block'?{
@@ -80,7 +91,14 @@
     if(name==='minecraft:display_name'){if(obj(v))fields(['value']);return 'new '+(kind==='block'?'B':'I')+'\\DisplayNameComponent('+p(obj(v)?v.value:v)+')';}
     if(kind==='block'){
       switch(name){
-        case 'minecraft:collision_box':{const list=boxes(v,path);return list.length?'(new B\\CollisionBoxComponent())->addBoxes(['+list.map(b=>'Box::fromMinMax('+vec(b.min)+', '+vec(b.max)+')').join(', ')+'])':'new B\\CollisionBoxComponent(false)';}
+        case 'minecraft:collision_box':{
+          if(typeof v==='string'){if(!modern)error(path+': named shapes need format_version 1.26.70 or later.');if(own(SHAPES,v))notes.push(path+': '+v+' needs the VoxelShape experiment in a pack; converted to the equivalent '+(SHAPES[v]?'full box':'disabled collision')+', which needs none.');}
+          const list=boxes(v,path,modern?32:16);
+          if(list.length>16)notes.push(path+': '+list.length+' boxes need a Bedrock 1.26.70 or later host; 26.60 hosts reject more than 16.');
+          const fieldsUsed=(Array.isArray(v)?v:obj(v)?[v]:[]).filter(obj);
+          if(modern&&fieldsUsed.some(b=>own(b,'origin')||own(b,'size')))notes.push(path+': format 1.26.70 collision boxes use min/max; origin/size is converted the same way, but update the file.');
+          if(!modern&&fieldsUsed.some(b=>own(b,'min')||own(b,'max')))notes.push(path+': min/max collision boxes are the format 1.26.70 field names; the converter accepts them, but a 26.60 pack should use origin/size.');
+          return list.length?'(new B\\CollisionBoxComponent())->addBoxes(['+list.map(b=>'Box::fromMinMax('+vec(b.min)+', '+vec(b.max)+')').join(', ')+'])':'new B\\CollisionBoxComponent(false)';}
         case 'minecraft:selection_box':{const list=boxes(v,path);if(list.length>1)error(path+': use a single selection box.');if(!list.length)return 'new B\\SelectionBoxComponent(false)';const {min,max}=list[0];return 'new B\\SelectionBoxComponent(true, '+vec([8-max[0],min[1],min[2]-8])+', '+vec(max.map((x,i)=>x-min[i]))+')';}
         case 'minecraft:geometry':{if(typeof v==='string')return 'new B\\GeometryComponent('+p(v)+')';fields(['identifier','bone_visibility','culling','culling_layer','culling_shape','uv_lock']);return 'new B\\GeometryComponent('+p(v.identifier)+', '+value(v.bone_visibility??{})+', '+p(v.culling??'')+', '+p(v.culling_layer??'minecraft:culling_layer.undefined')+', '+p(v.culling_shape??'minecraft:empty')+', '+value(v.uv_lock??false)+')';}
         case 'minecraft:material_instances':{
@@ -93,14 +111,18 @@
         }
         case 'minecraft:transformation':{fields(['rotation','rotation_pivot','scale','scale_pivot','translation']);const r=vector(v.rotation??[0,0,0],path);if(r.some(x=>x%90!==0))error(path+': this wrapper requires quarter-turn rotations.');return 'new B\\TransformationComponent('+[r,vector(v.rotation_pivot??[0,0,0],path),vector(v.scale??[1,1,1],path),vector(v.scale_pivot??[0,0,0],path),vector(v.translation??[0,0,0],path)].map(vec).join(', ')+')';}
         case 'minecraft:destructible_by_mining':if(typeof v==='boolean'){if(!v){notes.push(path+': unbreakable client metadata is not representable by this wrapper; add server policy manually.');return null;}return 'new B\\DestructibleByMiningComponent()';}fields(['seconds_to_destroy','base_time_to_destroy']);
-          // Format 1.26.70 replaces seconds_to_destroy with base_time_to_destroy in server ticks (20 per second).
-          if(v.base_time_to_destroy!==undefined){if(v.seconds_to_destroy!==undefined)error(path+': use either seconds_to_destroy or base_time_to_destroy, not both.');const seconds=n(v.base_time_to_destroy,0)/20;notes.push(path+': base_time_to_destroy ('+v.base_time_to_destroy+' ticks, format 1.26.70) converted to '+seconds+' seconds; set matching PHP hardness.');return 'new B\\DestructibleByMiningComponent('+seconds+')';}
+          // Format 1.26.70 renames seconds_to_destroy to base_time_to_destroy. Vanilla 1.26.70 data sends the
+          // value unchanged (calcite_stairs 0.75, chiseled_soulshale 2), so it is passed through as-is.
+          if(v.base_time_to_destroy!==undefined){if(v.seconds_to_destroy!==undefined)error(path+': use either seconds_to_destroy or base_time_to_destroy, not both.');const time=n(v.base_time_to_destroy,0);notes.push(path+': base_time_to_destroy ('+time+', format 1.26.70) is sent unchanged, like seconds_to_destroy; set matching PHP hardness.');return 'new B\\DestructibleByMiningComponent('+time+')';}
           return 'new B\\DestructibleByMiningComponent('+n(v.seconds_to_destroy??0,0)+')';
         case 'minecraft:destructible_by_explosion':if(typeof v==='boolean'){if(!v){notes.push(path+': explosion immunity needs custom server handling.');return null;}return 'new B\\DestructibleByExplosionComponent()';}fields(['explosion_resistance']);return 'new B\\DestructibleByExplosionComponent('+n(v.explosion_resistance??0,0)+')';
         case 'minecraft:map_color':if(obj(v))fields(['color']);return 'new B\\MapColorComponent('+value(obj(v)?v.color:v)+')';
         case 'minecraft:flammable':if(typeof v==='boolean')return v?'new B\\FlammableComponent()':null;fields(['catch_chance_modifier','destroy_chance_modifier','lava_flammable']);return 'new B\\FlammableComponent('+n(v.catch_chance_modifier??5,0,1e6,true)+', '+n(v.destroy_chance_modifier??20,0,1e6,true)+', '+value(v.lava_flammable??false)+')';
         case 'minecraft:movable':fields(['movement_type']);return 'new B\\MovableComponent('+p(v.movement_type??'immovable')+')';
-        case 'minecraft:block_entity':fields(['dynamic_properties','container','entity_storage']);if(v.container){for(const k of Object.keys(v.container))if(!['slot_count','title'].includes(k))notes.push(path+'.container.'+k+': not converted.');}notes.push(path+': implement PHP Tile/inventory/entity storage; metadata is not that gameplay implementation.');return 'new B\\BlockEntityComponent('+value(v.dynamic_properties??false)+', '+value(v.container?.slot_count??null)+', '+value(v.entity_storage??false)+', '+value(v.container?.title??null)+')';
+        case 'minecraft:block_entity':{fields(['dynamic_properties','container','entity_storage']);if(v.container){for(const k of Object.keys(v.container))if(!['slot_count','title','show_ui_on_interaction'].includes(k))notes.push(path+'.container.'+k+': not converted.');}notes.push(path+': implement PHP Tile/inventory/entity storage; metadata is not that gameplay implementation.');
+          const showUi=v.container?.show_ui_on_interaction===undefined?true:bool(v.container.show_ui_on_interaction,path+'.container.show_ui_on_interaction');
+          if(!showUi)notes.push(path+'.container.show_ui_on_interaction: sent to Bedrock 1.26.70 and later clients only; open your own form or inventory from PHP.');
+          return 'new B\\BlockEntityComponent('+value(v.dynamic_properties??false)+', '+value(v.container?.slot_count??null)+', '+value(v.entity_storage??false)+', '+value(v.container?.title??null)+(showUi?'':', false')+')';}
         case 'minecraft:crafting_table':fields(['crafting_tags','table_name']);notes.push(path+': add an authoritative PHP crafting inventory/use hook.');return 'new B\\CraftingTableComponent('+value(v.crafting_tags??[])+', '+p(v.table_name??'Crafting')+')';
         case 'minecraft:replaceable':return 'new B\\ReplaceableComponent()';
         case 'minecraft:flower_pottable':return 'new B\\FlowerPottableComponent()';
@@ -182,7 +204,7 @@
       setup.push('$this->addTrait('+phpTrait+');');
     }
     if(stateProduct>65536)error('Combined states and traits exceed 65,536 authoring variants.');
-    const mapped=(map,path)=>{if(!obj(map))error(path+': expected a component map.');const out=[];for(const [k,v] of Object.entries(map)){try{const expression=adapter(kind,k,v,notes,path+'.'+k);if(expression)out.push(expression);}catch(e){const where=path+'.'+k;error(e.message.startsWith(where)?e.message:where+': '+e.message);}}return out;};
+    const mapped=(map,path)=>{if(!obj(map))error(path+': expected a component map.');const out=[];for(const [k,v] of Object.entries(map)){try{const expression=adapter(kind,k,v,notes,path+'.'+k,input.format_version);if(expression)out.push(expression);}catch(e){const where=path+'.'+k;error(e.message.startsWith(where)?e.message:where+': '+e.message);}}return out;};
     components.push(...mapped(c,'components'));
     if(data.permutations!==undefined){
       if(kind!=='block'||!Array.isArray(data.permutations)||data.permutations.length>256)error('Use at most 256 block permutations.');

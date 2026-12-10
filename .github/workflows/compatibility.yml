@@ -2,9 +2,9 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:
@@ -82,6 +82,10 @@ jobs:
         run: php tests/hashed-ids.php .compat/host
       - name: Showcase and documentation PHP integration
         run: php examples/CustomiesShowcase/tests/guide.php .compat/host
+      - name: CustomiesPreview gates and 26.60 fallbacks
+        run: php examples/CustomiesPreview/tests/verify.php .compat/host
+      - name: CustomiesPreview in real server processes
+        run: python3 examples/CustomiesPreview/tests/preview-server.py .compat/host --port 19268
       - name: Slab placement and mesh collision against vanilla
         run: |
           php examples/CustomiesShowcase/tests/shapes.php .compat/host
@@ -91,6 +95,7 @@ jobs:
       - name: Generated PHP classes against the host
         run: |
           node website/authoring.test.cjs --fixtures .compat/authoring.json
+          node examples/CustomiesPreview/tools/convert.cjs --check
           php website/check-php.php .compat/host .compat/authoring.json
           node website/migration.test.cjs --fixtures .compat/migration.json
           php website/check-migration.php .compat/host .compat/migration.json

@@ -1,0 +1,12 @@
+{
+  "kind": "block",
+  "identifier": "preview:hoarfrost_spikes",
+  "class": "contenthoarfrostspikes\\HoarfrostSpikes",
+  "state_combinations": 1,
+  "converted_components": 8,
+  "review": [
+    "components.minecraft:collision_box: 32 boxes need a Bedrock 1.26.70 or later host; 26.60 hosts reject more than 16.",
+    "components.minecraft:destructible_by_mining: base_time_to_destroy (1, format 1.26.70) is sent unchanged, like seconds_to_destroy; set matching PHP hardness.",
+    "Server break hardness is initialized to 1.0; tune BlockBreakInfo, tool requirements, drops and explosion policy for your game."
+  ]
+}

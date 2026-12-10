@@ -71,6 +71,19 @@ check($itemVisual(new Material(Material::TARGET_ALL, 'stone', isotropic: true)) 
 $projectile = (new customiesdevs\customies\item\component\ProjectileComponent(customiesdevs\customies\item\component\ProjectileComponent::NO_CRITICAL_HITS, 'minecraft:arrow'))->getValue();
 check($projectile['minimum_critical_power'] === -1.0, 'projectiles can disable critical hits explicitly');
 
+// show_ui_on_interaction is a 1.26.70 container field; earlier clients get the old container shape.
+$noUi = new customiesdevs\customies\block\component\BlockEntityComponent(false, 9, false, null, false);
+check(!array_key_exists('show_ui_on_interaction', $noUi->getValueFor('1.26.60')['container']), '26.60 containers never carry show_ui_on_interaction');
+check($noUi->getValueFor('1.26.70')['container']['show_ui_on_interaction'] === false, '1.26.70 containers can hide their screen');
+check(!array_key_exists('show_ui_on_interaction', (new customiesdevs\customies\block\component\BlockEntityComponent(false, 9))->getValueFor('1.27.0')['container']), 'the default (show the screen) is not sent');
+check(customiesdevs\customies\util\NBT::getTagType($noUi->getValueFor('1.26.70'))->getCompoundTag('container')->getTag('show_ui_on_interaction') instanceof pocketmine\nbt\tag\ByteTag, 'show_ui_on_interaction is a byte');
+check($noUi->getValue() === $noUi->getValueFor(BedrockVersion::host()), 'block entity getValue() follows the host version');
+try {
+	new customiesdevs\customies\block\component\BlockEntityComponent(false, null, false, null, false);
+	throw new RuntimeException('accepted show_ui_on_interaction without a container');
+} catch(InvalidArgumentException){
+}
+
 // Building 32 boxes must work exactly when the host allows it, and fail with the host's version otherwise.
 $box = customiesdevs\customies\block\properties\Box::defaultBox();
 $max = CollisionBoxComponent::getMaxBoxes();

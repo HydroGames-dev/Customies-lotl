@@ -1,0 +1,18 @@
+name: CustomiesPreview
+main: customiesdevs\preview\PreviewPlugin
+src-namespace-prefix: customiesdevs\preview
+version: 1.0.0
+api: 5.51.0
+load: POSTWORLD
+depend: [Customies-Axolotl]
+author: HydroGames-dev
+description: Bedrock 1.26.70 preview specimens for Customies, with 26.60 fallbacks.
+commands:
+  cpreview:
+    description: Show the version report or give Customies preview specimens
+    usage: "/cpreview <report|kit|give <id>>"
+    permission: customiespreview.command
+permissions:
+  customiespreview.command:
+    default: op
+    description: Use /cpreview

@@ -122,6 +122,53 @@ These are listed under `1.11.1 · Unreleased` in `CHANGELOG.md`.
 | A Changelog wiki section (`wiki.html` and 14 pages from `website/wiki/*.md`): every release from the first trait work to 1.11.0 and every feature branch, with the reason for each change, exact signatures, tools, tests and worked examples | The changelog says what changed; the wiki explains it |
 | `website/build.py` and `website/check.py` build and check the section; the homepage links it | Keeps it in the same build and link checks as the rest of the site |
 
+### Merged from `feat/preview_updates`: preview data (`0c17c03`)
+
+`feat/preview_updates` tracked the newest preview data: Axolotl's
+`bedrock-1.26.70` branch (protocol 2259) and Mojang's 1.26.70 and 1.27.0.20 preview
+schemas.
+
+| Change | Why |
+| --- | --- |
+| **Fixed:** `destructible_by_mining.base_time_to_destroy` is passed through unchanged. 1.10.0 and 1.11.0 divided it by 20 | Mojang's schema calls the value server ticks, but Mojang's own 1.26.70 packs keep the old numbers (`calcite_stairs` 0.75, `packed_ice_brick_slab` 0.5) and the 2259 host sends them unchanged. Dividing made converted blocks break 20 times too fast. Convert affected packs again |
+| `BlockEntityComponent` takes `showUiOnInteraction`. False sends `container.show_ui_on_interaction: false` to 1.26.70 and later clients only (new `container_show_ui` gate); `getValueFor($version)` gives the form for one client version | New in Mojang's 1.26.70 container schema: using the block runs normal interaction instead of opening the container screen. Older clients do not know the field |
+| `SoundEvent` gains `CONVERT_TO_FROSTBITE`, `CONVERT_TO_ZOMBIE`, `CRACK`, `ICE_BALL_THROW`, `RECORD_FLURRY`, `IMITATE_FROSTBITE` (marked 1.26.70 and later) plus `RECORD_NULL` and 20 missing `IMITATE_*` sounds | The enum now matches every sound in the 2259 host's map and Mojang's 1.27.0.20 list. `ice_ball.break`, which exists only on 26.60, was left out |
+| The converter reads `format_version`. Format 1.26.70 files may have 32 collision boxes (with a note that the PHP needs a 1.26.70 host); `minecraft:unit_cube` becomes a full box and `minecraft:empty` disabled collision; custom voxel shapes are rejected; box field names that do not match the file's format are noted | These are the 1.26.70 `collision_box` changes. The named shapes need the VoxelShape experiment in a pack, but their box equivalents need none |
+| The converter converts `block_entity.container.show_ui_on_interaction` | Same new field |
+| `tools/component-coverage.php --beta` finds the beta item schema, and lists `minecraft:climbable` and `flammable.infinite_burning` as beta, not wrapped | The file is named `Item Components (Beta).json`, which the pattern missed. The two beta additions are sent by no vanilla block, so their network names cannot be confirmed |
+| Bedrock version record, protocol article, Migration Lab matrix, API reference and changelog updated | Documents the above, the 2259 branch's lack of hashed IDs and the `PassengerOfBlockData` codec change |
+| `tests/versions.php` checks the new gate and tag type; converter tests cover 32 boxes, both shapes, the pass-through and the container field; `website/check-php.php` loads a generated 1.26.70 block | Proves each change |
+
+No 1.27 profile was added: no Axolotl branch targets 1.27 yet.
+
+Tested on Axolotl 5.51.3, 5.51.4, 5.52.0 and `bedrock-1.26.70`. Whether 1.26.70
+clients read `show_ui_on_interaction` under this name is unverified, because no
+vanilla block sends it.
+
+### Merged from `feat/preview_updates`: CustomiesPreview example (`8c600a4`)
+
+`examples/CustomiesPreview` uses each 1.26.70 feature on this branch and falls back on
+26.60 hosts.
+
+| Change | Why |
+| --- | --- |
+| Rime Dome registers as many collision boxes as the host allows (`getMaxBoxes()`: 32 on 1.26.70, 16 on 26.60), with a matching generated model | Shows the 32-box limit and its fallback |
+| Frost Locker: `BlockEntityComponent(..., showUiOnInteraction: false)`. On 1.26.70 hosts using it opens a form menu; on 26.60 it opens the `LockerTile` inventory as a server window. Items are saved in the tile either way | Shows the new container field |
+| Rime Chime, Ice Ball, Icebreaker and Frostbite Whistle play the six new 1.26.70 sounds, with older sounds on 26.60 (`PreviewSounds::pick`); Echo Chime plays the older `IMITATE_*` sounds | Shows the version-gated sounds |
+| Four blocks converted from format 1.26.70 and 1.26.60 JSON in `definitions/` by `website/authoring-lib.js` into `converted/`: 32 boxes, the 16-box fallback, `minecraft:unit_cube`, `minecraft:empty` and `base_time_to_destroy`; `tools/convert.cjs --check` reports stale output | Shows the converter changes on real files |
+| Startup log of the active version gates (`VersionReport`), README, deterministic Pillow art, build tools | A complete plugin |
+| `tests/verify.php` and `tests/preview-server.py` (two server processes); 3 CI steps | Proves both host versions |
+| **Fixed (docs):** the version record said the 2259 host renumbers the sounds after `convert_to_stray`. Only ID 614 changes (`ice_ball.break` becomes `convert_to_frostbite`); 615-619 are new | Found while checking the sound IDs |
+
+Tested on `bedrock-1.26.70` (2259) and 26.60 hosts. No Bedrock client was connected,
+so the networked name `show_ui_on_interaction` is still unverified.
+
+### Merged from `feat/preview_updates`: 1.11.1 fixes (`1e6c119`)
+
+| Change | Why |
+| --- | --- |
+| The `e7e175b` fixes from `feat/ai-made`: `tools/doctor.php --server` reads `pocketmine.yml` and reports hashed IDs; hash collision messages name both states as `name[property=value,...]`; converter errors no longer repeat a component's path; `tests/restart-server.py --port`. `tests/hashed-ids.php` checks the readable collision message | `feat/preview_updates` took the main code's fixes; the merge keeps the main code's copy |
+
 ### Stray WaterdogPE jar removed
 
 | Change | Why |
@@ -137,8 +184,7 @@ These are listed under `1.11.1 · Unreleased` in `CHANGELOG.md`.
 ## Not on this branch
 
 Multi-version hosts (`feat/multi-version`), WaterdogPE support (`feat/waterdog-proxy`),
-custom entities (`feat/entity-support`), recipe helpers (`feat/recipes`) and the
-1.26.70/1.27.0.20 preview data (`feat/preview_updates`).
+custom entities (`feat/entity-support`) and recipe helpers (`feat/recipes`).
 
 ## Shared: the 1.11.0 update
 

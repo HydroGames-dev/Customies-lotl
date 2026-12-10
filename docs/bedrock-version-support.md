@@ -94,6 +94,7 @@ Axolotl moves to that Minecraft version, so content keeps loading on 26.60 hosts
 | --- | --- | --- |
 | `collision_box_32` | 1.26.70 | `CollisionBoxComponent::getMaxBoxes()` rises from 16 to 32 |
 | `collision_box_shape` | 1.26.70 | `collision_box` also sends `shape: ""` and `useVoxelShapes: false`, as the 2259 host's vanilla definitions do |
+| `container_show_ui` | 1.26.70 | `BlockEntityComponent(..., showUiOnInteraction: false)` sends `container.show_ui_on_interaction: false` |
 
 `CollisionBoxComponent::MAX_BOXES` stays 16 for existing callers. `tools/doctor.php`
 lists every gate and whether it is active under `bedrock_features`. Gates taken from
@@ -102,8 +103,8 @@ accepted.
 
 ## 1.26.70
 
-Checked against Axolotl `bedrock-1.26.70` `d520d54` (protocol 2259) and Mojang's
-1.26.70.26 schemas. The networked vanilla block definitions differ from 26.60 in three
+Checked against Axolotl `bedrock-1.26.70` `d520d54` (protocol 2259), whose vanilla
+data comes from the 1.26.70.26 preview, and Mojang's 1.26.70.26 schemas. The networked vanilla block definitions differ from 26.60 in three
 places: `collision_box` adds `shape` and `useVoxelShapes`, `light_dampening`
 (`lightLevel`, a byte) is now sent for vanilla blocks, and `vanilla_block_data` drops
 `can_dampen_vibrations` and `can_occlude_vibrations`. Customies matches the first two
@@ -113,13 +114,34 @@ and never sent the vibration flags.
 | --- | --- |
 | `collision_box` accepts up to 32 boxes | Gated, see above |
 | `collision_box` network envelope adds `shape` and `useVoxelShapes` | Gated; sends an empty shape and `false`, as vanilla does |
-| `collision_box` accepts a shape identifier (`minecraft:empty`, `minecraft:unit_cube` or a custom voxel shape) behind the VoxelShape experiment | Not supported; needs shape registration on the host |
-| `destructible_by_mining` at format 1.26.70 uses `base_time_to_destroy` in server ticks | The converter accepts both forms and converts ticks at 20 per second. The 2259 host still networks `value` in seconds, as Customies sends |
+| `collision_box` accepts a shape identifier (`minecraft:empty`, `minecraft:unit_cube` or a custom voxel shape) behind the VoxelShape experiment | The converter turns `minecraft:unit_cube` into a full box and `minecraft:empty` into disabled collision, which need no experiment. Custom voxel shapes are not supported; they need shape registration on the host |
+| Format 1.26.70 `collision_box` boxes use `min`/`max` (0–16) instead of `origin`/`size` | The converter accepts both and notes the field names that do not match the file's format |
+| `destructible_by_mining` at format 1.26.70 renames `seconds_to_destroy` to `base_time_to_destroy` | Sent unchanged as `value`. Mojang's schema calls the number server ticks, but Mojang's own 1.26.70 packs keep the old values (`calcite_stairs` 0.75, `packed_ice_brick_slab` 0.5) and the 2259 host networks them unchanged. Customies 1.10.0 and 1.11.0 divided the number by 20; convert those packs again |
+| Block entity `container.show_ui_on_interaction` (default true) | `BlockEntityComponent` parameter `showUiOnInteraction`, behind the `container_show_ui` gate. No vanilla block sends it, so the networked name follows the other container fields and is unverified |
+| Six new sounds: `convert_to_frostbite`, `convert_to_zombie`, `crack`, `ice_ball.throw`, `record.flurry`, `imitate.frostbite` | Added to `SoundEvent` and marked 1.26.70 and later; 26.60 clients do not know them. In the 2259 host's `level_sound_id_map.json`, ID 614 changes from `ice_ball.break` to `convert_to_frostbite` and the other five take 615–619; no other ID changes. Mojang's 1.26.70 list drops `ice_ball.break`, which `SoundEvent` never had. Sound fields and `LevelSoundEventPacket` carry names, not IDs. [CustomiesPreview](../examples/CustomiesPreview/README.md) falls back to older sounds on 26.60 hosts |
+| `PassengerOfBlockData` gains `blockType` and `packUUID` | Host codec change; Customies does not build this packet |
 | Item `projectile.minimum_critical_power` defaults to -1; negative values disable critical hits | Customies always sends the value; `ProjectileComponent::NO_CRITICAL_HITS` is -1 |
 | `jukebox_playlist_source` (Upcoming Creator Features) | Not wrapped. The converter reports it |
 | `ResourcePackStackPacket` editor pack type becomes an int | Host codec change; Customies does not build this packet |
 
-Mojang's 1.27.0.20 preview schemas add no block or item components.
+The 2259 branch does not have the hashed block network ID support of Axolotl 5.52.0, so
+`tests/hashed-ids.php` skips there.
+
+The [CustomiesPreview example](../examples/CustomiesPreview/README.md) uses each
+1.26.70 change with its 26.60 fallback: a 32- or 16-box block, a container with
+`showUiOnInteraction: false`, the new sounds, and blocks converted from format 1.26.70
+files. Its startup log lists which gates are active on the host.
+
+## 1.27.0.20 preview
+
+Mojang's 1.27.0.20 schemas add no released-format block or item components, and no
+Axolotl branch targets 1.27 yet, so Customies has no 1.27 profile. The beta schemas
+(Upcoming Creator Features) list two additions that no vanilla block sends:
+
+| Change | Customies status |
+| --- | --- |
+| `minecraft:climbable` (beta since the 1.26.70 preview) | Not wrapped; networked form unverified. `tools/component-coverage.php --beta` lists it as beta |
+| `flammable.infinite_burning` (fire on top burns forever; needs `destroy_chance_modifier: 0`) | Not wrapped; networked name unverified |
 
 ## Checking the next release
 

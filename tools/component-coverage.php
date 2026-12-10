@@ -43,6 +43,19 @@ const NOT_CLIENT_COMPONENTS = [
 	]
 ];
 
+/**
+ * Components and fields found only in Mojang's beta schemas (Upcoming Creator Features). No vanilla block or
+ * item in the 1.26.70 host data sends them, so their networked form is unverified and Customies does not wrap
+ * them yet. Fields of wrapped components are listed for the record; this tool compares component names only.
+ */
+const BETA_UNWRAPPED = [
+	'block' => [
+		'minecraft:climbable' => 'beta schema of the 1.26.70 and 1.27.0.20 previews: makes a block climbable like a ladder; networked form unverified',
+		'minecraft:flammable.infinite_burning' => '1.27.0.20 preview beta schema field of a wrapped component; networked name unverified'
+	],
+	'item' => []
+];
+
 function git(string $samples, string ...$args): string {
 	$command = 'git -C ' . escapeshellarg($samples) . ' ' . implode(' ', array_map('escapeshellarg', $args));
 	$output = shell_exec($command . ' 2>&1');
@@ -91,7 +104,8 @@ $versionFile = json_decode(git($samples, 'show', "$ref:version.json"), true);
 $beta = in_array('--beta', $flags, true);
 $sources = [
 	'block' => newestSchema($files, '#^metadata/json_schemas/server/block(?:_components)?/([0-9.]+|beta)/(?:Block )?Components\.json$#', $beta),
-	'item' => newestSchema($files, '#^metadata/json_schemas/server/item/([0-9.]+|beta)/Item Components\.json$#', $beta)
+	// The beta item schema is named "Item Components (Beta).json".
+	'item' => newestSchema($files, '#^metadata/json_schemas/server/item/([0-9.]+|beta)/Item Components(?: \(Beta\))?\.json$#', $beta)
 ];
 
 echo 'Mojang bedrock-samples ', $ref, ' (', $versionFile['latest']['version'] ?? 'unknown version', ")\n";
@@ -100,10 +114,11 @@ foreach($sources as $kind => $source){
 	if($source === null){ echo "\n[$kind] no component schema found\n"; continue; }
 	$schema = schemaComponents(git($samples, 'show', $ref . ':' . $source['path']));
 	$ours = customiesComponents($kind);
-	$groups = ['supported' => [], 'server-side' => [], 'deprecated' => [], 'new' => []];
+	$groups = ['supported' => [], 'server-side' => [], 'beta, not wrapped' => [], 'deprecated' => [], 'new' => []];
 	foreach($schema as $name => $deprecated){
 		if(isset($ours[$name])){ $groups['supported'][] = "$name ({$ours[$name]})"; }
 		elseif(isset(NOT_CLIENT_COMPONENTS[$kind][$name])){ $groups['server-side'][] = "$name: " . NOT_CLIENT_COMPONENTS[$kind][$name]; }
+		elseif(isset(BETA_UNWRAPPED[$kind][$name])){ $groups['beta, not wrapped'][] = "$name: " . BETA_UNWRAPPED[$kind][$name]; }
 		elseif($deprecated){ $groups['deprecated'][] = $name; }
 		else{ $groups['new'][] = $name; ++$unclassified; }
 	}
