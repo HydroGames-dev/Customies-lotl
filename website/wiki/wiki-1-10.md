@@ -105,9 +105,9 @@ rejected on an older host.
 | `''`, `abc`, `1`, `1.x.0`, `26.60.30`, `v1.26.60`, `1.26.60-beta` | `InvalidArgumentException` |
 
 Later changes: 1.11.0 added the gate `collision_box_shape` (1.26.70); see [1.11.0](wiki-1-11.html).
-On unreleased branches, `feat/preview_updates` adds `container_show_ui` (1.26.70) and
-`feat/multi-version` adds `item_registry_packet` (1.21.60) and `collision_box_list` (1.21.130); see
-[Bedrock previews](wiki-preview.html) and [Multi-version hosts](wiki-multi-version.html).
+1.12.0 adds `container_show_ui` (1.26.70), from `feat/preview_updates`, and the unreleased
+`feat/multi-version` branch adds `item_registry_packet` (1.21.60) and `collision_box_list` (1.21.130); see
+[1.12.0](wiki-1-12.html), [Bedrock previews](wiki-preview.html) and [Multi-version hosts](wiki-multi-version.html).
 
 ### CollisionBoxComponent limit
 
@@ -193,7 +193,7 @@ used by the browser authoring tools and the Migration Lab, gained:
 The Migration Lab's support matrix (`website/migration_pages.py`, `ace343d`) gained a "Bedrock 26.60
 and 1.26.70 definitions" table listing these rules.
 
-Later change: `feat/preview_updates` (unreleased) passes `base_time_to_destroy` through unchanged.
+Later change: 1.12.0 (from `feat/preview_updates`) passes `base_time_to_destroy` through unchanged.
 Mojang's own 1.26.70 packs keep the old second values in that field and the 2259 host sends them
 unchanged, so dividing by 20 made converted blocks break 20 times too fast. See
 [Bedrock previews](wiki-preview.html). The released 1.10.0 and 1.11.0 still divide by 20.

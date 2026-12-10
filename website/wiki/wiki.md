@@ -15,7 +15,7 @@ block trait work to 1.12.0, and every feature branch that is still in developmen
 | [1.9.0](wiki-1-9.html) | The Migration Lab and converter fixes |
 | [1.9.1](wiki-1-9-1.html) | Login item registries, restart persistence and the identifier fingerprint |
 | [1.10.0](wiki-1-10.html) | Redstone conductivity, Bedrock version gates and component coverage |
-| [1.11.0](wiki-1-11.html) | Hashed block network IDs, 1.26.70 readiness, texture fixes, the model texture checker and the unreleased 1.11.1 fixes |
+| [1.11.0](wiki-1-11.html) | Hashed block network IDs, 1.26.70 readiness, texture fixes, the model texture checker and the 1.11.1 fixes, released in 1.12.0 |
 | [1.12.0](wiki-1-12.html) | Minecraft 26.70 on Axolotl 5.53.0, 26.60 hosts still supported, the merged preview work and the projectile default |
 | [Custom entities](wiki-entities.html) | `feat/entity-support`: entity definitions, properties, components, groups, events and spawn eggs |
 | [Recipes](wiki-recipes.html) | `feat/recipes`: recipe helpers, recipe files and custom crafting tables |
@@ -31,17 +31,19 @@ main code plus one feature, so a feature branch has everything on the main pages
 
 | Branch | Library | Adds | Example plugin | Wiki |
 | --- | --- | --- | --- | --- |
-| [`feat/ai-made`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made) | 1.12.0, unreleased | Main code, Minecraft 26.70 | [CustomiesShowcase](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made/examples/CustomiesShowcase), [CustomiesPreview](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made/examples/CustomiesPreview) | Main release pages |
-| [`feat/entity-support`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/entity-support) | 1.12.0, unreleased | Custom entities | [CustomiesEntities](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/entity-support/examples/CustomiesEntities) | [Custom entities](wiki-entities.html) |
-| [`feat/recipes`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/recipes) | 1.12.0, unreleased | Recipe helpers | [CustomiesRecipes](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/recipes/examples/CustomiesRecipes) | [Recipes](wiki-recipes.html) |
-| [`feat/waterdog-proxy`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/waterdog-proxy) | 1.12.0, unreleased | WaterdogPE support | [CustomiesNetwork](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/waterdog-proxy/examples/CustomiesNetwork) | [WaterdogPE proxy](wiki-proxy.html) |
-| [`feat/multi-version`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/multi-version) | 1.12.0, unreleased | Multi-version hosts | [CustomiesMultiVersion](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/multi-version/examples/CustomiesMultiVersion) | [Multi-version hosts](wiki-multi-version.html) |
-| [`feat/preview_updates`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/preview_updates) | 1.12.0, unreleased | Bedrock preview data, merged into the main code | [CustomiesPreview](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/preview_updates/examples/CustomiesPreview) | [Bedrock previews](wiki-preview.html) |
+| [`feat/ai-made`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made) | 1.12.0, released 2026-12-10 | Main code, Minecraft 26.70 | [CustomiesShowcase](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made/examples/CustomiesShowcase), [CustomiesPreview](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/ai-made/examples/CustomiesPreview) | Main release pages |
+| [`feat/entity-support`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/entity-support) | Unreleased, not in 1.12.0 | Custom entities | [CustomiesEntities](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/entity-support/examples/CustomiesEntities) | [Custom entities](wiki-entities.html) |
+| [`feat/recipes`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/recipes) | Unreleased, not in 1.12.0 | Recipe helpers | [CustomiesRecipes](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/recipes/examples/CustomiesRecipes) | [Recipes](wiki-recipes.html) |
+| [`feat/waterdog-proxy`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/waterdog-proxy) | Unreleased, not in 1.12.0 | WaterdogPE support | [CustomiesNetwork](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/waterdog-proxy/examples/CustomiesNetwork) | [WaterdogPE proxy](wiki-proxy.html) |
+| [`feat/multi-version`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/multi-version) | Unreleased, not in 1.12.0 | Multi-version hosts | [CustomiesMultiVersion](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/multi-version/examples/CustomiesMultiVersion) | [Multi-version hosts](wiki-multi-version.html) |
+| [`feat/preview_updates`](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/preview_updates) | Released in 1.12.0 | Bedrock preview data, merged into the main code | [CustomiesPreview](https://github.com/HydroGames-dev/Customies-lotl/tree/feat/preview_updates/examples/CustomiesPreview) | [Bedrock previews](wiki-preview.html) |
 
 Every branch also keeps a `BRANCH-CHANGES.md` that lists each of its commits with the
 reason for it; the [development branches](branches.html) page links them all. The feature
 branches each add a `1.12.0 · Unreleased` changelog section, so they conflict in
-`CHANGELOG.md` when combined. Keep both sides.
+`CHANGELOG.md` when combined. Keep both sides. 1.12.0 was released from `feat/ai-made` with only
+`feat/preview_updates` merged, so the other branches' sections need a later version number when they
+are merged.
 
 ## Timeline
 
@@ -59,7 +61,7 @@ branches each add a `1.12.0 · Unreleased` changelog section, so they conflict i
 | 2026-12-03 | `feat/waterdog-proxy`, `feat/entity-support`, `feat/recipes`, `feat/preview_updates` | Proxy support, custom entities, recipes, preview data |
 | 2026-12-03 | All feature branches | Example plugins; 1.11.1 fixes (doctor `--server`, readable hash collisions) |
 | 2026-12-05 | `feat/ai-made` | `tools/fetch-data` for Bedrock Dedicated Server data, the BDS 1.26.66.1 snapshot and the [Bedrock data](bedrock-data.html) section |
-| 2026-12-10 | 1.12.0 (unreleased) | Minecraft 26.70 on Axolotl 5.53.0; `feat/preview_updates` merged |
+| 2026-12-10 | 1.12.0 | Minecraft 26.70 on Axolotl 5.53.0; `feat/preview_updates` merged; the BDS 1.26.70.3 snapshot |
 
 ## Reading the API references
 

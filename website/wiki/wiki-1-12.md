@@ -1,10 +1,11 @@
 <!-- title: 1.12.0: Minecraft 26.70 | description: Customies 1.12.0 targets Minecraft Bedrock 26.70 on Axolotl 5.53.0, keeps Axolotl 5.51 and 5.52 on 26.60 working, and brings in the 1.26.70 preview work. -->
-Customies 1.12.0 (unreleased) moves the target from Minecraft 26.60 to Minecraft 26.70, released on
-8 December 2026. Axolotl 5.53.0, released the next day, is the 26.70 host (protocol 2259). The plugin
+Customies 1.12.0, released on 10 December 2026 as [`v1.12.0`](https://github.com/HydroGames-dev/Customies-lotl/releases/tag/v1.12.0), moves the target from
+Minecraft 26.60 to Minecraft 26.70, which Mojang released on 8 December 2026. Axolotl 5.53.0, released the next day, is the 26.70 host (protocol 2259). The plugin
 API stays 5.51.0, so the same phar still loads on Axolotl 5.51 and 5.52 servers, which run Minecraft
 26.60 (protocol 2225). The work was done on `claude/fervent-einstein-8jdsuh` on top of `feat/ai-made`
 and merges the [Bedrock previews](wiki-preview.html) branch, whose version gates, sounds, converter
-changes and CustomiesPreview example become part of the main code.
+changes and CustomiesPreview example become part of the main code. It also ships the 1.11.1 fixes
+described on the [1.11.0 page](wiki-1-11.html#after-1110-on-featai-made), which were not released on their own.
 
 ## Summary
 

@@ -15,7 +15,7 @@ is a library dependency; CustomiesShowcase is an optional example project.
 
 ## Current target
 
-Customies 1.12.0 targets Axolotl 5.53.0 and Minecraft Bedrock 26.70 / protocol 2259.
+Customies 1.12.0 ([release](https://github.com/HydroGames-dev/Customies-lotl/releases/tag/v1.12.0), 10 December 2026) targets Axolotl 5.53.0 and Minecraft Bedrock 26.70 / protocol 2259.
 Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
 (protocol 2225) still load it, including 5.52.0's hashed block network IDs.
 Version-dependent fields and limits follow the host's Minecraft version: 32 collision

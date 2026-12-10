@@ -114,7 +114,7 @@ deployments from `feat/ai-made`, or the site will not publish.
 | `tests/restart-server.py --port` | Several server tests can run at once |
 | `tests/hashed-ids.php` checks that the collision message names both states readably | Keeps the message from regressing to binary NBT |
 
-These are listed under `1.11.1 · Unreleased` in `CHANGELOG.md`.
+These are listed under 1.11.1 in `CHANGELOG.md` and were released in 1.12.0.
 
 ### Website: Changelog wiki (`fda52ff` and later)
 
@@ -192,6 +192,7 @@ followed a day later. The preview work above was built on Axolotl's unreleased
 | Website npm packages (Inter 5.3.1, Manrope 5.3.2) and Python packages (Markdown 3.11.4, Pygments 2.21.0) updated; `website/api-reference.json` exported from 5.53.0 (`5ef9845`) | Current versions. The exported collision example now shows the 26.70 `shape` and `useVoxelShapes` fields |
 | Showcase and CustomiesPreview READMEs, CustomiesPreview 1.1.0 (`0c2f36c`) | Describe 26.70 as the release and 26.60 as the fallback |
 | README, changelog, version support record, new `docs/bedrock-26.70-verification.md`, website pages and Changelog wiki page for 1.12.0 | Documents the above |
+| Release: the changelog dates 1.12.0 2026-12-10 and marks 1.11.1 as released in it; tag `v1.12.0` and a GitHub release with the phars, the install bundle and `SHA256SUMS.txt` | Asked for by the maintainer. 1.11.1 was never released on its own |
 
 Not tested with a Bedrock client.
 

@@ -4,13 +4,15 @@ Version history for this repository's published documentation branch. Library,
 website and example-plugin changes are identified separately. A passing host test
 does not establish Bedrock client rendering or prediction compatibility.
 
-## 1.12.0 · Unreleased
+## 1.12.0 · 2026-12-10
 
 **Areas:** library, tools, website, compatibility (Minecraft 26.70)
 
 Customies 1.12.0 targets Minecraft Bedrock 26.70 (protocol 2259) on Axolotl 5.53.0.
 Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
-(protocol 2225) still load it, with the 26.60 limits.
+(protocol 2225) still load it, with the 26.60 limits. It also contains the 1.11.1
+fixes below, which were not released on their own. Tag `v1.12.0`; the
+[GitHub release](https://github.com/HydroGames-dev/Customies-lotl/releases/tag/v1.12.0) has the phars.
 
 ### Changed
 
@@ -138,7 +140,7 @@ Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
   the fields and tag types the `collision_box_shape` gate adds, and networks
   `calcite_stairs` (format 1.26.70 `base_time_to_destroy: 0.75`) with mining time 0.75.
 
-## 1.11.1 · Unreleased
+## 1.11.1 · Released in 1.12.0
 
 **Areas:** library, tools, website, tests
 

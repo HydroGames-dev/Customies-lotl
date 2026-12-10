@@ -463,7 +463,7 @@ the `'all'` setting.
 
 ## After 1.11.0 on feat/ai-made
 
-`e7e175b` holds the code fixes listed under `1.11.1 · Unreleased` in the changelog: `tools/doctor.php
+`e7e175b` holds the code fixes listed under 1.11.1 in the changelog and released in 1.12.0: `tools/doctor.php
 --server`, the readable collision message, converter error paths without a repeated prefix, and
 `tests/restart-server.py --port`. The feature branches took the same commit. The other commits change
 documentation and publishing only:
@@ -475,6 +475,6 @@ documentation and publishing only:
 | `464d6a1` | The [development branches](branches.html) page publishes `BRANCH-CHANGES.md` with links to every branch; the Pages workflow also runs when that file changes |
 | `fda52ff` | A "Changelog wiki" section on the website, built from `website/wiki/*.md` |
 | `eb1c2bf` | A first `tools/fetch-data/main.go` that signed in with a Microsoft account and saved `nk:` items and blocks from a server at `127.0.0.1:19132` |
-| `9366687` | `tools/fetch-data` rewritten: it sets up and runs Bedrock Dedicated Server, and saves items, blocks, entities and content packets as JSON, NBT and annotated SNBT, through Composer scripts. Listed under `1.11.1 · Unreleased`. Its changelog entry linked `tools/fetch-data/README.md` relative to the site, so the Pages build failed from here until `5c08ae6` |
+| `9366687` | `tools/fetch-data` rewritten: it sets up and runs Bedrock Dedicated Server, and saves items, blocks, entities and content packets as JSON, NBT and annotated SNBT, through Composer scripts. Listed under 1.11.1, released in 1.12.0. Its changelog entry linked `tools/fetch-data/README.md` relative to the site, so the Pages build failed from here until `5c08ae6` |
 | `e6c4747` | The BDS 1.26.66.1 snapshot in `tools/fetch-data/mc-versions/1.26.66.1` (585 files) |
 | `5c08ae6` | The [Bedrock data](bedrock-data.html) section: a page per committed snapshot, with every vanilla item and block component and its Customies wrapper, and the [data explorer](bedrock-data-explorer.html) for every file. Fixes the failing Pages build. Data-only commits rebuild the site and skip the PHP compatibility matrix |
