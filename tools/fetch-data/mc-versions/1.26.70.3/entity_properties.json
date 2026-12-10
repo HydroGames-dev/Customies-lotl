@@ -1,0 +1,58 @@
+[
+  {
+    "name": "minecraft:sulfur_cube",
+    "file": "entities/properties/minecraft/sulfur_cube"
+  },
+  {
+    "name": "minecraft:happy_ghast",
+    "file": "entities/properties/minecraft/happy_ghast"
+  },
+  {
+    "name": "minecraft:bee",
+    "file": "entities/properties/minecraft/bee"
+  },
+  {
+    "name": "minecraft:wolf",
+    "file": "entities/properties/minecraft/wolf"
+  },
+  {
+    "name": "minecraft:cow",
+    "file": "entities/properties/minecraft/cow"
+  },
+  {
+    "name": "minecraft:zombie_nautilus",
+    "file": "entities/properties/minecraft/zombie_nautilus"
+  },
+  {
+    "name": "minecraft:chicken",
+    "file": "entities/properties/minecraft/chicken"
+  },
+  {
+    "name": "minecraft:pig",
+    "file": "entities/properties/minecraft/pig"
+  },
+  {
+    "name": "minecraft:armadillo",
+    "file": "entities/properties/minecraft/armadillo"
+  },
+  {
+    "name": "minecraft:egg",
+    "file": "entities/properties/minecraft/egg"
+  },
+  {
+    "name": "minecraft:creaking",
+    "file": "entities/properties/minecraft/creaking"
+  },
+  {
+    "name": "minecraft:frostbite",
+    "file": "entities/properties/minecraft/frostbite"
+  },
+  {
+    "name": "minecraft:cat",
+    "file": "entities/properties/minecraft/cat"
+  },
+  {
+    "name": "minecraft:copper_golem",
+    "file": "entities/properties/minecraft/copper_golem"
+  }
+]

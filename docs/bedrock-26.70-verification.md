@@ -64,16 +64,47 @@ Locally, the browser converter, Migration Lab, Bedrock data explorer and site ch
 pass with the updated Markdown 3.11.4 and Pygments 2.21.0, whose output differs from
 3.8.2/2.19.2 only in not escaping quotes inside code blocks.
 
+## Bedrock Dedicated Server 1.26.70.3
+
+`tools/fetch-data` fetched what BDS 1.26.70.3 for Linux sends a client on 2026-12-10 (the
+maintainer asked for the snapshot, which meant accepting the Minecraft EULA for the install).
+It is committed in `tools/fetch-data/mc-versions/1.26.70.3` and published on the website's
+Bedrock data pages next to BDS 1.26.66.1.
+
+| | BDS 1.26.66.1 (26.60) | BDS 1.26.70.3 (26.70) |
+| --- | --- | --- |
+| Items (with component data) | 2,080 (78) | 2,109 (81) |
+| Data-driven blocks | 98 | 125 |
+| Entities, property sets | 138, 13 | 139, 14 |
+| `collision_box` fields | `boxes`, `enabled` | `boxes`, `enabled`, `shape` (String `""`), `useVoxelShapes` (Byte 0) |
+| `light_dampening` sent | 0 blocks | 6 blocks |
+
+This confirms against Mojang's own server what the gates were built from Axolotl's data:
+
+- `collision_box_shape`: 26.70 sends `shape: ""` and `useVoxelShapes: 0b` with every
+  `collision_box`, with the same tag types as Customies; 26.60 sends neither.
+- `base_time_to_destroy` pass-through: `calcite_stairs`, whose format 1.26.70 definition has
+  `base_time_to_destroy: 0.75`, is networked with `destructible_by_mining.value` 0.75.
+- No vanilla block sends `container` or `show_ui_on_interaction`, so the networked name of
+  that field is still unconfirmed.
+
+The snapshot's item components need no new wrapper: the same seven item components as on
+1.26.66.1 have none (`use_duration`, `seed`, `block_placer`, `publisher_on_use_on`, `block`,
+`camera`, `foil`), now on four items for `block_placer` (`ice_crystal`, `icicle`).
+
+The tool needed four changes for 26.70, all in this release: BDS 1.26.70 has no RakNet (its
+`server.properties` has no `transport` key and it listens only for NetherNet signaling on TCP),
+it answers NetherNet offers without an identity in offline mode, it starts without its
+signaling port when the port is still in TIME_WAIT from the last run, and gophertunnel v1.64.0
+keeps the VoxelShapes packet to itself during login. Separately, the tool now writes `.nbt`
+files with sorted keys; before, gophertunnel's random map order made every run's bytes
+differ. The [tool's README](../tools/fetch-data/README.md) has the details.
+
 ## Not verified
 
 - No Bedrock 26.70 client was connected. Rendering, collision prediction, the new
   sounds, and whether clients read `container.show_ui_on_interaction` under that name
   (no vanilla block sends it) are unverified.
-- No BDS 1.26.70.3 snapshot was fetched. `composer bds:setup` asks you to accept the
-  Minecraft EULA before it installs Mojang's server, so it was left for a maintainer:
-  `composer bds:setup -- --version 1.26.70.3`, then
-  `composer bds:fetch -- --out tools/fetch-data/mc-versions --label 1.26.70.3`. The
-  website publishes the new folder on the next build.
 - Mojang's changelog page itself was not read; the wiki copy was.
 
 Before production, run the client checklist at the end of the

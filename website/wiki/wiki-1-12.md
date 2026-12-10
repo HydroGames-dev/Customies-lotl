@@ -15,6 +15,7 @@ changes and CustomiesPreview example become part of the main code.
 | `5ef9845` | CI on Axolotl 5.51.0, 5.51.3, 5.52.0, 5.53.0 and stable; `tools/fetch-data` on gophertunnel v1.64.0 and BDS 1.26.70.3; website npm and Python packages; API reference exported from 5.53.0 |
 | `0c2f36c` | Showcase and CustomiesPreview READMEs; CustomiesPreview 1.1.0 |
 | Docs commit | README, changelog, version record, [26.70 verification record](https://github.com/HydroGames-dev/Customies-lotl/blob/feat/ai-made/docs/bedrock-26.70-verification.md), website pages and this page |
+| Data commit | `tools/fetch-data` for BDS 1.26.70 (NetherNet, port waits, VoxelShapes, sorted NBT) and the [BDS 1.26.70.3 snapshot](#the-bds-126703-snapshot) |
 
 Content plugins need no code change.
 
@@ -139,20 +140,62 @@ on `5ef9845` ([run 48507054559](https://github.com/HydroGames-dev/Customies-lotl
 
 | Tool | Change | Why |
 | --- | --- | --- |
-| `tools/fetch-data` | gophertunnel v1.64.0; `bds:setup` installs BDS 1.26.70.3 by default | v1.64.0 is the gophertunnel release for protocol 2259. It cannot log in to a 26.60 server; check out `9f02223` to fetch 26.60 data again |
+| `tools/fetch-data` | gophertunnel v1.64.0; `bds:setup` installs BDS 1.26.70.3 by default and chooses NetherNet for it; fetch connects without a Microsoft account, waits for the server's port, and writes `.nbt` files with sorted keys | v1.64.0 is the gophertunnel release for protocol 2259. It cannot log in to a 26.60 server; check out `9f02223` to fetch 26.60 data again. The other changes are below |
 | `tools/component-coverage.php` | Release wording for the server-side components; `jukebox_playlist_source` classified | `php tools/component-coverage.php /path/to/bedrock-samples v1.26.70.3 --strict` passes: 53 block components, 44 item components, none unclassified |
 | Website | `@fontsource-variable/inter` 5.3.1, `@fontsource-variable/manrope` 5.3.2, Markdown 3.11.4, Pygments 2.21.0 | Current releases. The only output change is that quotes inside code blocks are no longer escaped |
 | `website/api-reference.json` | Exported from Axolotl 5.53.0 | The serialized `collision_box` example now shows `shape` and `useVoxelShapes` |
 
-No BDS 1.26.70.3 snapshot is committed yet. `composer bds:setup` asks you to accept the Minecraft EULA
-before it installs Mojang's server, so a maintainer has to run it:
+## The BDS 1.26.70.3 snapshot
+
+`tools/fetch-data/mc-versions/1.26.70.3` holds what Bedrock Dedicated Server 1.26.70.3 sent the tool on
+2026-12-10, and the [Bedrock data](bedrock-data.html) section publishes it beside 1.26.66.1:
 
 ```text
 composer bds:setup -- --version 1.26.70.3 --accept-eula
 composer bds:fetch -- --out tools/fetch-data/mc-versions --label 1.26.70.3
 ```
 
-The [Bedrock data](bedrock-data.html) section publishes the new folder on the next build.
+| | BDS 1.26.66.1 (26.60) | BDS 1.26.70.3 (26.70) |
+| --- | --- | --- |
+| Items (with component data) | 2,080 (78) | 2,109 (81) |
+| Data-driven blocks | 98 | 125 |
+| Entities, property sets | 138, 13 | 139, 14 |
+| Transport | RakNet | NetherNet, no sign-in |
+| Files | 585, 11 MB | 678, 12 MB |
+
+26.70 adds the calcite, packed ice brick and snow brick block families and `chiseled_soulshale` (27 data-driven
+blocks), `brittle_ice`, `ice_ball` and `music_disc_flurry`, component data for `ice_ball`, `ice_crystal` and
+`icicle`, and properties for `minecraft:frostbite`. `disc_press` is gone.
+
+The snapshot checks two of this release's rules against Mojang's own server rather than Axolotl's data:
+
+```text
+// 1.26.70.3/snbt/blocks/minecraft/red_shrub.snbt
+"minecraft:collision_box": { // Compound
+  boxes: [], // List
+  enabled: 0b, // Byte
+  shape: "", // String
+  useVoxelShapes: 0b // Byte
+},
+```
+
+The 1.26.66.1 snapshot has only `boxes` and `enabled`, exactly what the `collision_box_shape` gate switches.
+And `calcite_stairs`, whose format 1.26.70 definition has `base_time_to_destroy: 0.75`, arrives as
+`destructible_by_mining.value` 0.75: the number is passed through, as the converter now does.
+
+### What the tool needed for 26.70
+
+| Problem | Fix |
+| --- | --- |
+| BDS 1.26.70 has no RakNet: its `server.properties` has no `transport` key, and with `transport=raknet` it still listens only on TCP 19132, for NetherNet signaling. Fetch got "connection refused" | Setup chooses NetherNet for 1.26.70 and later and refuses `--transport raknet` for them. An older install with `transport=raknet` is fetched over NetherNet |
+| In offline mode BDS answers a NetherNet offer without an identity, which go-nethernet refuses ("identityless answer SDP not allowed") | The dialer sets `AllowIdentitylessServer`. `--auth` is only needed for online-mode servers |
+| BDS logs `Server started.` before its signaling port accepts connections | Fetch waits until the port accepts a TCP connection |
+| After a run, the port stays in TIME_WAIT for up to a minute or two. BDS 1.26.70 binds it without `SO_REUSEADDR`, so it started without a signaling port and never answered | Before starting BDS, fetch binds the port the same way (`port_unix.go`) and waits until that works, saying "Waiting for port 19132" |
+| gophertunnel v1.64.0 reads the VoxelShapes packet itself during login, so `json/packets/voxel_shapes.json` was missing and `start_game.json` grew from 5 KB to 108 KB | The tool saves it as a packet again and leaves it out of `start_game.json` |
+| gophertunnel writes Go maps in random order, so every `.nbt` file had its compound keys in a different order on each run (177 of 1.26.66.1's 190 files differed from their converted `.snbt`) | `.nbt` files are written with sorted keys. Every `.snbt` in both snapshots converts back to an identical `.nbt`, and two fetches give identical files apart from per-session values (`fetched_at`, world time, entity ID, recipe UUIDs). 1.26.66.1's `.nbt` files were rewritten from its `.snbt` files (same values) |
+
+`go test` in `tools/fetch-data` covers the transport choice per version, the sorted and reproducible NBT,
+and VoxelShapes saved as a packet.
 
 ## Worked examples
 
@@ -221,7 +264,6 @@ then opens its inventory as a server window), so handle both.
 - No Bedrock 26.70 client was connected. Rendering of 32 boxes, collision prediction, the new sounds and
   whether clients read `container.show_ui_on_interaction` under that name (no vanilla block sends it) are
   checked against the host's data and server tests only.
-- No BDS 1.26.70.3 snapshot was fetched (see above).
 - Mojang's changelog page refused automated requests; the release notes were read from the
   [Minecraft Wiki copy](https://minecraft.wiki/w/Bedrock_Edition_26.70) and checked against Mojang's
   schemas.

@@ -1,0 +1,11 @@
+// entity properties of minecraft:cat · from BDS 1.26.70.3
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      enum: ["default", "royal"], // List<String>
+      name: "minecraft:sound_variant", // String
+      type: 3 // Int
+    }
+  ],
+  type: "minecraft:cat" // String
+}

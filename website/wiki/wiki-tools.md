@@ -145,7 +145,7 @@ are classified as "beta, not wrapped".
 ### tools/fetch-data
 
 ```bash
-composer bds:setup -- --accept-eula [--version 1.26.66.1|latest|preview] [--transport raknet|nethernet] [--port 19132]
+composer bds:setup -- --accept-eula [--version 1.26.70.3|latest|preview] [--transport nethernet|raknet] [--port 19132]
 composer bds:fetch [-- --address HOST:PORT] [--namespace minecraft] [--auth] [--formats json,nbt,snbt]
 composer bds:run
 composer nbt:read -- FILE [--to snbt|json] [--plain]
@@ -155,9 +155,10 @@ composer fetch-data:test
 
 A Go program (Go 1.25 or later) that the Composer scripts build into `tools/fetch-data/bin/` and run
 through `tools/fetch-data/fetch-data.php`. `bds:setup` downloads Bedrock Dedicated Server into
-`tools/fetch-data/bds/` and sets `transport=raknet`, `online-mode=false` and `allow-list=false`.
-`bds:fetch` starts that server, logs in with gophertunnel (protocol 2225), saves what the server sends
-and stops it. With `--address` it fetches from a server that is already running, such as an Axolotl
+`tools/fetch-data/bds/` and sets `online-mode=false`, `allow-list=false` and the transport: NetherNet
+for BDS 1.26.70 and later, which have no RakNet, and RakNet before. `bds:fetch` starts that server,
+waits until its port accepts connections, logs in with gophertunnel (protocol 2259 from 1.12.0, 2225
+before), saves what the server sends and stops it. With `--address` it fetches from a server that is already running, such as an Axolotl
 server with Customies. A snapshot in `tools/fetch-data/data/<label>/` holds item components,
 data-driven block definitions, entity identifiers and entity properties in three forms (`json/`,
 little-endian `nbt/`, and `snbt/` with a `// Type` comment after every value), the content packets
@@ -170,17 +171,30 @@ little-endian `nbt/`, and `snbt/` with a `// Type` comment after every value), t
 | --- | --- |
 | 0 | Done |
 | 1 | A download, server start, login, read or conversion failed; the message says which and how to fix it |
-| 2 | A mistake in the command line, the EULA was not accepted, or `--transport nethernet` without `--auth` |
+| 2 | A mistake in the command line, the EULA was not accepted, or `--transport raknet` for BDS 1.26.70 or later (until 1.12.0: `--transport nethernet` without `--auth`) |
 
 Run it after a Bedrock release to see what vanilla sends for a component before wrapping it, and to
 diff two versions. Snapshots meant to be kept go in `tools/fetch-data/mc-versions/<version>/`
-(`composer bds:fetch -- --out tools/fetch-data/mc-versions --label 1.26.66.1`); the website
+(`composer bds:fetch -- --out tools/fetch-data/mc-versions --label 1.26.70.3`); the website
 publishes every folder there (see [website/build.py](#websitebuildpy-and-websitecheckpy)). The
 1.26.66.1 snapshot was committed in `e6c4747`. On 2026-12-05, BDS 1.26.66.1 for Linux sent 2,080 items (78 with component data),
-98 data-driven blocks, 138 entities and 13 entity property sets. All 190 SNBT files converted back to
-NBT identical to the `.nbt` files. Over NetherNet, BDS refuses clients without a Minecraft sign-in
-(error 37), so the default is RakNet; BDS then logs that game clients need NetherNet. See
-`tools/fetch-data/README.md`.
+98 data-driven blocks, 138 entities and 13 entity property sets, over RakNet. On 2026-12-10, BDS
+1.26.70.3 for Linux sent 2,109 items (81 with component data), 125 data-driven blocks, 139 entities and
+14 entity property sets, over NetherNet without a sign-in; that snapshot is in `mc-versions/1.26.70.3`.
+
+For 26.70 the tool needed four changes, all in 1.12.0. BDS 1.26.70 has no RakNet, so setup chooses
+NetherNet. In offline mode BDS answers a NetherNet offer without an identity, which go-nethernet refuses
+unless `AllowIdentitylessServer` is set; the tool sets it, so `--auth` is no longer needed for a local
+BDS. BDS 1.26.70 binds its signaling port without `SO_REUSEADDR`, so a port left in TIME_WAIT by the
+previous run made it start without one; fetch now waits until the port can be bound
+(`port_unix.go`). And gophertunnel v1.64.0 keeps the VoxelShapes packet to itself during login; the tool
+saves it as `json/packets/voxel_shapes.json` as before. A fifth fix applies to every version: `.nbt`
+files are written with sorted compound keys. gophertunnel writes Go maps in random order, so before,
+the same data gave different bytes on each run: rechecked on 2026-12-10, 177 of the 190 `.snbt` files of
+1.26.66.1 converted to `.nbt` files with the same values as the committed ones but in another key
+order. The committed `.nbt` files of 1.26.66.1 were rewritten from its `.snbt` files with sorted keys
+(same values). Now every `.snbt` file in both snapshots converts back to a byte-identical `.nbt`, and two fetches give identical files apart from per-session values
+(`fetched_at`, world time, entity ID, recipe UUIDs). See `tools/fetch-data/README.md`.
 
 ## Library tests
 

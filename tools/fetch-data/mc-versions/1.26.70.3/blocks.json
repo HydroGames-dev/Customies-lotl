@@ -1,0 +1,502 @@
+[
+  {
+    "name": "minecraft:black_concrete_double_slab",
+    "file": "blocks/minecraft/black_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:black_concrete_slab",
+    "file": "blocks/minecraft/black_concrete_slab"
+  },
+  {
+    "name": "minecraft:black_concrete_stairs",
+    "file": "blocks/minecraft/black_concrete_stairs"
+  },
+  {
+    "name": "minecraft:black_wool_double_slab",
+    "file": "blocks/minecraft/black_wool_double_slab"
+  },
+  {
+    "name": "minecraft:black_wool_slab",
+    "file": "blocks/minecraft/black_wool_slab"
+  },
+  {
+    "name": "minecraft:black_wool_stairs",
+    "file": "blocks/minecraft/black_wool_stairs"
+  },
+  {
+    "name": "minecraft:blue_concrete_double_slab",
+    "file": "blocks/minecraft/blue_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:blue_concrete_slab",
+    "file": "blocks/minecraft/blue_concrete_slab"
+  },
+  {
+    "name": "minecraft:blue_concrete_stairs",
+    "file": "blocks/minecraft/blue_concrete_stairs"
+  },
+  {
+    "name": "minecraft:blue_wool_double_slab",
+    "file": "blocks/minecraft/blue_wool_double_slab"
+  },
+  {
+    "name": "minecraft:blue_wool_slab",
+    "file": "blocks/minecraft/blue_wool_slab"
+  },
+  {
+    "name": "minecraft:blue_wool_stairs",
+    "file": "blocks/minecraft/blue_wool_stairs"
+  },
+  {
+    "name": "minecraft:brown_concrete_double_slab",
+    "file": "blocks/minecraft/brown_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:brown_concrete_slab",
+    "file": "blocks/minecraft/brown_concrete_slab"
+  },
+  {
+    "name": "minecraft:brown_concrete_stairs",
+    "file": "blocks/minecraft/brown_concrete_stairs"
+  },
+  {
+    "name": "minecraft:brown_wool_double_slab",
+    "file": "blocks/minecraft/brown_wool_double_slab"
+  },
+  {
+    "name": "minecraft:brown_wool_slab",
+    "file": "blocks/minecraft/brown_wool_slab"
+  },
+  {
+    "name": "minecraft:brown_wool_stairs",
+    "file": "blocks/minecraft/brown_wool_stairs"
+  },
+  {
+    "name": "minecraft:calcite_double_slab",
+    "file": "blocks/minecraft/calcite_double_slab"
+  },
+  {
+    "name": "minecraft:calcite_pillar",
+    "file": "blocks/minecraft/calcite_pillar"
+  },
+  {
+    "name": "minecraft:calcite_slab",
+    "file": "blocks/minecraft/calcite_slab"
+  },
+  {
+    "name": "minecraft:calcite_stairs",
+    "file": "blocks/minecraft/calcite_stairs"
+  },
+  {
+    "name": "minecraft:calcite_wall",
+    "file": "blocks/minecraft/calcite_wall"
+  },
+  {
+    "name": "minecraft:chiseled_packed_ice",
+    "file": "blocks/minecraft/chiseled_packed_ice"
+  },
+  {
+    "name": "minecraft:chiseled_soulshale",
+    "file": "blocks/minecraft/chiseled_soulshale"
+  },
+  {
+    "name": "minecraft:cyan_concrete_double_slab",
+    "file": "blocks/minecraft/cyan_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:cyan_concrete_slab",
+    "file": "blocks/minecraft/cyan_concrete_slab"
+  },
+  {
+    "name": "minecraft:cyan_concrete_stairs",
+    "file": "blocks/minecraft/cyan_concrete_stairs"
+  },
+  {
+    "name": "minecraft:cyan_wool_double_slab",
+    "file": "blocks/minecraft/cyan_wool_double_slab"
+  },
+  {
+    "name": "minecraft:cyan_wool_slab",
+    "file": "blocks/minecraft/cyan_wool_slab"
+  },
+  {
+    "name": "minecraft:cyan_wool_stairs",
+    "file": "blocks/minecraft/cyan_wool_stairs"
+  },
+  {
+    "name": "minecraft:gray_concrete_double_slab",
+    "file": "blocks/minecraft/gray_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:gray_concrete_slab",
+    "file": "blocks/minecraft/gray_concrete_slab"
+  },
+  {
+    "name": "minecraft:gray_concrete_stairs",
+    "file": "blocks/minecraft/gray_concrete_stairs"
+  },
+  {
+    "name": "minecraft:gray_wool_double_slab",
+    "file": "blocks/minecraft/gray_wool_double_slab"
+  },
+  {
+    "name": "minecraft:gray_wool_slab",
+    "file": "blocks/minecraft/gray_wool_slab"
+  },
+  {
+    "name": "minecraft:gray_wool_stairs",
+    "file": "blocks/minecraft/gray_wool_stairs"
+  },
+  {
+    "name": "minecraft:green_concrete_double_slab",
+    "file": "blocks/minecraft/green_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:green_concrete_slab",
+    "file": "blocks/minecraft/green_concrete_slab"
+  },
+  {
+    "name": "minecraft:green_concrete_stairs",
+    "file": "blocks/minecraft/green_concrete_stairs"
+  },
+  {
+    "name": "minecraft:green_wool_double_slab",
+    "file": "blocks/minecraft/green_wool_double_slab"
+  },
+  {
+    "name": "minecraft:green_wool_slab",
+    "file": "blocks/minecraft/green_wool_slab"
+  },
+  {
+    "name": "minecraft:green_wool_stairs",
+    "file": "blocks/minecraft/green_wool_stairs"
+  },
+  {
+    "name": "minecraft:light_blue_concrete_double_slab",
+    "file": "blocks/minecraft/light_blue_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:light_blue_concrete_slab",
+    "file": "blocks/minecraft/light_blue_concrete_slab"
+  },
+  {
+    "name": "minecraft:light_blue_concrete_stairs",
+    "file": "blocks/minecraft/light_blue_concrete_stairs"
+  },
+  {
+    "name": "minecraft:light_blue_wool_double_slab",
+    "file": "blocks/minecraft/light_blue_wool_double_slab"
+  },
+  {
+    "name": "minecraft:light_blue_wool_slab",
+    "file": "blocks/minecraft/light_blue_wool_slab"
+  },
+  {
+    "name": "minecraft:light_blue_wool_stairs",
+    "file": "blocks/minecraft/light_blue_wool_stairs"
+  },
+  {
+    "name": "minecraft:light_gray_concrete_double_slab",
+    "file": "blocks/minecraft/light_gray_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:light_gray_concrete_slab",
+    "file": "blocks/minecraft/light_gray_concrete_slab"
+  },
+  {
+    "name": "minecraft:light_gray_concrete_stairs",
+    "file": "blocks/minecraft/light_gray_concrete_stairs"
+  },
+  {
+    "name": "minecraft:light_gray_wool_double_slab",
+    "file": "blocks/minecraft/light_gray_wool_double_slab"
+  },
+  {
+    "name": "minecraft:light_gray_wool_slab",
+    "file": "blocks/minecraft/light_gray_wool_slab"
+  },
+  {
+    "name": "minecraft:light_gray_wool_stairs",
+    "file": "blocks/minecraft/light_gray_wool_stairs"
+  },
+  {
+    "name": "minecraft:lime_concrete_double_slab",
+    "file": "blocks/minecraft/lime_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:lime_concrete_slab",
+    "file": "blocks/minecraft/lime_concrete_slab"
+  },
+  {
+    "name": "minecraft:lime_concrete_stairs",
+    "file": "blocks/minecraft/lime_concrete_stairs"
+  },
+  {
+    "name": "minecraft:lime_wool_double_slab",
+    "file": "blocks/minecraft/lime_wool_double_slab"
+  },
+  {
+    "name": "minecraft:lime_wool_slab",
+    "file": "blocks/minecraft/lime_wool_slab"
+  },
+  {
+    "name": "minecraft:lime_wool_stairs",
+    "file": "blocks/minecraft/lime_wool_stairs"
+  },
+  {
+    "name": "minecraft:magenta_concrete_double_slab",
+    "file": "blocks/minecraft/magenta_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:magenta_concrete_slab",
+    "file": "blocks/minecraft/magenta_concrete_slab"
+  },
+  {
+    "name": "minecraft:magenta_concrete_stairs",
+    "file": "blocks/minecraft/magenta_concrete_stairs"
+  },
+  {
+    "name": "minecraft:magenta_wool_double_slab",
+    "file": "blocks/minecraft/magenta_wool_double_slab"
+  },
+  {
+    "name": "minecraft:magenta_wool_slab",
+    "file": "blocks/minecraft/magenta_wool_slab"
+  },
+  {
+    "name": "minecraft:magenta_wool_stairs",
+    "file": "blocks/minecraft/magenta_wool_stairs"
+  },
+  {
+    "name": "minecraft:orange_concrete_double_slab",
+    "file": "blocks/minecraft/orange_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:orange_concrete_slab",
+    "file": "blocks/minecraft/orange_concrete_slab"
+  },
+  {
+    "name": "minecraft:orange_concrete_stairs",
+    "file": "blocks/minecraft/orange_concrete_stairs"
+  },
+  {
+    "name": "minecraft:orange_wool_double_slab",
+    "file": "blocks/minecraft/orange_wool_double_slab"
+  },
+  {
+    "name": "minecraft:orange_wool_slab",
+    "file": "blocks/minecraft/orange_wool_slab"
+  },
+  {
+    "name": "minecraft:orange_wool_stairs",
+    "file": "blocks/minecraft/orange_wool_stairs"
+  },
+  {
+    "name": "minecraft:packed_ice_brick_double_slab",
+    "file": "blocks/minecraft/packed_ice_brick_double_slab"
+  },
+  {
+    "name": "minecraft:packed_ice_brick_slab",
+    "file": "blocks/minecraft/packed_ice_brick_slab"
+  },
+  {
+    "name": "minecraft:packed_ice_brick_stairs",
+    "file": "blocks/minecraft/packed_ice_brick_stairs"
+  },
+  {
+    "name": "minecraft:packed_ice_brick_wall",
+    "file": "blocks/minecraft/packed_ice_brick_wall"
+  },
+  {
+    "name": "minecraft:packed_ice_bricks",
+    "file": "blocks/minecraft/packed_ice_bricks"
+  },
+  {
+    "name": "minecraft:pink_concrete_double_slab",
+    "file": "blocks/minecraft/pink_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:pink_concrete_slab",
+    "file": "blocks/minecraft/pink_concrete_slab"
+  },
+  {
+    "name": "minecraft:pink_concrete_stairs",
+    "file": "blocks/minecraft/pink_concrete_stairs"
+  },
+  {
+    "name": "minecraft:pink_wool_double_slab",
+    "file": "blocks/minecraft/pink_wool_double_slab"
+  },
+  {
+    "name": "minecraft:pink_wool_slab",
+    "file": "blocks/minecraft/pink_wool_slab"
+  },
+  {
+    "name": "minecraft:pink_wool_stairs",
+    "file": "blocks/minecraft/pink_wool_stairs"
+  },
+  {
+    "name": "minecraft:polished_calcite",
+    "file": "blocks/minecraft/polished_calcite"
+  },
+  {
+    "name": "minecraft:polished_calcite_brick_double_slab",
+    "file": "blocks/minecraft/polished_calcite_brick_double_slab"
+  },
+  {
+    "name": "minecraft:polished_calcite_brick_slab",
+    "file": "blocks/minecraft/polished_calcite_brick_slab"
+  },
+  {
+    "name": "minecraft:polished_calcite_brick_stairs",
+    "file": "blocks/minecraft/polished_calcite_brick_stairs"
+  },
+  {
+    "name": "minecraft:polished_calcite_brick_wall",
+    "file": "blocks/minecraft/polished_calcite_brick_wall"
+  },
+  {
+    "name": "minecraft:polished_calcite_bricks",
+    "file": "blocks/minecraft/polished_calcite_bricks"
+  },
+  {
+    "name": "minecraft:polished_calcite_double_slab",
+    "file": "blocks/minecraft/polished_calcite_double_slab"
+  },
+  {
+    "name": "minecraft:polished_calcite_slab",
+    "file": "blocks/minecraft/polished_calcite_slab"
+  },
+  {
+    "name": "minecraft:polished_calcite_stairs",
+    "file": "blocks/minecraft/polished_calcite_stairs"
+  },
+  {
+    "name": "minecraft:polished_calcite_wall",
+    "file": "blocks/minecraft/polished_calcite_wall"
+  },
+  {
+    "name": "minecraft:purple_concrete_double_slab",
+    "file": "blocks/minecraft/purple_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:purple_concrete_slab",
+    "file": "blocks/minecraft/purple_concrete_slab"
+  },
+  {
+    "name": "minecraft:purple_concrete_stairs",
+    "file": "blocks/minecraft/purple_concrete_stairs"
+  },
+  {
+    "name": "minecraft:purple_wool_double_slab",
+    "file": "blocks/minecraft/purple_wool_double_slab"
+  },
+  {
+    "name": "minecraft:purple_wool_slab",
+    "file": "blocks/minecraft/purple_wool_slab"
+  },
+  {
+    "name": "minecraft:purple_wool_stairs",
+    "file": "blocks/minecraft/purple_wool_stairs"
+  },
+  {
+    "name": "minecraft:red_concrete_double_slab",
+    "file": "blocks/minecraft/red_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:red_concrete_slab",
+    "file": "blocks/minecraft/red_concrete_slab"
+  },
+  {
+    "name": "minecraft:red_concrete_stairs",
+    "file": "blocks/minecraft/red_concrete_stairs"
+  },
+  {
+    "name": "minecraft:red_shrub",
+    "file": "blocks/minecraft/red_shrub"
+  },
+  {
+    "name": "minecraft:red_wool_double_slab",
+    "file": "blocks/minecraft/red_wool_double_slab"
+  },
+  {
+    "name": "minecraft:red_wool_slab",
+    "file": "blocks/minecraft/red_wool_slab"
+  },
+  {
+    "name": "minecraft:red_wool_stairs",
+    "file": "blocks/minecraft/red_wool_stairs"
+  },
+  {
+    "name": "minecraft:shelf_mushroom",
+    "file": "blocks/minecraft/shelf_mushroom"
+  },
+  {
+    "name": "minecraft:snow_brick_double_slab",
+    "file": "blocks/minecraft/snow_brick_double_slab"
+  },
+  {
+    "name": "minecraft:snow_brick_slab",
+    "file": "blocks/minecraft/snow_brick_slab"
+  },
+  {
+    "name": "minecraft:snow_brick_stairs",
+    "file": "blocks/minecraft/snow_brick_stairs"
+  },
+  {
+    "name": "minecraft:snow_brick_wall",
+    "file": "blocks/minecraft/snow_brick_wall"
+  },
+  {
+    "name": "minecraft:snow_bricks",
+    "file": "blocks/minecraft/snow_bricks"
+  },
+  {
+    "name": "minecraft:white_concrete_double_slab",
+    "file": "blocks/minecraft/white_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:white_concrete_slab",
+    "file": "blocks/minecraft/white_concrete_slab"
+  },
+  {
+    "name": "minecraft:white_concrete_stairs",
+    "file": "blocks/minecraft/white_concrete_stairs"
+  },
+  {
+    "name": "minecraft:white_wool_double_slab",
+    "file": "blocks/minecraft/white_wool_double_slab"
+  },
+  {
+    "name": "minecraft:white_wool_slab",
+    "file": "blocks/minecraft/white_wool_slab"
+  },
+  {
+    "name": "minecraft:white_wool_stairs",
+    "file": "blocks/minecraft/white_wool_stairs"
+  },
+  {
+    "name": "minecraft:yellow_concrete_double_slab",
+    "file": "blocks/minecraft/yellow_concrete_double_slab"
+  },
+  {
+    "name": "minecraft:yellow_concrete_slab",
+    "file": "blocks/minecraft/yellow_concrete_slab"
+  },
+  {
+    "name": "minecraft:yellow_concrete_stairs",
+    "file": "blocks/minecraft/yellow_concrete_stairs"
+  },
+  {
+    "name": "minecraft:yellow_wool_double_slab",
+    "file": "blocks/minecraft/yellow_wool_double_slab"
+  },
+  {
+    "name": "minecraft:yellow_wool_slab",
+    "file": "blocks/minecraft/yellow_wool_slab"
+  },
+  {
+    "name": "minecraft:yellow_wool_stairs",
+    "file": "blocks/minecraft/yellow_wool_stairs"
+  }
+]

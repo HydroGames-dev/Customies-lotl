@@ -1,0 +1,9 @@
+{
+  "properties": [
+    {
+      "name": "minecraft:has_nectar",
+      "type": 2
+    }
+  ],
+  "type": "minecraft:bee"
+}

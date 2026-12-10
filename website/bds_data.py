@@ -366,7 +366,7 @@ composer bds:setup -- --accept-eula --version latest
 composer bds:fetch -- --out tools/fetch-data/mc-versions --label VERSION
 ```
 
-Use the BDS version as `VERSION` (for example `1.26.66.1`), then commit the new folder. The site lists
+Use the BDS version as `VERSION` (for example `1.26.70.3`), then commit the new folder. The site lists
 every folder in `tools/fetch-data/mc-versions` that the tool wrote, newest version first, with no other
 change. A fetch replaces an existing folder only if the tool wrote it. To preview other snapshots
 locally without committing them, build with `python website/build.py --bds-data tools/fetch-data/data`.

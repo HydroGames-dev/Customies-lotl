@@ -3,8 +3,13 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/sandertv/gophertunnel/minecraft"
+	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
 func TestSnapshotDirOnlyReplacesOwnSnapshots(t *testing.T) {
@@ -73,5 +78,58 @@ func TestNames(t *testing.T) {
 		if got := snakeCase(in); got != want {
 			t.Errorf("snakeCase(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestTransportByVersion(t *testing.T) {
+	for _, c := range []struct {
+		version string
+		raknet  bool
+	}{
+		{"1.26.60.5", true},
+		{"1.26.66.1", true},
+		{"1.26.70", false},
+		{"1.26.70.3", false},
+		{"1.27.0.22", false},
+		{"1.100.0.1", false},
+	} {
+		if got := hasRakNet(c.version); got != c.raknet {
+			t.Errorf("hasRakNet(%q) = %v, want %v", c.version, got, c.raknet)
+		}
+	}
+	if !versionAtLeast("1.26.70", "1.26.70.0") || versionAtLeast("1.26.9", "1.26.70") {
+		t.Error("versionAtLeast compares numbers, not text, and treats missing parts as 0")
+	}
+}
+
+func TestStartGameMatchesMarshalJSONWithoutVoxelShapes(t *testing.T) {
+	game := minecraft.GameData{WorldName: "w", Dimensions: []protocol.DimensionDefinition{{Name: "minecraft:overworld", MinimumY: -64, HeightRange: 384}}}
+	want, err := marshalJSON(game)
+	if err != nil {
+		t.Fatal(err)
+	}
+	game.VoxelShapes.Shapes = make([]protocol.VoxelShape, 3)
+	got, err := marshalStartGame(game)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// marshalJSON writes the empty VoxelShapes field; marshalStartGame leaves the field out and is otherwise identical.
+	trimmed := regexp.MustCompile(`,\n  "VoxelShapes": \{[^{}]*\}`).ReplaceAllString(string(want), "")
+	if string(got) != trimmed || strings.Contains(string(got), "VoxelShapes") {
+		t.Errorf("start_game.json differs from marshalJSON beyond VoxelShapes:\n%s", got)
+	}
+}
+
+func TestVoxelShapesFromLoginBecomeAPacket(t *testing.T) {
+	c := captured{packets: map[string]packet.Packet{}, packetOrder: []string{"trim_data"}}
+	c.packets["trim_data"] = &packet.TrimData{}
+	c.game.VoxelShapes = protocol.VoxelShapes{NameMap: []protocol.VoxelShapeNameEntry{{Name: "minecraft:unit_cube", ID: 1}}, CustomShapeCount: 2}
+	c.moveLoginPackets()
+	pk, ok := c.packets["voxel_shapes"].(*packet.VoxelShapes)
+	if !ok || len(pk.NameMap) != 1 || pk.CustomShapeCount != 2 || c.packetOrder[0] != "voxel_shapes" {
+		t.Fatalf("voxel shapes not saved as a packet: %+v %v", c.packets["voxel_shapes"], c.packetOrder)
+	}
+	if len(c.game.VoxelShapes.NameMap) != 0 {
+		t.Error("voxel shapes still in GameData")
 	}
 }

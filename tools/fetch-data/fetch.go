@@ -20,6 +20,8 @@ import (
 
 	"github.com/df-mc/go-nethernet/endpoint"
 	"github.com/google/uuid"
+	"github.com/pion/ice/v4"
+	"github.com/pion/webrtc/v4"
 	"github.com/sandertv/gophertunnel/minecraft"
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
@@ -116,8 +118,14 @@ func cmdFetch(args []string) error {
 		}
 		if opts.transport == "" {
 			if opts.transport = props["transport"]; opts.transport == "" {
-				opts.transport = "nethernet" // BDS's default since 1.26.60
+				opts.transport = "nethernet" // BDS's default since 1.26.60, and its only transport from 1.26.70
 			}
+			if opts.transport == "raknet" && !hasRakNet(ver) {
+				// An install set up by an earlier version of this tool, which still wrote transport=raknet.
+				opts.transport = "nethernet"
+			}
+		} else if opts.transport == "raknet" && !hasRakNet(ver) {
+			return usageErrorf("BDS %s has no RakNet: from %s it accepts only NetherNet. Leave out --transport", ver, netherNetOnlyFrom)
 		}
 		if err := checkTransport(opts); err != nil {
 			return err
@@ -134,6 +142,11 @@ func cmdFetch(args []string) error {
 		if _, err := checkSnapshotDir(filepath.Join(opts.out, opts.label)); err != nil {
 			return err
 		}
+		if opts.transport == "nethernet" {
+			if err := waitPortFree(ctx, port, *startTimeout); err != nil {
+				return err
+			}
+		}
 		fmt.Printf("Starting BDS %s from %s\n", ver, serverDir)
 		srv, err := startServer(serverDir, *verbose)
 		if err != nil {
@@ -142,6 +155,12 @@ func cmdFetch(args []string) error {
 		defer srv.stop()
 		if err := srv.waitStarted(ctx, *startTimeout); err != nil {
 			return err
+		}
+		if opts.transport == "nethernet" {
+			// BDS can report "Server started." before its NetherNet signaling endpoint accepts connections.
+			if err := srv.waitListening(ctx, opts.address, *startTimeout); err != nil {
+				return err
+			}
 		}
 	} else {
 		if opts.transport == "" {
@@ -165,13 +184,9 @@ func checkTransport(opts fetchOptions) error {
 	case "raknet":
 		return nil
 	case "nethernet":
-		if !opts.auth {
-			return usageErrorf("BDS accepts NetherNet connections only from clients signed in to Minecraft. " +
-				"Add --auth to sign in with a Microsoft account, or run setup again with --transport raknet")
-		}
 		return nil
 	}
-	return usageErrorf("--transport must be raknet or nethernet, not %q", opts.transport)
+	return usageErrorf("--transport must be nethernet or raknet, not %q", opts.transport)
 }
 
 // captured is what the server sent.
@@ -208,7 +223,7 @@ func fetch(ctx context.Context, opts fetchOptions) error {
 		if !strings.Contains(addr, "://") {
 			addr = "http://" + addr
 		}
-		conn, err = dialer.DialContextNetwork(dialCtx, minecraft.NetherNet{Signaling: endpoint.NewClient()}, addr)
+		conn, err = dialer.DialContextNetwork(dialCtx, netherNet(), addr)
 	} else {
 		conn, err = dialer.DialContext(dialCtx, "raknet", opts.address)
 	}
@@ -255,14 +270,63 @@ func fetch(ctx context.Context, opts fetchOptions) error {
 		}
 	}
 	_ = conn.Close()
+	c.moveLoginPackets()
 	return writeSnapshot(c, opts)
+}
+
+// moveLoginPackets saves content packets that gophertunnel reads itself during login, and keeps only in
+// GameData, as packet files like the rest. Since gophertunnel v1.64.0 (protocol 2259) that is VoxelShapes,
+// which BDS sends before StartGame; earlier versions passed it on and the tool saved it as a packet.
+func (c *captured) moveLoginPackets() {
+	shapes := c.game.VoxelShapes
+	if c.packets["voxel_shapes"] == nil && (len(shapes.Shapes) > 0 || len(shapes.NameMap) > 0) {
+		c.packets["voxel_shapes"] = &packet.VoxelShapes{Shapes: shapes.Shapes, NameMap: shapes.NameMap, CustomShapeCount: shapes.CustomShapeCount}
+		c.packetOrder = append([]string{"voxel_shapes"}, c.packetOrder...)
+	}
+	c.game.VoxelShapes = protocol.VoxelShapes{}
+}
+
+// waitPortFree waits until BDS can listen on the TCP port. BDS 1.26.70 binds its NetherNet signaling port
+// without SO_REUSEADDR and, when the port is still in TIME_WAIT from the last server, starts without it and
+// never accepts a connection. TIME_WAIT lasts up to a minute or two.
+func waitPortFree(ctx context.Context, port string, timeout time.Duration) error {
+	if portBindable(port) {
+		return nil
+	}
+	fmt.Printf("Waiting for port %s: the last server's connections are still closing\n", port)
+	deadline := time.Now().Add(timeout)
+	for !portBindable(port) {
+		if time.Now().After(deadline) {
+			return fmt.Errorf("port %s stayed busy for %s. Stop the program that uses it, or set up BDS on another --port", port, timeout)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Second):
+		}
+	}
+	return nil
+}
+
+// netherNet is the NetherNet network fetch dials through.
+func netherNet() minecraft.NetherNet {
+	n := minecraft.NetherNet{Signaling: endpoint.NewClient()}
+	// A server in offline mode (online-mode=false, as setup configures BDS) answers without an identity.
+	// The tool only reads what the server sends, so it accepts that.
+	n.Dialer.AllowIdentitylessServer = true
+	// Multicast DNS only hides local addresses from other peers; it is not needed here and logs an error on
+	// machines without IPv6.
+	var settings webrtc.SettingEngine
+	settings.SetICEMulticastDNSMode(ice.MulticastDNSModeDisabled)
+	n.Dialer.API = webrtc.NewAPI(webrtc.WithSettingEngine(settings))
+	return n
 }
 
 func explainDialError(err error, opts fetchOptions) error {
 	msg := err.Error()
 	switch {
 	case strings.Contains(msg, "error code: 37"):
-		return fmt.Errorf("%w\nThe server refused the client's identity. BDS's NetherNet transport needs --auth", err)
+		return fmt.Errorf("%w\nThe server refused the client's identity. Check online-mode=false in its server.properties, or sign in with --auth", err)
 	case strings.Contains(msg, "outdated") || strings.Contains(msg, "Outdated"):
 		return fmt.Errorf("%w\nThe server and this tool speak different protocols. This tool speaks %d (Minecraft %s): "+
 			"set up a matching BDS (%s) or update gophertunnel in go.mod", err, protocol.CurrentProtocol, protocol.CurrentVersion, defaultBDSVersion)
@@ -466,7 +530,7 @@ func writeSnapshot(c captured, opts fetchOptions) error {
 
 	game := c.game
 	game.Items, game.CustomBlocks = nil, nil
-	startGame, err := marshalJSON(game)
+	startGame, err := marshalStartGame(game)
 	if err != nil {
 		return fmt.Errorf("start game: %w", err)
 	}
@@ -519,6 +583,36 @@ func writeSnapshot(c captured, opts fetchOptions) error {
 		len(c.game.Items), withData, len(c.game.CustomBlocks), entityCount, len(c.properties), len(c.packetOrder))
 	fmt.Printf("%d files in %s\n", s.files, s.dir)
 	return nil
+}
+
+// startGameSkip lists GameData fields left out of start_game.json because they have their own file.
+var startGameSkip = map[string]bool{"VoxelShapes": true}
+
+// marshalStartGame writes GameData like marshalJSON, without the fields in startGameSkip.
+func marshalStartGame(game minecraft.GameData) ([]byte, error) {
+	var b bytes.Buffer
+	v := reflect.ValueOf(game)
+	b.WriteByte('{')
+	n := 0
+	for i := 0; i < v.NumField(); i++ {
+		f := v.Type().Field(i)
+		if !f.IsExported() || startGameSkip[f.Name] {
+			continue
+		}
+		if n > 0 {
+			b.WriteByte(',')
+		}
+		n++
+		jsonIndent(&b, 1)
+		writeJSONString(&b, f.Name)
+		b.WriteString(": ")
+		if err := writeJSON(&b, v.Field(i), 1); err != nil {
+			return nil, fmt.Errorf("%s: %w", f.Name, err)
+		}
+	}
+	jsonIndent(&b, 0)
+	b.WriteString("}\n")
+	return b.Bytes(), nil
 }
 
 // indexJSON writes index files with encoding/json field names, without HTML escaping.

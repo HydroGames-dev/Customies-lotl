@@ -1,0 +1,30 @@
+{
+  "properties": [
+    {
+      "enum": [
+        "none",
+        "take",
+        "take_fail",
+        "put",
+        "put_fail"
+      ],
+      "name": "minecraft:chest_interaction",
+      "type": 3
+    },
+    {
+      "name": "minecraft:has_flower",
+      "type": 2
+    },
+    {
+      "enum": [
+        "unoxidized",
+        "exposed",
+        "weathered",
+        "oxidized"
+      ],
+      "name": "minecraft:oxidation_level",
+      "type": 3
+    }
+  ],
+  "type": "minecraft:copper_golem"
+}

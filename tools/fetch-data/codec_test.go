@@ -307,3 +307,42 @@ func TestJSONStructs(t *testing.T) {
 		t.Fatalf("got\n%s\nwant\n%s", out, want)
 	}
 }
+
+func TestNBTIsDeterministic(t *testing.T) {
+	v := sample()
+	delete(v, "") // a compound with an empty key keeps Go's map order; Bedrock data has none
+	first := mustNBT(t, v)
+	for i := 0; i < 20; i++ {
+		if !bytes.Equal(first, mustNBT(t, v)) {
+			t.Fatal("the same value gave different NBT bytes")
+		}
+	}
+	var back any
+	if err := nbt.UnmarshalEncoding(first, &back, nbt.LittleEndian); err != nil {
+		t.Fatal(err)
+	}
+	var want any
+	if err := nbt.UnmarshalEncoding(mustNBT(t, v), &want, nbt.LittleEndian); err != nil {
+		t.Fatal(err)
+	}
+	if !equalNBT(want, back) {
+		t.Fatalf("sorted NBT changed the value:\n%#v", back)
+	}
+	// Keys are written in sorted order: after the root header (compound type, empty name) comes the double
+	// "big": tag type 6, name length 3, then the name.
+	if first[3] != 6 || first[4] != 3 || string(first[6:9]) != "big" {
+		t.Fatalf("the first key is not \"big\": % x", first[:12])
+	}
+	// SNBT read back gives the same bytes, so a committed .snbt converts to the committed .nbt.
+	text, err := renderValue(v, formatSNBT, nbt.LittleEndian, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parseSNBT(string(text))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(first, mustNBT(t, parsed)) {
+		t.Fatal("SNBT -> NBT does not give the bytes of the original value")
+	}
+}

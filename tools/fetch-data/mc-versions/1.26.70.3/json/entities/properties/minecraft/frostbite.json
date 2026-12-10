@@ -1,0 +1,9 @@
+{
+  "properties": [
+    {
+      "name": "minecraft:is_ranged_mode",
+      "type": 2
+    }
+  ],
+  "type": "minecraft:frostbite"
+}

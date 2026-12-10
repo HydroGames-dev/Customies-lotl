@@ -41,9 +41,9 @@ To see exactly what vanilla Bedrock sends for an item, block or entity, run
 `composer bds:setup -- --accept-eula` and `composer bds:fetch`.
 [tools/fetch-data](tools/fetch-data/README.md) downloads Bedrock Dedicated Server, logs in
 and saves the definitions as JSON, binary NBT and SNBT annotated with every value's type.
-It needs Go 1.25 or later and installs BDS 1.26.70.3 by default. Snapshots committed to
-`tools/fetch-data/mc-versions` (BDS 1.26.66.1 so far) are published on the website's
-Bedrock data pages.
+It needs Go 1.25 or later, installs BDS 1.26.70.3 by default and connects over NetherNet
+without a Microsoft account. Snapshots committed to `tools/fetch-data/mc-versions` (BDS 1.26.70.3
+and 1.26.66.1) are published on the website's Bedrock data pages.
 
 Historical upstream documentation remains at the [Customies Wiki](https://github.com/CustomiesDevs/Customies/wiki).
 Native concepts are documented in the [Microsoft item](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponentlist?view=minecraft-bedrock-stable)

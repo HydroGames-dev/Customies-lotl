@@ -1,0 +1,245 @@
+{
+  "WorldName": "Bedrock level",
+  "WorldSeed": 5090778299099325214,
+  "Difficulty": 1,
+  "EntityUniqueID": -12884901887,
+  "EntityRuntimeID": 1,
+  "PlayerGameMode": 5,
+  "PersonaDisabled": false,
+  "CustomSkinsDisabled": false,
+  "EmoteChatMuted": false,
+  "BaseGameVersion": "*",
+  "PlayerPosition": [72.5, 32769.62, -25.5],
+  "Pitch": 0.0,
+  "Yaw": 0.0,
+  "Dimension": 0,
+  "WorldSpawn": [72, 32767, -26],
+  "EditorWorldType": 0,
+  "CreatedInEditor": false,
+  "ExportedFromEditor": false,
+  "WorldGameMode": 0,
+  "Hardcore": false,
+  "XBLBroadcastMode": 3,
+  "PlatformBroadcastMode": 3,
+  "GameRules": [
+    {
+      "Name": "commandBlockOutput",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "doDayLightCycle",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "doEntityDrops",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "doFireTick",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "recipesUnlock",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "doLimitedCrafting",
+      "CanBeModifiedByPlayer": true,
+      "Value": false
+    },
+    {
+      "Name": "doMobLoot",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "doMobSpawning",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "doTileDrops",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "doWeatherCycle",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "drowningDamage",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "fallDamage",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "fireDamage",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "keepInventory",
+      "CanBeModifiedByPlayer": true,
+      "Value": false
+    },
+    {
+      "Name": "mobGriefing",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "pvp",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "showCoordinates",
+      "CanBeModifiedByPlayer": true,
+      "Value": false
+    },
+    {
+      "Name": "playerWaypoints",
+      "CanBeModifiedByPlayer": true,
+      "Value": 1
+    },
+    {
+      "Name": "locatorbar",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "showDaysPlayed",
+      "CanBeModifiedByPlayer": true,
+      "Value": false
+    },
+    {
+      "Name": "naturalRegeneration",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "tntExplodes",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "sendCommandFeedback",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "maxCommandChainLength",
+      "CanBeModifiedByPlayer": true,
+      "Value": 65535
+    },
+    {
+      "Name": "doInsomnia",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "commandBlocksEnabled",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "randomTickSpeed",
+      "CanBeModifiedByPlayer": true,
+      "Value": 1
+    },
+    {
+      "Name": "doImmediateRespawn",
+      "CanBeModifiedByPlayer": true,
+      "Value": false
+    },
+    {
+      "Name": "showDeathMessages",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "functionCommandLimit",
+      "CanBeModifiedByPlayer": true,
+      "Value": 10000
+    },
+    {
+      "Name": "spawnRadius",
+      "CanBeModifiedByPlayer": true,
+      "Value": 10
+    },
+    {
+      "Name": "showTags",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "freezeDamage",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "respawnBlocksExplode",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "showBorderEffect",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "showRecipeMessages",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "playersSleepingPercentage",
+      "CanBeModifiedByPlayer": true,
+      "Value": 100
+    },
+    {
+      "Name": "projectilesCanBreakBlocks",
+      "CanBeModifiedByPlayer": true,
+      "Value": true
+    },
+    {
+      "Name": "tntExplosionDropDecay",
+      "CanBeModifiedByPlayer": true,
+      "Value": false
+    },
+    {
+      "Name": "invisibleArmor",
+      "CanBeModifiedByPlayer": true,
+      "Value": false
+    }
+  ],
+  "Time": 510,
+  "DayCycleLockTime": 510,
+  "ServerBlockStateChecksum": 637271386114107523,
+  "CustomBlocks": [],
+  "Items": [],
+  "PlayerMovementSettings": {
+    "RewindHistorySize": 40,
+    "ServerAuthoritativeBlockBreaking": true
+  },
+  "ServerAuthoritativeInventory": true,
+  "Experiments": [],
+  "PlayerPermissions": 1,
+  "ChunkRadius": 16,
+  "ClientSideGeneration": false,
+  "ChatRestrictionLevel": 0,
+  "DisablePlayerInteractions": false,
+  "UseBlockNetworkIDHashes": true,
+  "PropertyData": {},
+  "Dimensions": []
+}

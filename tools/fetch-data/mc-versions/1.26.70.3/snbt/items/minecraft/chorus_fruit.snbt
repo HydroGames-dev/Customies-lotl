@@ -1,0 +1,16 @@
+// item minecraft:chorus_fruit · runtime ID 568 · version 0 · component-based false · from BDS 1.26.70.3
+{ // Compound
+  components: { // Compound
+    "minecraft:food": { // Compound
+      can_always_eat: 1b, // Byte
+      cooldown_time: 20, // Int
+      cooldown_type: "chorusfruit", // String
+      nutrition: 4, // Int
+      on_use_action: 0, // Int
+      on_use_range: [8.0f, 8.0f, 8.0f], // List<Float>
+      saturation_modifier: 0.3f, // Float
+      using_converts_to: "" // String
+    },
+    "minecraft:use_duration": 32 // Int
+  }
+}

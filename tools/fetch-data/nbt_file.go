@@ -9,7 +9,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
@@ -44,12 +46,61 @@ func lookupEncoding(name string) (nbt.Encoding, error) {
 	return enc, nil
 }
 
-// encodeNBT returns v as binary NBT with an unnamed root tag.
+// encodeNBT returns v as binary NBT with an unnamed root tag. Compound keys are written in sorted order, as
+// in SNBT, so that the same value always gives the same bytes: gophertunnel writes a Go map in Go's random
+// map order.
 func encodeNBT(v any, enc nbt.Encoding) ([]byte, error) {
 	if tagName(v) == "" {
 		return nil, fmt.Errorf("a %T cannot be the root of an NBT file", v)
 	}
-	return nbt.MarshalEncoding(v, enc)
+	return nbt.MarshalEncoding(sortedCompounds(reflect.ValueOf(v)).Interface(), enc)
+}
+
+// sortedCompounds returns v with every map[string]any replaced by a struct whose fields are the map's keys in
+// sorted order, each named by an nbt tag. gophertunnel writes struct fields in their order.
+func sortedCompounds(v reflect.Value) reflect.Value {
+	if v.Kind() == reflect.Interface && !v.IsNil() {
+		v = v.Elem()
+	}
+	switch v.Kind() {
+	case reflect.Map:
+		keys := make([]string, 0, v.Len())
+		for _, k := range v.MapKeys() {
+			// gophertunnel reads "-", "" and a ",omitempty" suffix in a tag as instructions, so such a
+			// compound keeps the map (rare in Bedrock data; only its order is then not fixed).
+			if k.String() == "" || k.String() == "-" || strings.HasSuffix(k.String(), ",omitempty") {
+				return v
+			}
+			keys = append(keys, k.String())
+		}
+		sort.Strings(keys)
+		fields := make([]reflect.StructField, len(keys))
+		values := make([]reflect.Value, len(keys))
+		for i, k := range keys {
+			values[i] = sortedCompounds(v.MapIndex(reflect.ValueOf(k)))
+			fields[i] = reflect.StructField{Name: "F" + strconv.Itoa(i), Type: values[i].Type(), Tag: reflect.StructTag("nbt:" + strconv.Quote(k))}
+		}
+		out := reflect.New(reflect.StructOf(fields)).Elem()
+		for i, value := range values {
+			out.Field(i).Set(value)
+		}
+		return out
+	case reflect.Slice:
+		// Lists of compounds or lists become []any of sorted values. Empty lists keep their type, which
+		// gives the list's element tag.
+		if v.Len() == 0 {
+			return v
+		}
+		switch v.Type().Elem().Kind() {
+		case reflect.Map, reflect.Slice, reflect.Interface:
+			out := make([]any, v.Len())
+			for i := range out {
+				out[i] = sortedCompounds(v.Index(i)).Interface()
+			}
+			return reflect.ValueOf(out)
+		}
+	}
+	return v
 }
 
 // decodeNBT reads binary NBT. With encoding "auto" it unpacks gzip, skips a Bedrock level.dat header and

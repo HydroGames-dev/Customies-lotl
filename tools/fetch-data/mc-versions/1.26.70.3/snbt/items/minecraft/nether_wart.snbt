@@ -1,0 +1,11 @@
+// item minecraft:nether_wart · runtime ID 294 · version 0 · component-based false · from BDS 1.26.70.3
+{ // Compound
+  components: { // Compound
+    "minecraft:seed": { // Compound
+      crop_result: "minecraft:nether_wart", // String
+      plant_at: ["soul_sand"], // List<String>
+      plant_at_any_solid_surface: 0b, // Byte
+      plant_at_face: "up" // String
+    }
+  }
+}

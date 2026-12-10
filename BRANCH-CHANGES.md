@@ -187,12 +187,13 @@ followed a day later. The preview work above was built on Axolotl's unreleased
 | **Converter:** item `projectile` in format 1.26.70 files without `minimum_critical_power` becomes `ProjectileComponent::NO_CRITICAL_HITS`, with a note; earlier formats keep 0. The generator writes format 1.26.70 files with `base_time_to_destroy`. Tests in `website/authoring.test.cjs` and `website/check-php.php` (`6f82139`) | Mojang changed the default to -1 at item format 1.26.70. Without this, converted 1.26.70 projectiles would crit, unlike in Bedrock |
 | CI tests Axolotl 5.51.0, 5.51.3, 5.52.0 (`c74f799`, hashed IDs), 5.53.0 (`6f76778`, hashed IDs) and stable (`dab825d`); the 26.60 stable, protocol-master and allowed-to-fail `bedrock-1.26.70` targets were removed (`5ef9845`) | Released hosts for both Minecraft versions. The branch target is replaced by the release |
 | `tools/fetch-data`: gophertunnel v1.64.0 and BDS 1.26.70.3 by default (`5ef9845`) | v1.64.0 is the gophertunnel release for protocol 2259; it cannot log in to 26.60 servers, so check out `9f02223` to fetch 26.60 data again |
+| `tools/fetch-data` for BDS 1.26.70: NetherNet by default (RakNet refused for 1.26.70 and later), identityless answers accepted, waits for the signaling port and for a port left in TIME_WAIT, VoxelShapes saved as a packet again, `.nbt` written with sorted keys; Go tests for each | BDS 1.26.70 has no RakNet and answers offline clients without an identity; it starts without its port while the last run's connections are closing; gophertunnel v1.64.0 keeps VoxelShapes to itself; gophertunnel's random map order made every run's `.nbt` bytes differ |
+| BDS 1.26.70.3 snapshot in `tools/fetch-data/mc-versions/1.26.70.3` (678 files); 1.26.66.1's `.nbt` files rewritten with sorted keys from its `.snbt` files | Asked for by the maintainer. It confirms the `collision_box_shape` fields and the `base_time_to_destroy` pass-through against Mojang's own server |
 | Website npm packages (Inter 5.3.1, Manrope 5.3.2) and Python packages (Markdown 3.11.4, Pygments 2.21.0) updated; `website/api-reference.json` exported from 5.53.0 (`5ef9845`) | Current versions. The exported collision example now shows the 26.70 `shape` and `useVoxelShapes` fields |
 | Showcase and CustomiesPreview READMEs, CustomiesPreview 1.1.0 (`0c2f36c`) | Describe 26.70 as the release and 26.60 as the fallback |
 | README, changelog, version support record, new `docs/bedrock-26.70-verification.md`, website pages and Changelog wiki page for 1.12.0 | Documents the above |
 
-Not tested with a Bedrock client. No BDS 1.26.70.3 snapshot was committed, because
-installing BDS needs a maintainer to accept the Minecraft EULA.
+Not tested with a Bedrock client.
 
 ### Stray WaterdogPE jar removed
 

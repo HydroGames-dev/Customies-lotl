@@ -1,0 +1,47 @@
+{
+  "address": "127.0.0.1:19132",
+  "base_game_version": "*",
+  "bds_version": "1.26.70.3",
+  "block_network_ids_are_hashes": true,
+  "counts": {
+    "blocks": 125,
+    "entities": 139,
+    "entity_properties": 14,
+    "items": 2109,
+    "items_with_data": 81,
+    "packets": 10
+  },
+  "experiments": [],
+  "fetched_at": "2026-12-10T10:26:03Z",
+  "formats": [
+    "json",
+    "nbt",
+    "snbt"
+  ],
+  "namespace_filter": [],
+  "namespaces": {
+    "minecraft": {
+      "blocks": 125,
+      "items": 2109
+    }
+  },
+  "nbt_encoding": "little",
+  "packets": [
+    "voxel_shapes",
+    "jigsaw_structure_data",
+    "biome_definition_list",
+    "camera_presets",
+    "camera_aim_assist_presets",
+    "creative_content",
+    "trim_data",
+    "crafting_data",
+    "available_commands",
+    "unlocked_recipes"
+  ],
+  "protocol": 2259,
+  "protocol_version": "1.26.70",
+  "signed_in": false,
+  "source": "BDS 1.26.70.3",
+  "tool": "Customies-lotl tools/fetch-data",
+  "transport": "nethernet"
+}

@@ -34,7 +34,12 @@ Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
   protocol master and allowed-to-fail `bedrock-1.26.70` targets were removed.
 - `tools/fetch-data` uses gophertunnel v1.64.0 (protocol 2259) and installs BDS 1.26.70.3
   by default. It can no longer log in to 26.60 servers; check out `9f02223` to fetch
-  26.60 data.
+  26.60 data. For BDS 1.26.70, which has no RakNet, setup chooses NetherNet, and fetch
+  connects over NetherNet without a Microsoft account (`--auth` is only needed for
+  online-mode servers). Setup refuses `--transport raknet` for 1.26.70 and later.
+- `tools/fetch-data` writes `.nbt` files with sorted compound keys, so the same data gives
+  the same bytes and every `.snbt` converts back to an identical `.nbt`. The 1.26.66.1
+  snapshot's `.nbt` files were rewritten that way from its `.snbt` files (same values).
 - Website packages: Inter 5.3.1, Manrope 5.3.2, Markdown 3.11.4 and Pygments 2.21.0.
   The API reference is exported from Axolotl 5.53.0.
 - Documentation: README, installation guide, compatibility matrix, Bedrock version
@@ -73,9 +78,19 @@ Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
   default from that format, with a note. Earlier formats keep 0.
 - [docs/bedrock-26.70-verification.md](docs/bedrock-26.70-verification.md): the sources,
   differences from the preview data and test results for this release.
+- The BDS 1.26.70.3 snapshot in `tools/fetch-data/mc-versions/1.26.70.3` (protocol 2259,
+  678 files): 2,109 items (81 with component data), 125 data-driven blocks, 139 entities and
+  14 entity property sets. The website's [Bedrock data](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data.html)
+  section publishes it beside 1.26.66.1.
 
 ### Fixed
 
+- `tools/fetch-data` (all fixes found while fetching BDS 1.26.70.3): fetch waits until a
+  NetherNet server's signaling port accepts connections, and before starting BDS waits until
+  the port is free. BDS 1.26.70 started without its port when the previous run's
+  connections were still in TIME_WAIT, and then never answered. gophertunnel v1.64.0 reads
+  the VoxelShapes packet itself during login; the tool saves it as
+  `json/packets/voxel_shapes.json` again and keeps it out of `start_game.json`.
 - `destructible_by_mining.base_time_to_destroy` is passed through unchanged. 1.10.0
   and 1.11.0 divided it by 20 because Mojang's schema calls it server ticks, but
   Mojang's own 1.26.70 packs keep the old numbers (`calcite_stairs` 0.75) and the
@@ -118,8 +133,10 @@ Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
   blocks and the container's items from world storage.
 - No Bedrock client was connected. Whether 26.70 clients honour
   `show_ui_on_interaction` under this name, and how they render 32 boxes and play the
-  new sounds, is unverified. No BDS 1.26.70.3 snapshot is committed yet: installing BDS
-  needs a maintainer to accept the Minecraft EULA.
+  new sounds, is unverified.
+- BDS 1.26.70.3 itself sends `collision_box` with `shape: ""` and `useVoxelShapes: 0b`,
+  the fields and tag types the `collision_box_shape` gate adds, and networks
+  `calcite_stairs` (format 1.26.70 `base_time_to_destroy: 0.75`) with mining time 0.75.
 
 ## 1.11.1 · Unreleased
 

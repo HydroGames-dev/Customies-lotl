@@ -1,0 +1,18 @@
+// item minecraft:honey_bottle · runtime ID 604 · version 0 · component-based false · from BDS 1.26.70.3
+{ // Compound
+  components: { // Compound
+    "minecraft:food": { // Compound
+      can_always_eat: 1b, // Byte
+      cooldown_time: 0, // Int
+      cooldown_type: "", // String
+      nutrition: 6, // Int
+      on_use_action: -1, // Int
+      on_use_range: [8.0f, 8.0f, 8.0f], // List<Float>
+      remove_effects: [19], // List<Int>
+      saturation_modifier: 0.1f, // Float
+      using_converts_to: "glass_bottle" // String
+    },
+    "minecraft:max_stack_size": 16, // Int
+    "minecraft:use_duration": 40 // Int
+  }
+}

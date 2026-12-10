@@ -1,0 +1,13 @@
+{
+  "properties": [
+    {
+      "enum": [
+        "default",
+        "coral"
+      ],
+      "name": "minecraft:variant",
+      "type": 3
+    }
+  ],
+  "type": "minecraft:zombie_nautilus"
+}

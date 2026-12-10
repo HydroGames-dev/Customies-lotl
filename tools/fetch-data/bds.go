@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -34,7 +35,48 @@ const (
 	// minecraft.net closes connections from clients that do not look like a browser.
 	browserUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 	stateFile        = "installed.json"
+	// netherNetOnlyFrom is the first BDS release without RakNet. Its server.properties has no transport key, and
+	// it listens only for NetherNet: signaling over HTTP on server-port (TCP) and WebRTC on server-udp-ports.
+	netherNetOnlyFrom = "1.26.70"
 )
+
+// versionAtLeast compares dotted versions such as 1.26.66.1 and 1.26.70 number by number.
+func versionAtLeast(version, minimum string) bool {
+	a, b := strings.Split(version, "."), strings.Split(minimum, ".")
+	for i := 0; i < len(a) || i < len(b); i++ {
+		var x, y int
+		if i < len(a) {
+			x, _ = strconv.Atoi(a[i])
+		}
+		if i < len(b) {
+			y, _ = strconv.Atoi(b[i])
+		}
+		if x != y {
+			return x > y
+		}
+	}
+	return true
+}
+
+// hasRakNet reports whether a BDS version still accepts RakNet clients.
+func hasRakNet(version string) bool {
+	return !versionAtLeast(version, netherNetOnlyFrom)
+}
+
+// transportFor returns the transport setup configures for a BDS version: the one asked for, or by default
+// NetherNet from 1.26.70 and RakNet before, which works without an account on every older release.
+func transportFor(version, asked string) (string, error) {
+	switch {
+	case asked == "":
+		if hasRakNet(version) {
+			return "raknet", nil
+		}
+		return "nethernet", nil
+	case asked == "raknet" && !hasRakNet(version):
+		return "", usageErrorf("BDS %s has no RakNet: from %s it accepts only NetherNet. Leave out --transport", version, netherNetOnlyFrom)
+	}
+	return asked, nil
+}
 
 // installState records the server that setup installed last, in <bds folder>/installed.json.
 type installState struct {
@@ -63,8 +105,8 @@ func cmdSetup(args []string) error {
 	platform := flags.String("platform", "", "win or linux (default: this computer's)")
 	url := flags.String("url", "", "download from this URL instead of minecraft.net")
 	zipFile := flags.String("zip", "", "install from a downloaded bedrock-server-*.zip instead of downloading")
-	port := flags.Int("port", 19132, "server port (IPv6 uses port+1)")
-	transport := flags.String("transport", "raknet", "raknet (works without an account) or nethernet (fetch needs --auth)")
+	port := flags.Int("port", 19132, "server port (TCP signaling and UDP for NetherNet; RakNet's IPv6 uses port+1)")
+	transport := flags.String("transport", "", "nethernet or raknet (default: nethernet from BDS "+netherNetOnlyFrom+", raknet before; "+netherNetOnlyFrom+" and later have no RakNet)")
 	acceptEULA := flags.Bool("accept-eula", false, "accept the Minecraft EULA and Privacy Policy without asking")
 	force := flags.Bool("force", false, "download again even if the zip is already in the downloads folder")
 	positional, err := parseArgs(flags, args)
@@ -74,8 +116,8 @@ func cmdSetup(args []string) error {
 	if len(positional) > 0 {
 		return usageErrorf("unexpected argument %q", positional[0])
 	}
-	if *transport != "raknet" && *transport != "nethernet" {
-		return usageErrorf("--transport must be raknet or nethernet")
+	if *transport != "" && *transport != "raknet" && *transport != "nethernet" {
+		return usageErrorf("--transport must be nethernet or raknet")
 	}
 	if *port < 1 || *port > 65534 {
 		return usageErrorf("--port must be between 1 and 65534")
@@ -108,11 +150,17 @@ func cmdSetup(args []string) error {
 	if *zipFile != "" {
 		zipPath = *zipFile
 		link = "file:" + zipPath
+		if *transport, err = transportFor(ver, *transport); err != nil {
+			return err
+		}
 	} else {
 		if link == "" {
 			if ver, link, err = resolveDownload(ctx, ver, plat); err != nil {
 				return err
 			}
+		}
+		if *transport, err = transportFor(ver, *transport); err != nil {
+			return err
 		}
 		zipPath = filepath.Join(*dir, "downloads", fmt.Sprintf("bedrock-server-%s-%s.zip", ver, plat))
 		if *force || !validZip(zipPath) {
@@ -131,12 +179,14 @@ func cmdSetup(args []string) error {
 	}
 	settings := map[string]string{
 		"server-port":           strconv.Itoa(*port),
-		"server-portv6":         strconv.Itoa(*port + 1),
 		"server-udp-ports":      strconv.Itoa(*port),
 		"transport":             *transport,
 		"online-mode":           "false",
 		"allow-list":            "false",
 		"enable-lan-visibility": "false",
+	}
+	if *transport == "raknet" {
+		settings["server-portv6"] = strconv.Itoa(*port + 1)
 	}
 	if err := setProperties(filepath.Join(serverDir, "server.properties"), settings); err != nil {
 		return err
@@ -148,8 +198,8 @@ func cmdSetup(args []string) error {
 	}
 
 	fmt.Printf("\nBDS %s is ready (%s transport, port %d, online-mode=false, allow-list=false).\n", ver, *transport, *port)
-	if *transport == "nethernet" {
-		fmt.Println("NetherNet needs a Microsoft account: run fetch with --auth.")
+	if *transport == "nethernet" && hasRakNet(ver) {
+		fmt.Println("If this server refuses the tool's identity (error code 37), run fetch with --auth.")
 	}
 	fmt.Println("Next: composer bds:fetch   (or: go run . fetch)")
 	return nil
@@ -645,5 +695,27 @@ func (s *bdsServer) stop() {
 		fmt.Fprintln(os.Stderr, "BDS did not stop within 30 seconds; killing it")
 		_ = s.cmd.Process.Kill()
 		<-s.done
+	}
+}
+
+// waitListening waits until address accepts TCP connections, for NetherNet's signaling endpoint.
+func (s *bdsServer) waitListening(ctx context.Context, address string, timeout time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		conn, err := (&net.Dialer{Timeout: time.Second}).DialContext(ctx, "tcp", address)
+		if err == nil {
+			_ = conn.Close()
+			return nil
+		}
+		select {
+		case <-s.done:
+			return fmt.Errorf("BDS stopped before it accepted connections (%v). Its last output:\n%s", s.waitErr, s.output())
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(250 * time.Millisecond):
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("BDS did not accept connections on %s within %s. Its last output:\n%s", address, timeout, s.output())
+		}
 	}
 }

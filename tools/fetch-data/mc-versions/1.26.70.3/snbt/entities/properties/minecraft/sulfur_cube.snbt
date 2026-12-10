@@ -1,0 +1,26 @@
+// entity properties of minecraft:sulfur_cube · from BDS 1.26.70.3
+{ // Compound
+  properties: [ // List<Compound>
+    { // Compound
+      enum: [ // List<String>
+        "none",
+        "bouncy",
+        "regular",
+        "slow_bouncy",
+        "slow_flat",
+        "fast_flat",
+        "light",
+        "fast_sliding",
+        "slow_sliding",
+        "sticky",
+        "high_resistance",
+        "explosive",
+        "hot",
+        "cold"
+      ],
+      name: "minecraft:sulfur_cube_archetype", // String
+      type: 3 // Int
+    }
+  ],
+  type: "minecraft:sulfur_cube" // String
+}
