@@ -1,13 +1,14 @@
-# CustomiesPreview: Bedrock 1.26.70 specimens
+# CustomiesPreview: Bedrock 26.70 specimens
 
-An example plugin and original resource pack for the Bedrock 1.26.70 features that
-Customies 1.12.0 supports behind version gates. Each specimen uses a 1.26.70 feature on
+An example plugin and original resource pack for the Bedrock 26.70 (1.26.70) features that
+Customies 1.12.0 supports behind version gates. It was written against the 1.26.70 previews
+and keeps its name; the features are now released. Each specimen uses a 1.26.70 feature on
 1.26.70 hosts and falls back to something 26.60 clients understand on 26.60 hosts.
 **7 blocks and 3 items.** The plugin needs Customies-Axolotl and Axolotl API 5.51.0.
 
 Customies uses the host's codec and does not negotiate protocols, so the host decides
-which clients connect: Axolotl's `bedrock-1.26.70` branch (protocol 2259) serves 1.26.70
-clients, released Axolotl (protocol 2225) serves 26.60 clients. The plugin checks the
+which clients connect: Axolotl 5.53.0 and later (protocol 2259) serve 26.70 clients,
+Axolotl 5.51 and 5.52 (protocol 2225) serve 26.60 clients. The plugin checks the
 host once, at startup, and registers the matching content. No Bedrock client has been
 connected to either host while testing this example.
 
@@ -39,7 +40,7 @@ New sounds have no library gate. `PreviewSounds` uses them when
 `BedrockVersion::isAtLeast('1.26.70')` is true and otherwise picks an older sound from
 `PreviewSounds::FALLBACKS`.
 
-Startup log on the 2259 host:
+Startup log on Axolotl 5.53.0 (protocol 2259):
 
 ```text
 [CustomiesPreview] Bedrock 1.26.70 (protocol 2259), collision box limit 32
@@ -52,7 +53,7 @@ Startup log on the 2259 host:
 [CustomiesPreview] sounds: 1.26.70 sounds in use (convert_to_frostbite, convert_to_zombie, crack, ice_ball.throw, record.flurry, imitate.frostbite)
 ```
 
-Startup log on a 26.60 host (Axolotl stable, protocol 2225):
+Startup log on a 26.60 host (Axolotl 5.52.0, protocol 2225):
 
 ```text
 [CustomiesPreview] Bedrock 1.26.60 (protocol 2225), collision box limit 16
@@ -205,4 +206,4 @@ in `.github/workflows/compatibility.yml`.
   stay the same, but the models and the spikes class change.
 
 See [Bedrock version support](../../docs/bedrock-version-support.md) for every
-1.26.70 and 1.27.0.20 change and how Customies handles it.
+26.70 and 1.27.0.20 preview change and how Customies handles it.

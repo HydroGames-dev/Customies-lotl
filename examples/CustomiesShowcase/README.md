@@ -1,7 +1,7 @@
 # Customies Showcase: Prism Laboratory
 
 A companion plugin and original Bedrock resource pack for this Customies branch.
-Showcase 1.4.1 targets Minecraft 26.60 with Customies 1.7.0 and Axolotl API 5.51.0. It retains the cottage, market hall, gateway and banked part indices, and uses explicit server-to-voxel collision conversion. Component fixtures cover the updated custom sound and block-entity metadata fields. The library registers no in-game commands; the commands below belong to this separate example plugin.
+Showcase 1.6.0 runs with Customies 1.12.0 on Axolotl 5.53.0 (Minecraft 26.70, protocol 2259) and on Axolotl 5.51 and 5.52 (Minecraft 26.60, protocol 2225); its plugin API is 5.51.0. It retains the cottage, market hall, gateway and banked part indices, and uses explicit server-to-voxel collision conversion. Component fixtures cover the updated custom sound and block-entity metadata fields. The library registers no in-game commands; the commands below belong to this separate example plugin.
 When updating, replace both plugin PHARs, restart the server, and reconnect clients.
 **73 blocks + 66 items**, including 64 playable examples and 75 component specimens.
 Every shipped block component (33) and item component (42) has an explicit constructor
@@ -9,7 +9,7 @@ example in `src/ComponentCatalog.php` and a separate laboratory specimen.
 
 ## Install
 
-1. Use the linked Axolotl-PM server with API 5.49.0 and its matching protocol/data dependencies.
+1. Use Axolotl-PM 5.53.0 or later for Minecraft 26.70 clients, or 5.51/5.52 for 26.60 clients, with the host's locked protocol and data dependencies.
 2. Stop the server. Copy `Customies-Axolotl.phar` and `CustomiesShowcase.phar` from the install ZIP into `plugins/`. Keep exactly one Customies installation.
 3. Copy `CustomiesShowcase.mcpack` into the server's `resource_packs/` directory.
 4. Add `CustomiesShowcase.mcpack` to the existing `resource_stack` in `resource_packs/resource_packs.yml`. Set `force_resources: true` for a consistent showcase. Merge the supplied example; preserve other packs and settings.
@@ -18,8 +18,8 @@ example in `src/ComponentCatalog.php` and a separate laboratory specimen.
 The plugin depends on `Customies-Axolotl` by its plugin.yml name. Source folder loading
 requires DevTools; the provided PHAR works without DevTools. A separate behavior pack
 is not required: Customies registers block and item definitions with the server.
-The pack's minimum engine version is 1.26.50. 1.26.52/1.26.60 depend on host protocol
-support; those clients have not been tested here.
+The pack's minimum engine version is 1.26.60, so 26.60 and 26.70 clients both load it. Clients
+connect only with the version their host speaks; no client has been tested here.
 
 ## Descriptions and lore
 
