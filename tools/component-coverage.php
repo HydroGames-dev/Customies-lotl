@@ -22,9 +22,9 @@ if($samples === null || !is_dir($samples . '/.git')){
 
 /**
  * Schema components Customies intentionally does not send to clients, with the PHP equivalent.
- * They describe server behavior that Axolotl implements (or lacks) in PHP. Mojang's 26.60 host data
- * confirms only that `loot` is stripped from networked vanilla definitions; the others do not occur
- * in vanilla data-driven blocks.
+ * They describe server behavior that Axolotl implements (or lacks) in PHP. Mojang's 26.60 and 26.70
+ * host data confirm only that `loot` is stripped from networked vanilla definitions; the others do not
+ * occur in vanilla data-driven blocks.
  */
 const NOT_CLIENT_COMPONENTS = [
 	'block' => [
@@ -32,10 +32,10 @@ const NOT_CLIENT_COMPONENTS = [
 		'minecraft:tick' => 'server ticking: use onScheduledUpdate()/onRandomTick()',
 		'minecraft:redstone_consumer' => 'server redstone: Axolotl computes power in PHP',
 		'minecraft:redstone_producer' => 'wire connections are server block states on Axolotl 5.51: implement pocketmine\block\utils\RedstoneSignalEmitter',
-		'minecraft:vibration_properties' => '26.60 sculk vibrations: Axolotl has no vibration system',
-		'minecraft:neighbor_change' => '26.60 Script API event filter: override onNearbyBlockChange()',
-		'minecraft:enchantment_power_transmitter' => '26.60 enchanting power: needs host support (Axolotl only counts bookshelves through air)',
-		'minecraft:jukebox_playlist_source' => '1.26.70 preview, Upcoming Creator Features: not accepted by 26.60 clients'
+		'minecraft:vibration_properties' => 'sculk vibrations (released in 26.70 for format 1.26.60): Axolotl has no vibration system',
+		'minecraft:neighbor_change' => 'Script API event filter (released in 26.70 for format 1.26.60): override onNearbyBlockChange()',
+		'minecraft:enchantment_power_transmitter' => 'enchanting power (released in 26.70 for format 1.26.60): needs host support (Axolotl only counts bookshelves through air)',
+		'minecraft:jukebox_playlist_source' => '26.70, format 1.26.70 and Upcoming Creator Features: jukebox playlists run on the server, and Axolotl 5.53.0 has none'
 	],
 	'item' => [
 		'minecraft:block_placer' => 'Customies registers block items itself',

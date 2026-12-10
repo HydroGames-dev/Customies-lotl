@@ -17,18 +17,20 @@ use function version_compare;
  * behavior switches on when Axolotl moves to that Minecraft version; nothing changes before then.
  *
  * Add a gate only for a documented client change. Preview-derived entries are re-checked against the
- * released schemas before the host ships that version.
+ * released schemas before the host ships that version; the 1.26.70 entries were checked against 1.26.70.3.
  */
 final class BedrockVersion {
 
 	/**
-	 * Feature key => first Bedrock network version that accepts it.
-	 * `collision_box_32`: Mojang 1.26.70 collision schema raises maxItems from 16 to 32 (preview-derived).
+	 * Feature key => first Bedrock network version that accepts it. All three were first taken from previews and
+	 * Axolotl's bedrock-1.26.70 branch, then checked against the 1.26.70 release: Mojang bedrock-samples
+	 * v1.26.70.3 and Axolotl 5.53.0 (BedrockProtocol 65.0.0, BedrockData 6.11.0, protocol 2259).
+	 * `collision_box_32`: the 1.26.70 collision_box schema raises maxItems from 16 to 32.
 	 * `collision_box_shape`: 1.26.70 hosts network `shape` (string) and `useVoxelShapes` (byte) in every
-	 *   collision_box, taken from Axolotl's bedrock-1.26.70 data_driven_blocks.nbt.
-	 * `container_show_ui`: Mojang's 1.26.70.26 container schema adds `show_ui_on_interaction` to
-	 *   block_entity containers (preview-derived; no vanilla block sends it, so the network name follows the
-	 *   other container fields).
+	 *   collision_box, as in the vanilla data_driven_blocks.nbt Axolotl 5.53.0 sends.
+	 * `container_show_ui`: 1.26.70 releases block_entity containers from Upcoming Creator Features and adds
+	 *   `show_ui_on_interaction` to them. No vanilla block sends it, so the network name follows the other
+	 *   container fields.
 	 */
 	public const FEATURES = [
 		'collision_box_32' => '1.26.70',
@@ -41,7 +43,7 @@ final class BedrockVersion {
 
 	private function __construct() {}
 
-	/** The Bedrock network version of the running host, e.g. "1.26.60". */
+	/** The Bedrock network version of the running host, e.g. "1.26.70". */
 	public static function host(): string {
 		return ProtocolInfo::MINECRAFT_VERSION_NETWORK;
 	}

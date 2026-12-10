@@ -18,6 +18,10 @@ foreach($fixtures as $fixture){
 			if($fixture['className']==='ConfiguredFood'){check($item->getFoodRestore()===10&&$item->getSaturationRestore()===18.0,'Configured food uses actual nutrition and saturation');}
 			if($fixture['className']==='ConfiguredArmor'){check($item->getMaxDurability()===512&&$item->getDefensePoints()===8&&$item->getArmorSlot()===\pocketmine\inventory\ArmorInventory::SLOT_CHEST,'Configured armor uses actual defense, durability and slot');}
 		}
+		if($fixture['preset']==='format_1_26_70_projectile'){
+			$projectile=$item->getComponent('minecraft:projectile');
+			check($projectile!==null && $projectile->getValue()['minimum_critical_power']===-1.0,'Format 1.26.70 projectile publishes the no-critical-hits default');
+		}
 		if($fixture['preset']==='food'){ check($item instanceof \pocketmine\item\Food && $item->getFoodRestore()===6 && abs($item->getSaturationRestore()-7.2)<.001,'Generated food has server nutrition'); }
 		if($fixture['preset']==='durable'){ check($item->getMaxDurability()===256 && $item->getAttackPoints()===5,'Generated durable has actual durability and damage'); }
 		if($fixture['preset']==='armor'){ check($item instanceof \pocketmine\item\Armor && $item->getDefensePoints()===2 && $item->getMaxDurability()===256,'Generated armor slot/defense/durability'); }

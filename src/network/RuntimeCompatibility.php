@@ -12,8 +12,8 @@ final class RuntimeCompatibility {
 	/** API/codec regression targets; Minecraft rendering is a separate check. */
 	public static function getProfile(int $protocol): string {
 		return match($protocol){
-			2225 => '26.60 (stable API target)',
-			2259 => '26.70 (Axolotl bedrock-1.26.70 development branch; codec and fixtures checked, not a release target)',
+			2259 => '26.70 (Axolotl 5.53.0 and later, release target)',
+			2225 => '26.60 (Axolotl 5.51.0 to 5.52.x, still supported)',
 			default => 'unverified host protocol'
 		};
 	}

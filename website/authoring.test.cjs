@@ -63,6 +63,17 @@ assert.throws(()=>A.convert(modernBlock({'minecraft:collision_box':'minecraft:un
 assert.throws(()=>A.convert(modernBlock({'minecraft:collision_box':'documentation:voxel'}),{className:'Voxel'}),/VoxelShape/);
 assert.throws(()=>A.convert(modernBlock({'minecraft:block_entity':{container:{slot_count:9,show_ui_on_interaction:'no'}}}),{className:'BadUi'}),/true or false/);
 assert.ok(A.convert(modernBlock({'minecraft:collision_box':[{origin:[-8,0,-8],size:[16,8,16]}]}),{className:'OldFields'}).report.review.some(s=>s.includes('use min/max')),'origin/size in a 1.26.70 file is reported');
+// Format 1.26.70 items default minimum_critical_power to -1 (no critical hits); earlier formats default to 0.
+const projectileItem=(format,projectile)=>({format_version:format,'minecraft:item':{description:{identifier:'documentation:dart'},components:{'minecraft:icon':'documentation_dart','minecraft:projectile':projectile}}});
+let dart=A.convert(projectileItem('1.26.70',{projectile_entity:'minecraft:arrow'}),{className:'ModernDart'});
+assert.ok(php(dart).includes("new I\\ProjectileComponent(I\\ProjectileComponent::NO_CRITICAL_HITS, 'minecraft:arrow')"),'format 1.26.70 projectiles default to no critical hits');assert.ok(dart.report.review.some(s=>s.includes('default -1')),'the 1.26.70 default is reported');
+fixtures.push({kind:'item',preset:'format_1_26_70_projectile',className:'ModernDart',identifier:'documentation:dart',expectedStack:64,...dart});
+assert.ok(php(A.convert(projectileItem('1.26.60',{projectile_entity:'minecraft:arrow'}),{className:'OldDart'})).includes("new I\\ProjectileComponent(0, 'minecraft:arrow')"),'earlier formats keep the 0 default');
+assert.ok(php(A.convert(projectileItem('1.26.70',{projectile_entity:'minecraft:arrow',minimum_critical_power:.5}),{className:'CritDart'})).includes("new I\\ProjectileComponent(0.5, 'minecraft:arrow')"),'an explicit power is kept');
+assert.throws(()=>A.convert(projectileItem('1.26.70',{minimum_critical_power:.5}),{className:'NoEntity'}),/expected a string/);
+// The generator writes format 1.26.70 definitions with base_time_to_destroy.
+const generated=JSON.parse(A.generate({kind:'block',preset:'cube',className:'GeneratedModern',identifier:'documentation:generated',hardness:2}).files['source.json']);
+assert.equal(generated.format_version,'1.26.70');assert.deepEqual(generated['minecraft:block'].components['minecraft:destructible_by_mining'],{base_time_to_destroy:3});
 const archive=A.zip({'hello.txt':'Prism ◆\n','src/Test.php':'<?php\n'});assert.equal(new DataView(archive.buffer).getUint32(0,true),0x04034b50);
 const rotation={'format_version':'1.26.60','minecraft:block':{description:{identifier:'documentation:rotated',traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},components:{'minecraft:geometry':'minecraft:geometry.full_block','minecraft:collision_box':{min:[0,0,0],max:[4,8,12]},'minecraft:selection_box':{min:[0,0,0],max:[4,8,12]}},permutations:['north','west','south','east'].map((d,i)=>({condition:"q.block_state('minecraft:cardinal_direction') == '"+d+"'",components:{'minecraft:transformation':{rotation:[0,i*90,0]}}}))}};
 const rotated=A.convert(rotation,{className:'RotatedShape'});assert.ok(Array.isArray(JSON.parse(rotated.files['source.json'])['minecraft:block'].components['minecraft:collision_box']));assert.ok(rotated.report.review.some(s=>s.includes('normalized legacy')));fixtures.push({kind:'block',preset:'rotation',className:'RotatedShape',identifier:'documentation:rotated',...rotated});

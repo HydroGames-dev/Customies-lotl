@@ -128,10 +128,10 @@
         case 'minecraft:flower_pottable':return 'new B\\FlowerPottableComponent()';
         case 'minecraft:entity_fall_on':fields(['minimum_fall_distance']);return 'new B\\EntityFallOnComponent('+n(v.minimum_fall_distance??0,0)+')';
         case 'minecraft:redstone_conductivity':fields(['redstone_conductor','allows_wire_to_step_down']);notes.push(path+': Axolotl computes wire states itself and treats full, non-transparent cubes as conductors; keep redstone_conductor equal to that.');return 'new B\\RedstoneConductivityComponent('+value(bool(v.redstone_conductor??false,path))+', '+value(bool(v.allows_wire_to_step_down??true,path))+')';
-        case 'minecraft:vibration_properties':notes.push(path+': Bedrock 26.60 sculk vibration behavior. Axolotl has no vibration system and clients do not receive it; not converted.');return null;
-        case 'minecraft:neighbor_change':notes.push(path+': Bedrock 26.60 custom-component event filter. Override onNearbyBlockChange() in PHP instead (Axolotl does not report which side changed); not converted.');return null;
-        case 'minecraft:enchantment_power_transmitter':notes.push(path+': Bedrock 26.60 enchanting-table power. Axolotl only counts bookshelves through air gaps, so this needs host support; not converted.');return null;
-        case 'minecraft:jukebox_playlist_source':notes.push(path+': Bedrock 1.26.70 preview component (Upcoming Creator Features); 26.60 hosts and clients do not support it; not converted.');return null;
+        case 'minecraft:vibration_properties':notes.push(path+': sculk vibration behavior (format 1.26.60, released in Bedrock 26.70). Axolotl has no vibration system and clients do not receive it; not converted.');return null;
+        case 'minecraft:neighbor_change':notes.push(path+': custom-component event filter (format 1.26.60, released in Bedrock 26.70). Override onNearbyBlockChange() in PHP instead (Axolotl does not report which side changed); not converted.');return null;
+        case 'minecraft:enchantment_power_transmitter':notes.push(path+': enchanting-table power (format 1.26.60, released in Bedrock 26.70). Axolotl only counts bookshelves through air gaps, so this needs host support; not converted.');return null;
+        case 'minecraft:jukebox_playlist_source':notes.push(path+': Bedrock 26.70 jukebox playlist source (format 1.26.70, Upcoming Creator Features). Jukebox playlists run on the server and Axolotl 5.53.0 has none; not converted.');return null;
       }
     }else{
       const toggles={'minecraft:allow_off_hand':'AllowOffHandComponent','minecraft:can_destroy_in_creative':'CanDestroyInCreativeComponent','minecraft:glint':'GlintComponent','minecraft:hand_equipped':'HandEquippedComponent','minecraft:liquid_clipped':'LiquidClippedComponent','minecraft:should_despawn':'ShouldDespawnComponent','minecraft:stacked_by_data':'StackedByDataComponent'};
@@ -153,6 +153,12 @@
           return 'new I\\DurabilitySensorComponent(['+thresholds.join(', ')+'])';}
         case 'minecraft:rarity':if(obj(v))fields(['value']);return 'new I\\RarityComponent('+p(obj(v)?v.value:v)+')';
         case 'minecraft:fire_resistant':return 'new I\\FireResistantComponent()';
+        case 'minecraft:projectile':{fields(['minimum_critical_power','projectile_entity']);
+          // Format 1.26.70 changes the default minimum_critical_power from 0 to -1 (no critical hits). The PHP wrapper
+          // always sends the number, so the file's default is resolved here.
+          const fallback=modern?-1:0;if(v.minimum_critical_power===undefined&&modern)notes.push(path+'.minimum_critical_power: format 1.26.70 default -1 (no critical hits) written out; earlier formats default to 0.');
+          const power=n(v.minimum_critical_power??fallback,-1e6,1),entity=t(v.projectile_entity);
+          return 'new I\\ProjectileComponent('+(power===-1?'I\\ProjectileComponent::NO_CRITICAL_HITS':value(power))+', '+php(entity)+')';}
       }
     }
     notes.push(path+': no safe adapter; implement manually.');return null;
@@ -286,7 +292,7 @@ use pocketmine\\item\\ItemIdentifier;`;
     const title=kind==='block'?'Block':'Item',factory='\\customiesdevs\\customies\\'+kind+'\\Customies'+title+'Factory';
     const files={'plugin.yml':`name: ${cls}Plugin\nmain: ${ns}\\ContentPlugin\nsrc-namespace-prefix: ${ns}\nversion: 1.0.0\napi: 5.51.0\nload: POSTWORLD\ndepend: [Customies-Axolotl]\n`,['src/'+cls+'.php']:code,'src/ContentPlugin.php':`<?php\ndeclare(strict_types=1);\nnamespace ${ns};\nfinal class ContentPlugin extends \\pocketmine\\plugin\\PluginBase {\n    public function onLoad(): void {\n        $id = \\pocketmine\\${kind}\\${title}TypeIds::newId();\n        ${factory}::getInstance()->register${title}(static fn() => new ${cls}($id), ${php(id)});\n    }\n}\n`,'source.json':json(input)};
     const report={kind,identifier:id,class:ns+'\\'+cls,state_combinations:stateProduct,converted_components:components.length,review:notes};
-    files['conversion-report.json']=json(report);files['README.txt']='Target: Customies 1.11.0, Axolotl API 5.51.0, Minecraft 26.60.\nReview conversion-report.json. Component metadata is not a replacement for server gameplay.\nAdd required PNGs/geometries/attachables to a resource pack, run PHP host tests, then test a Bedrock client.\n';
+    files['conversion-report.json']=json(report);files['README.txt']='Target: Customies 1.12.0, Axolotl 5.53.0, Minecraft 26.70 (plugin api 5.51.0, so Axolotl 5.51 and 5.52 hosts on Minecraft 26.60 load it too).\nReview conversion-report.json. Component metadata is not a replacement for server gameplay.\nAdd required PNGs/geometries/attachables to a resource pack, run PHP host tests, then test a Bedrock client.\n';
     return {files,report};
   }
   function generate(options){
@@ -303,11 +309,11 @@ use pocketmine\\item\\ItemIdentifier;`;
     }else{
       if(!['cube','cardinal','slab'].includes(preset))error('Choose a block preset.');
       c['minecraft:geometry']='minecraft:geometry.full_block';c['minecraft:material_instances']={'*':{texture,render_method:'opaque'}};c['minecraft:collision_box']=true;c['minecraft:selection_box']=true;
-      c['minecraft:destructible_by_mining']={seconds_to_destroy:1.5*number(Number(options.hardness??1),'hardness',0,100)};
+      c['minecraft:destructible_by_mining']={base_time_to_destroy:1.5*number(Number(options.hardness??1),'hardness',0,100)};
       c['minecraft:light_emission']=number(Number(options.light??0),'light',0,15,true);
       if(preset==='cardinal')description.traits={'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}};
     }
-    const source={format_version:'1.26.60',['minecraft:'+kind]:{description,components:c}};
+    const source={format_version:'1.26.70',['minecraft:'+kind]:{description,components:c}};
     if(options.states){if(kind!=='block'||preset==='slab')error('Additional states are available for cube/cardinal blocks; use the converter for a custom slab subclass.');description.states=stateDefinitions(parse(options.states));}
     if(options.components){const extra=parse(options.components);if(!obj(extra))error('Extra components must be a JSON object.');if(preset==='slab')error('Use the converter for custom slab component overrides.');Object.assign(c,extra);}
     if(kind==='block'&&preset==='cardinal')source['minecraft:block'].permutations=['north','west','south','east'].map((d,i)=>({condition:"q.block_state('minecraft:cardinal_direction') == '"+d+"'",components:{'minecraft:transformation':{rotation:[0,i*90,0]}}}));

@@ -15,9 +15,11 @@ final class BlockEntityComponent implements BlockComponent {
 	/**
 	 * Client metadata; implement authoritative Tile/inventory/entity persistence separately in PHP.
 	 * @param bool $dynamicProperties Advertise per-block dynamic property metadata.
+	 * The container (slot count, title, showUiOnInteraction) was experimental on 26.60 and is released in 26.70.
+	 * Customies enables Upcoming Creator Features for every client, so both versions accept it.
 	 * @param int|null $slotCount Optional container slot count, from 1 to 54.
-	 * @param bool $entityStorage Experimental 26.60 entity storage metadata (Upcoming Creator Features).
-	 * @param string|null $containerTitle Experimental literal/localization title, 1-256 characters; requires a container.
+	 * @param bool $entityStorage Experimental entity storage metadata (Upcoming Creator Features on 26.60 and 26.70).
+	 * @param string|null $containerTitle Literal/localization title, 1-256 characters; requires a container.
 	 * @param bool $showUiOnInteraction False stops the client opening the container screen when the block is used;
 	 *                                  requires a container. Sent to Bedrock 1.26.70 and later clients only.
 	 */
