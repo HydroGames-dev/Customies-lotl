@@ -35,11 +35,12 @@ composer bds:fetch
 ```
 
 ```bash
-composer nbt:read -- tools/fetch-data/data/bds-1.26.66.1/nbt/items/minecraft/apple.nbt
+composer nbt:read -- tools/fetch-data/data/bds-1.26.70.3/nbt/items/minecraft/apple.nbt
 ```
 
-`bds:setup` downloads BDS 1.26.66.1 for your system into `tools/fetch-data/bds/` and configures it.
-`bds:fetch` starts that server, logs in, saves the data to `tools/fetch-data/data/bds-1.26.66.1/` and
+`bds:setup` downloads BDS 1.26.70.3 (Bedrock 26.70, protocol 2259) for your system into
+`tools/fetch-data/bds/` and configures it. `bds:fetch` starts that server, logs in with gophertunnel
+v1.64.0, saves the data to `tools/fetch-data/data/bds-1.26.70.3/` and
 stops the server. It takes about ten seconds once the server is installed. Without `--accept-eula`,
 setup shows the [Minecraft EULA](https://www.minecraft.net/eula) and
 [Privacy Policy](https://go.microsoft.com/fwlink/?LinkId=521839) links and asks you to agree.
@@ -75,12 +76,12 @@ Composer's script timeout is turned off in `composer.json`, so a slow download i
 ### setup
 
 ```bash
-composer bds:setup -- [--version 1.26.66.1|latest|preview] [--accept-eula] [--transport raknet|nethernet] [--port 19132]
+composer bds:setup -- [--version 1.26.70.3|latest|preview] [--accept-eula] [--transport raknet|nethernet] [--port 19132]
 ```
 
 | Flag | Default | Effect |
 | --- | --- | --- |
-| `--version` | `1.26.66.1` | Version to install. `latest` and `preview` ask minecraft.net's download list |
+| `--version` | `1.26.70.3` | Version to install. `latest` and `preview` ask minecraft.net's download list |
 | `--accept-eula` | off | Agree to the EULA without the question; needed when no one can answer it |
 | `--transport` | `raknet` | `raknet` works without an account. `nethernet` needs `fetch --auth` |
 | `--port` | `19132` | Server port; IPv6 uses the next port |
@@ -174,7 +175,7 @@ Prints the protocol gophertunnel speaks, the default BDS version and the install
 ## Snapshot layout
 
 ```text
-data/bds-1.26.66.1/
+data/bds-1.26.70.3/
   summary.json             source, transport, protocol, counts per namespace, experiments, file count
   items.json               every item: name, runtime_id, version, component_based, file
   blocks.json              every data-driven block and its file
@@ -194,8 +195,10 @@ data/bds-1.26.66.1/
 become `_`, and names that differ only in case get a `~2` suffix so they do not overwrite each other on
 Windows. Interface values in packet JSON (recipes, for example) carry their Go type in `"$type"`.
 
-BDS 1.26.66.1 sent 2,080 items (78 with component data), 98 data-driven blocks, 138 entities and 13
-entity property sets: 585 files, 11 MB.
+The committed BDS 1.26.66.1 snapshot (26.60, fetched with gophertunnel v1.63.0) has 2,080 items (78
+with component data), 98 data-driven blocks, 138 entities and 13 entity property sets: 585 files,
+11 MB. The tool now speaks protocol 2259 and cannot log in to BDS 1.26.66.1 (protocol 2225); check
+out `9f02223` to fetch 26.60 again.
 
 ## Committed snapshots and the website
 
@@ -207,7 +210,7 @@ composer bds:setup -- --accept-eula --version latest
 ```
 
 ```bash
-composer bds:fetch -- --out tools/fetch-data/mc-versions --label 1.26.70.1
+composer bds:fetch -- --out tools/fetch-data/mc-versions --label 1.26.70.3
 ```
 
 Use the version BDS reports as the label, then commit the folder. The documentation site publishes
@@ -287,7 +290,8 @@ BDS only accepts the protocol it was built for, and gophertunnel speaks one prot
 (`composer fetch-data -- version` shows it). When Mojang releases a version with a new protocol:
 
 1. Update gophertunnel once it supports the release: in `tools/fetch-data`, run
-   `go get github.com/sandertv/gophertunnel@latest` and `go mod tidy`.
+   `go get github.com/sandertv/gophertunnel@latest` and `go mod tidy`. For 26.70 that was v1.64.0
+   ("Support for 1.26.70", protocol 2259).
 2. Set `defaultBDSVersion` in `bds.go` to the new BDS version.
 3. Run `composer bds:setup -- --accept-eula --version latest` and `composer bds:fetch`.
 

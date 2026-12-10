@@ -26,7 +26,7 @@ import (
 const (
 	// defaultBDSVersion is the release this tool was tested against. Its protocol must match gophertunnel's
 	// (go.mod); update both together.
-	defaultBDSVersion = "1.26.66.1"
+	defaultBDSVersion = "1.26.70.3"
 	// downloadLinksAPI is what minecraft.net/download/server/bedrock reads its download links from.
 	downloadLinksAPI = "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links"
 	eulaURL          = "https://www.minecraft.net/eula"
@@ -57,7 +57,7 @@ func loadInstallState(dir string) (installState, error) {
 }
 
 func cmdSetup(args []string) error {
-	flags := newFlags("setup", "setup [--version 1.26.66.1|latest|preview] [--accept-eula] [flags]")
+	flags := newFlags("setup", "setup [--version 1.26.70.3|latest|preview] [--accept-eula] [flags]")
 	version := flags.String("version", defaultBDSVersion, `BDS version, "latest" or "preview" (read from minecraft.net)`)
 	dir := flags.String("dir", defaultPath("bds"), "folder for servers and downloads")
 	platform := flags.String("platform", "", "win or linux (default: this computer's)")
@@ -93,7 +93,7 @@ func cmdSetup(args []string) error {
 
 	var zipPath string
 	ver, link := *version, *url
-	// A zip or URL names its version (bedrock-server-1.26.66.1.zip); an explicit exact --version wins.
+	// A zip or URL names its version (bedrock-server-1.26.70.3.zip); an explicit exact --version wins.
 	if source := *zipFile + *url; source != "" {
 		explicit := false
 		flags.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "version" })
@@ -271,7 +271,7 @@ var httpClient = func() *http.Client {
 	return &http.Client{Transport: t}
 }()
 
-// versionInName finds the version in bedrock-server-1.26.66.1.zip or bedrock-server-1.26.66.1-linux.zip.
+// versionInName finds the version in bedrock-server-1.26.70.3.zip or bedrock-server-1.26.70.3-linux.zip.
 var versionInName = regexp.MustCompile(`bedrock-server-([0-9]+(?:\.[0-9]+)+)`)
 
 func downloadFile(ctx context.Context, url, dest string) error {
