@@ -16,7 +16,7 @@ block trait work to 1.12.0, and every feature branch that is still in developmen
 | [1.9.1](wiki-1-9-1.html) | Login item registries, restart persistence and the identifier fingerprint |
 | [1.10.0](wiki-1-10.html) | Redstone conductivity, Bedrock version gates and component coverage |
 | [1.11.0](wiki-1-11.html) | Hashed block network IDs, 1.26.70 readiness, texture fixes, the model texture checker and the 1.11.1 fixes, released in 1.12.0 |
-| [1.12.0](wiki-1-12.html) | Minecraft 26.70 on Axolotl 5.53.0, 26.60 hosts still supported, the merged preview work and the projectile default; after it, the unreleased 1.12.1: static analysis fixes, the release workflow and snapshot comparisons |
+| [1.12.0](wiki-1-12.html) | Minecraft 26.70 on Axolotl 5.53.0, 26.60 hosts still supported, the merged preview work and the projectile default; and 1.12.1: static analysis fixes, the release workflow and snapshot comparisons |
 | [Custom entities](wiki-entities.html) | `feat/entity-support`: entity definitions, properties, components, groups, events and spawn eggs |
 | [Recipes](wiki-recipes.html) | `feat/recipes`: recipe helpers, recipe files and custom crafting tables |
 | [WaterdogPE proxy](wiki-proxy.html) | `feat/waterdog-proxy`: identical IDs on every server behind a proxy |

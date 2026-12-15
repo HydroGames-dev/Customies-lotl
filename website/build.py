@@ -155,13 +155,13 @@ pages.insert(insert,('changelog','Changelog','Library','Release changes, migrati
 # and publishes this branch's record, with its branch map table replaced by one that links every branch.
 BRANCH_RECORD='BRANCH-CHANGES.md'
 BRANCHES=[
- ('feat/ai-made','the 1.11.0 branch','Main code: library 1.12.0 (Bedrock 26.70) and this website',None),
+ ('feat/ai-made','the 1.11.0 branch','Main code: library 1.12.1 (Bedrock 26.70) and this website',None),
  ('feat/entity-support','`feat/ai-made`','Custom entities: properties, components, groups, events, spawn eggs','docs/entities.md'),
  ('feat/recipes','`feat/ai-made`','Recipe helpers, behavior pack recipe files, custom crafting tables','docs/recipes.md'),
  ('feat/preview_updates','`feat/ai-made`','Bedrock 1.26.70 and 1.27.0.20 preview data; merged into `feat/ai-made` for 1.12.0','docs/bedrock-version-support.md'),
  ('feat/waterdog-proxy','the 1.11.0 branch','Several servers behind WaterdogPE','docs/proxy.md'),
  ('feat/multi-version','1.10.0, then 1.11.0 merged in','NetherGames hosts that accept Bedrock 1.20.0 to 1.26.60','docs/multi-version.md'),
- ('claude/fervent-einstein-8jdsuh','`feat/ai-made` (1.11.1)','Working branch of the 1.12.0 update (Bedrock 26.70)','CHANGELOG.md'),
+ ('claude/fervent-einstein-8jdsuh','`feat/ai-made` (1.11.1)','Working branch of the 1.12.0 update (Bedrock 26.70) and 1.12.1','CHANGELOG.md'),
  ('claude/customies-bedrock-updates-38f3t5','`feat/block-traits-presets` (1.10.0)','Working branch of the 1.11.0 update','CHANGELOG.md'),
 ]
 def branch_page():

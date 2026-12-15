@@ -4,14 +4,14 @@ Version history for this repository's published documentation branch. Library,
 website and example-plugin changes are identified separately. A passing host test
 does not establish Bedrock client rendering or prediction compatibility.
 
-## 1.12.1 · Unreleased
+## 1.12.1 · 2026-12-15
 
 **Areas:** library, tools, website, CI
 
 Bug fixes found by static analysis, a release workflow, reproducible builds and Bedrock data
 fetches, and a comparison of each Bedrock data snapshot with the one before it. The targets
 are unchanged: Minecraft 26.70 on Axolotl 5.53.0, and 26.60 on Axolotl 5.51 and 5.52.
-`plugin.yml` still says 1.12.0; set it and this section's date before tagging `v1.12.1`.
+Replace `Customies-Axolotl.phar` and restart; content plugins need no change.
 
 ### Fixed
 

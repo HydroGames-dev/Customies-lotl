@@ -9,7 +9,7 @@ the next release.
 
 | Item | Value |
 | --- | --- |
-| Customies | 1.12.0 |
+| Customies | 1.12.1 (same targets as 1.12.0) |
 | Minecraft | 26.70 (network 1.26.70), protocol 2259, released 8 December 2026 |
 | Axolotl, 26.70 | [5.53.0 `6f76778`](https://github.com/axolotl-pm/PocketMine-MP/tree/6f76778a7bed75ca75046d2f0c185bef1ed59ae9) (9 December 2026): BedrockProtocol 65.0.0, BedrockData 6.11.0, block upgrade schema 5.6.0, item upgrade schema 1.21.0; stable [`dab825d`](https://github.com/axolotl-pm/PocketMine-MP/tree/dab825deb2439736bea3454d0bdb6fa0a67c17e7) |
 | Axolotl, 26.60 (still supported) | Plugin API 5.51.0. [5.51.0 `f5e6a67`](https://github.com/axolotl-pm/PocketMine-MP/tree/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8), [5.51.3 `155f720`](https://github.com/axolotl-pm/PocketMine-MP/tree/155f7209e725cf70dc0dd684479d791a7310990e), [5.52.0 `c74f799`](https://github.com/axolotl-pm/PocketMine-MP/tree/c74f799cf1bea81e1aadd875a3f87691d438f7a0); protocol 2225 |

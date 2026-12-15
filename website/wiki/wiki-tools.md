@@ -683,9 +683,9 @@ files. Needs `contents: write`, which `GITHUB_TOKEN` has in this workflow.
 python3 tools/release.py v1.12.1
 ```
 
-prints `Customies 1.12.1 (2026-12-20): notes from CHANGELOG.md` when the tag can be released, and
-otherwise exits 1 with the reason, such as `release: the tag is v1.12.1 but plugin.yml says version
-1.12.0`.
+prints `Customies 1.12.1 (2026-12-15): notes from …/docs/releases/1.12.1.md` when the tag can be
+released, and otherwise exits 1 with the reason, such as `release: the tag is v1.12.0 but plugin.yml says
+version 1.12.1`.
 
 ## Feature branch tools
 

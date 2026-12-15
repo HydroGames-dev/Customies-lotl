@@ -1,7 +1,7 @@
 """Customies authoring tools; all inputs stay in the browser."""
 import html, json
 
-INTRO='''<div class="wiki-callout"><strong>Create, inspect, then test</strong><p>Generate reviewable PHP and resource files locally. Target: Customies 1.12.0, Axolotl 5.53.0 and Minecraft 26.70 (plugin API 5.51.0; 26.60 limits noted where they differ). Inputs stay on your device.</p></div>'''
+INTRO='''<div class="wiki-callout"><strong>Create, inspect, then test</strong><p>Generate reviewable PHP and resource files locally. Target: Customies 1.12.1, Axolotl 5.53.0 and Minecraft 26.70 (plugin API 5.51.0; 26.60 limits noted where they differ). Inputs stay on your device.</p></div>'''
 
 def select(name,label,values):
     return f'<label>{label}<select name="{name}">'+''.join(f'<option value="{key}">{label}</option>' for key,label in values)+'</select></label>'

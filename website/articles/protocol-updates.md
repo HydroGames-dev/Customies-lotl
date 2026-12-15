@@ -1,6 +1,6 @@
 ## Minecraft 26.70 is the current target
 
-Customies 1.12.0 targets Axolotl 5.53.0, Minecraft 26.70 and protocol 2259. Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60 (protocol 2225) still load it; [version gates](#version-gates-and-minecraft-12670) pick each host's limits and fields. Each Axolotl release accepts one Minecraft version: 5.53.0 only 26.70 clients, 5.51 and 5.52 only 26.60 clients. Customies extends the host's registries and uses its codecs rather than translating client protocols.
+Customies 1.12.1, like 1.12.0, targets Axolotl 5.53.0, Minecraft 26.70 and protocol 2259. Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60 (protocol 2225) still load it; [version gates](#version-gates-and-minecraft-12670) pick each host's limits and fields. Each Axolotl release accepts one Minecraft version: 5.53.0 only 26.70 clients, 5.51 and 5.52 only 26.60 clients. Customies extends the host's registries and uses its codecs rather than translating client protocols.
 
 | CI target | Axolotl commit | Minecraft / protocol |
 | --- | --- | --- |

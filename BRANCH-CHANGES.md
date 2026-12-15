@@ -196,7 +196,7 @@ followed a day later. The preview work above was built on Axolotl's unreleased
 
 Not tested with a Bedrock client.
 
-### After 1.12.0 (1.12.1, unreleased)
+### After 1.12.0 (1.12.1)
 
 The maintainer asked to update dependencies, examples, the website and data again and to improve
 everything. No new Axolotl, BedrockProtocol or BedrockData release had come out, so the targets stay;
@@ -214,6 +214,7 @@ the work went into finding bugs, releases and the Bedrock data.
 | Review before 1.12.1: `build.php` gives every phar entry mode 0644, and `tests/reproducible.py` builds a shuffled copy of the sources with other modes and times (CI runs it, and the compatibility workflow now also runs on `examples/CustomiesShowcase/tools/` changes); `CreativeInventoryInfo::get()` reads the creative inventory again for a missing name; the snapshot comparison compares lists of plain values as multisets of type and value, skips definitions without a JSON file and says "Was in" for removed components, with `website/bds_data_test.py` in the Pages workflow; the release workflow keeps the prerelease flag and deletes stale files when it updates a release; one docblock on `SpecimenDescriptions::describe()` | A phar stores file modes, so a build under umask 002 differed from one under 022. A group another plugin added after Customies first read the inventory got a duplicate. `[1]` and `[true]` compared equal in Python, a reordered list was reported as a removal, a `--formats nbt` snapshot crashed the site build, and removed components read "Now in". Without the path filter no CI ran for the `build.php` change |
 | CustomiesShowcase 1.6.1 and CustomiesPreview 1.1.1 | They call `requireState()`, which is new in Customies 1.12.1; the version tells their phars apart from the 1.12.0 ones |
 | Changelog section 1.12.1 (unreleased), Changelog wiki section "After 1.12.0", tools reference, this record | Documents the above |
+| Release: `plugin.yml` and the website package 1.12.1, the changelog section dated 2026-12-15, `docs/releases/1.12.1.md` with the release notes, version mentions on the website and in the README | Asked for by the maintainer. Pushing tag `v1.12.1` runs the release workflow, which publishes the files |
 
 Not tested with a Bedrock client.
 
