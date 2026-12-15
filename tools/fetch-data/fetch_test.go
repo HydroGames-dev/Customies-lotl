@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/sandertv/gophertunnel/minecraft"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
@@ -131,5 +132,29 @@ func TestVoxelShapesFromLoginBecomeAPacket(t *testing.T) {
 	}
 	if len(c.game.VoxelShapes.NameMap) != 0 {
 		t.Error("voxel shapes still in GameData")
+	}
+}
+
+func TestRunValuesAreDropped(t *testing.T) {
+	id := uuid.MustParse("4cde6890-3584-4cd4-84e9-bccccc0fcfdc")
+	c := captured{packets: map[string]packet.Packet{"crafting_data": &packet.CraftingData{
+		ShapedRecipes:          []protocol.ShapedRecipe{{RecipeID: "a", UUID: id}},
+		ShapelessRecipes:       []protocol.ShapelessRecipe{{RecipeID: "b", UUID: id}},
+		ShapedChemistryRecipes: []protocol.ShapedChemistryRecipe{{ShapedRecipe: protocol.ShapedRecipe{RecipeID: "c", UUID: id}}},
+		MultiRecipes:           []protocol.MultiRecipe{{UUID: id, RecipeNetworkID: 7}},
+	}}}
+	c.game.EntityUniqueID, c.game.Time, c.game.DayCycleLockTime, c.game.WorldName = -51539607551, 9528, 9528, "Bedrock level"
+	c.dropRunValues()
+	pk := c.packets["crafting_data"].(*packet.CraftingData)
+	for _, got := range []uuid.UUID{pk.ShapedRecipes[0].UUID, pk.ShapelessRecipes[0].UUID, pk.ShapedChemistryRecipes[0].UUID, pk.MultiRecipes[0].UUID} {
+		if got != uuid.Nil {
+			t.Errorf("recipe UUID kept: %s", got)
+		}
+	}
+	if pk.ShapedRecipes[0].RecipeID != "a" || pk.MultiRecipes[0].RecipeNetworkID != 7 {
+		t.Error("recipe content changed")
+	}
+	if c.game.EntityUniqueID != 0 || c.game.Time != 0 || c.game.DayCycleLockTime != 0 || c.game.WorldName != "Bedrock level" {
+		t.Errorf("start game values: %d %d %d %q", c.game.EntityUniqueID, c.game.Time, c.game.DayCycleLockTime, c.game.WorldName)
 	}
 }

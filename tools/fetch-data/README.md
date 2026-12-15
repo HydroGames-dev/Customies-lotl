@@ -40,7 +40,7 @@ composer nbt:read -- tools/fetch-data/data/bds-1.26.70.3/nbt/items/minecraft/app
 
 `bds:setup` downloads BDS 1.26.70.3 (Bedrock 26.70, protocol 2259) for your system into
 `tools/fetch-data/bds/` and configures it. `bds:fetch` starts that server, logs in over NetherNet with
-gophertunnel v1.64.0, saves the data to `tools/fetch-data/data/bds-1.26.70.3/` and stops the server.
+gophertunnel v1.64.1, saves the data to `tools/fetch-data/data/bds-1.26.70.3/` and stops the server.
 It takes about ten seconds once the server is installed, and needs no Microsoft account. Without `--accept-eula`,
 setup shows the [Minecraft EULA](https://www.minecraft.net/eula) and
 [Privacy Policy](https://go.microsoft.com/fwlink/?LinkId=521839) links and asks you to agree.
@@ -202,13 +202,16 @@ data/bds-1.26.70.3/
 become `_`, and names that differ only in case get a `~2` suffix so they do not overwrite each other on
 Windows. Interface values in packet JSON (recipes, for example) carry their Go type in `"$type"`.
 
-gophertunnel v1.64.0 reads the VoxelShapes packet itself during login (BDS sends it before StartGame)
+Since v1.64.0, gophertunnel reads the VoxelShapes packet itself during login (BDS sends it before StartGame)
 and keeps it in the game data. The tool still saves it as `json/packets/voxel_shapes.json` and leaves it
 out of `start_game.json`, so snapshots of every version have the same layout.
 
-Two fetches of the same BDS give identical files, apart from values the server makes up per session:
-`fetched_at`, the world time and the player's entity ID in `start_game.json`, and recipe UUIDs in
-`crafting_data.json`.
+Two fetches of the same BDS give identical files, apart from `fetched_at` in `summary.json`, so `diff -r`
+between snapshots shows only real changes. To get there, the tool writes 0 for the values the server
+makes up per session: the player's `EntityUniqueID`, `Time` and `DayCycleLockTime` in `start_game.json`
+(the world in `bds/` keeps aging between fetches), and the nil UUID for every recipe's `UUID` in
+`crafting_data.json` (BDS draws them at random on each start; the protocol no longer reads them). The
+1.26.66.1 snapshot predates this and keeps the values of its fetch.
 
 | Committed snapshot | Bedrock | Items (with data) | Blocks | Entities | Property sets | Files |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -314,7 +317,8 @@ BDS only accepts the protocol it was built for, and gophertunnel speaks one prot
 
 1. Update gophertunnel once it supports the release: in `tools/fetch-data`, run
    `go get github.com/sandertv/gophertunnel@latest` and `go mod tidy`. For 26.70 that was v1.64.0
-   ("Support for 1.26.70", protocol 2259).
+   ("Support for 1.26.70", protocol 2259). v1.64.1 then moved NetherNet to Pion WebRTC v5, so the
+   imports in `fetch.go` went from `pion/webrtc/v4` and `pion/ice/v4` to `v5`.
 2. Set `defaultBDSVersion` in `bds.go` to the new BDS version.
 3. Run `composer bds:setup -- --accept-eula --version latest` and `composer bds:fetch`.
 4. Compare the new `server.properties` with the old one and the snapshot with the last committed one

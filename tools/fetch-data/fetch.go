@@ -18,10 +18,11 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/df-mc/go-nethernet"
 	"github.com/df-mc/go-nethernet/endpoint"
 	"github.com/google/uuid"
-	"github.com/pion/ice/v4"
-	"github.com/pion/webrtc/v4"
+	"github.com/pion/ice/v5"
+	"github.com/pion/webrtc/v5"
 	"github.com/sandertv/gophertunnel/minecraft"
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
@@ -271,6 +272,7 @@ func fetch(ctx context.Context, opts fetchOptions) error {
 	}
 	_ = conn.Close()
 	c.moveLoginPackets()
+	c.dropRunValues()
 	return writeSnapshot(c, opts)
 }
 
@@ -284,6 +286,39 @@ func (c *captured) moveLoginPackets() {
 		c.packetOrder = append([]string{"voxel_shapes"}, c.packetOrder...)
 	}
 	c.game.VoxelShapes = protocol.VoxelShapes{}
+}
+
+// dropRunValues clears values that change on every join and say nothing about the game's content, so two
+// fetches from the same server write the same files, apart from fetched_at in summary.json. They are the
+// player's unique ID, the world's age (Time and DayCycleLockTime, which grow while the world in bds/ is
+// played) and the recipes' UUIDs, which BDS draws at random on each start and the protocol no longer reads.
+func (c *captured) dropRunValues() {
+	c.game.EntityUniqueID, c.game.Time, c.game.DayCycleLockTime = 0, 0, 0
+	if pk, ok := c.packets["crafting_data"].(*packet.CraftingData); ok {
+		zeroUUIDs(reflect.ValueOf(pk).Elem())
+	}
+}
+
+var uuidType = reflect.TypeOf(uuid.UUID{})
+
+// zeroUUIDs sets every uuid.UUID in v, a struct or a slice of them, to the nil UUID.
+func zeroUUIDs(v reflect.Value) {
+	switch {
+	case v.Type() == uuidType:
+		if v.CanSet() {
+			v.Set(reflect.Zero(uuidType))
+		}
+	case v.Kind() == reflect.Struct:
+		for i := 0; i < v.NumField(); i++ {
+			if v.Type().Field(i).IsExported() {
+				zeroUUIDs(v.Field(i))
+			}
+		}
+	case v.Kind() == reflect.Slice:
+		for i := 0; i < v.Len(); i++ {
+			zeroUUIDs(v.Index(i))
+		}
+	}
 }
 
 // waitPortFree waits until BDS can listen on the TCP port. BDS 1.26.70 binds its NetherNet signaling port
@@ -315,8 +350,8 @@ func netherNet() minecraft.NetherNet {
 	// The tool only reads what the server sends, so it accepts that.
 	n.Dialer.AllowIdentitylessServer = true
 	// Multicast DNS only hides local addresses from other peers; it is not needed here and logs an error on
-	// machines without IPv6.
-	var settings webrtc.SettingEngine
+	// machines without IPv6. The settings start from NetherNet's own, which keep vanilla's SCTP receive window.
+	settings := nethernet.NewSettingEngine()
 	settings.SetICEMulticastDNSMode(ice.MulticastDNSModeDisabled)
 	n.Dialer.API = webrtc.NewAPI(webrtc.WithSettingEngine(settings))
 	return n

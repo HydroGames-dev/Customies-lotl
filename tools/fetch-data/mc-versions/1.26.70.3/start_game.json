@@ -2,13 +2,14 @@
   "WorldName": "Bedrock level",
   "WorldSeed": 5090778299099325214,
   "Difficulty": 1,
-  "EntityUniqueID": -12884901887,
+  "EntityUniqueID": 0,
   "EntityRuntimeID": 1,
   "PlayerGameMode": 5,
   "PersonaDisabled": false,
   "CustomSkinsDisabled": false,
   "EmoteChatMuted": false,
   "BaseGameVersion": "*",
+  "LevelID": "Bedrock level",
   "PlayerPosition": [72.5, 32769.62, -25.5],
   "Pitch": 0.0,
   "Yaw": 0.0,
@@ -223,8 +224,8 @@
       "Value": false
     }
   ],
-  "Time": 510,
-  "DayCycleLockTime": 510,
+  "Time": 0,
+  "DayCycleLockTime": 0,
   "ServerBlockStateChecksum": 637271386114107523,
   "CustomBlocks": [],
   "Items": [],
@@ -241,5 +242,6 @@
   "DisablePlayerInteractions": false,
   "UseBlockNetworkIDHashes": true,
   "PropertyData": {},
+  "ManagedChatEnabled": false,
   "Dimensions": []
 }
