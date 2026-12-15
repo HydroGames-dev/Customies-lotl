@@ -53,6 +53,7 @@ jobs:
         run: |
           python website/build.py --downloads examples/CustomiesShowcase/dist
           python website/check.py
+          python website/bds_data_test.py
           node --check website/bds-data.js
           node website/bds-data.test.cjs
           node --check website/app.js

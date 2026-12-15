@@ -53,15 +53,22 @@ jobs:
           cd "$RUNNER_TEMP/dist"
           files=(Customies-Axolotl.phar CustomiesShowcase.phar CustomiesShowcase.mcpack CustomiesShowcase-install.zip SHA256SUMS.txt)
           sha256sum -c SHA256SUMS.txt
-          prerelease=()
-          [[ "$TAG" == *-* ]] && prerelease=(--prerelease)
+          prerelease=false
+          if [[ "$TAG" == *-* ]]; then prerelease=true; fi
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "The release exists; replacing its files, title and notes."
+            # Files from an earlier run that this build no longer makes are removed, so the release holds only these.
+            gh release view "$TAG" --json assets --jq '.assets[].name' --repo "$GITHUB_REPOSITORY" | while read -r asset; do
+              if [[ " ${files[*]} " != *" $asset "* ]]; then
+                gh release delete-asset "$TAG" "$asset" --yes --repo "$GITHUB_REPOSITORY"
+              fi
+            done
             gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
-            gh release edit "$TAG" --title "Customies ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md" --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --title "Customies ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md" \
+              --prerelease="$prerelease" --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" "${files[@]}" --verify-tag --title "Customies ${TAG#v}" \
-              --notes-file "$RUNNER_TEMP/notes.md" "${prerelease[@]}" --repo "$GITHUB_REPOSITORY"
+              --notes-file "$RUNNER_TEMP/notes.md" --prerelease="$prerelease" --repo "$GITHUB_REPOSITORY"
           fi
       - name: Summary
         run: |

@@ -103,8 +103,9 @@ This repository builds releases in CI (`.github/workflows/release.yml`). Set the
 version and date the changelog section, check both with `python tools/release.py vX.Y.Z`, then
 push the tag; the workflow builds the phars and the resource pack from the tag and attaches them
 with `SHA256SUMS.txt`. The build is reproducible, so anyone can rebuild a tag with
-`examples/CustomiesShowcase/tools/build.py` and compare the checksums. A fork can keep the
-workflow as it is.
+`examples/CustomiesShowcase/tools/build.py` and compare the checksums: the phars match on any
+machine, and the zips match where the same zlib compresses them (otherwise compare their
+extracted files). A fork can keep the workflow as it is.
 
 Keep the previous PHAR, pack and matching data backup. If a migration rewrites data,
 rolling back only the code may not restore compatibility; restore the corresponding

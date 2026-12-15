@@ -167,17 +167,23 @@ final class CreativeInventoryInfo {
 	 * Loads all existing creative groups from the Creative Inventory.
 	 */
 	public static function load(): void {
-		if(self::$groups !== null){
-			return;
+		if(self::$groups === null){
+			self::$groups = [];
+			self::scan();
 		}
-		$groups = [];
+	}
+
+	/**
+	 * Adds the groups of the Creative Inventory's entries that are not known yet. Groups already known keep their
+	 * object, so items registered later join the same group.
+	 */
+	private static function scan(): void {
 		foreach(CreativeInventory::getInstance()->getAllEntries() as $entry){
 			$group = $entry->getGroup();
 			if($group !== null){
-				$groups[self::groupKey($group)] ??= $group;
+				self::$groups[self::groupKey($group)] ??= $group;
 			}
 		}
-		self::$groups = $groups;
 	}
 
 	/**
@@ -187,6 +193,10 @@ final class CreativeInventoryInfo {
 	 */
 	public static function get(string $name): ?CreativeGroup {
 		self::load();
+		if(!isset(self::$groups[$name])){
+			// Another plugin may have added the group after the last scan.
+			self::scan();
+		}
 		return self::$groups[$name] ?? null;
 	}
 

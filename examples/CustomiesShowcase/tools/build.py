@@ -1,5 +1,6 @@
 """Package committed assets; PHP with Phar is needed, no Python packages required. The output is
-reproducible: the same sources give the same bytes, so a release can be checked against a local build."""
+reproducible, so a release can be checked against a local build: the same sources give the same phars on
+any machine, and the same zips wherever the same zlib compresses them (tests/reproducible.py checks this)."""
 from pathlib import Path
 import argparse, hashlib, json, subprocess, zipfile, re, posixpath
 BASE=Path(__file__).resolve().parents[1]

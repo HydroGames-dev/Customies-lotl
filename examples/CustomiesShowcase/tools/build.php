@@ -10,11 +10,10 @@ function buildPlugin(string $root, string $target): void {
 	$phar = new Phar($target);
 	$phar->startBuffering();
 	$phar->setStub("<?php __HALT_COMPILER();");
-	$phar->addFile($root.'/plugin.yml','plugin.yml');
-	if(is_file($root.'/LICENSE')){ $phar->addFile($root.'/LICENSE','LICENSE'); }
-	// Files go in sorted by path: directory listing order differs between filesystems, and with it the phar's
-	// bytes. Sorted, the same sources give the same phar on every machine.
-	$files = [];
+	// Files go in sorted by path and with one mode: directory listing order and file modes (umask) differ
+	// between machines, and the phar stores both. This way the same sources give the same phar everywhere.
+	$files = ['plugin.yml' => $root.'/plugin.yml'];
+	if(is_file($root.'/LICENSE')){ $files['LICENSE'] = $root.'/LICENSE'; }
 	foreach(['src','resources'] as $folder){
 		if(!is_dir($root.'/'.$folder)){ continue; }
 		foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$folder,FilesystemIterator::SKIP_DOTS)) as $file){
@@ -25,7 +24,8 @@ function buildPlugin(string $root, string $target): void {
 	}
 	ksort($files,SORT_STRING);
 	foreach($files as $relative => $path){
-		$phar->addFile($path,$relative);
+		$phar->addFile($path,(string) $relative);
+		$phar[(string) $relative]->chmod(0644);
 	}
 	$phar->setSignatureAlgorithm(Phar::SHA256);
 	$phar->stopBuffering();

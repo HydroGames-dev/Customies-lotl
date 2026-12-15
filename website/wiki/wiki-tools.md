@@ -54,6 +54,8 @@ run it. It describes the branches as they were on 2026-12-03 (`feat/ai-made` at 
 | `website/build.py` | all | Build | `python3 website/build.py [--output DIR] [--downloads DIR] [--bds-data DIR]` (`--bds-data` from `5c08ae6`) |
 | `website/check.py` | all | Test | `python3 website/check.py` |
 | `website/bds-data.test.cjs` | `feat/ai-made` | Test | `node website/bds-data.test.cjs [DIST]` |
+| `website/bds_data_test.py` | `feat/ai-made` (from 1.12.1) | Test | `python3 website/bds_data_test.py` |
+| `examples/CustomiesShowcase/tests/reproducible.py` | `feat/ai-made` (from 1.12.1) | Test | `python3 examples/CustomiesShowcase/tests/reproducible.py [--php PHP]` |
 | `website/authoring.test.cjs` | all | Test | `node website/authoring.test.cjs [--fixtures FILE]` |
 | `website/migration.test.cjs` | all | Test | `node website/migration.test.cjs [--fixtures FILE]` |
 | `website/check-php.php` | all | Test | `php website/check-php.php HOST FIXTURES` |
@@ -270,8 +272,9 @@ type. Usage errors exit 1.
 php tests/fixes.php /path/to/axolotl-checkout-with-vendor
 ```
 
-From 1.12.1. One check per bug PHPStan found: a plain-string creative group is found, three items in
-one custom group share one group object, every `EffectType` has a description ID (invisibility
+From 1.12.1. One check per bug PHPStan or the review before the release found: a plain-string creative
+group is found, three items in one custom group share one group object, a group another plugin adds
+after the first lookup is reused instead of duplicated, every `EffectType` has a description ID (invisibility
 included), `UseAnimationComponent` rejects an unknown name and lists the valid ones, an explicit `null`
 selection box origin and size mean the full block, an unknown multi-block direction and a missing
 block state throw exceptions that name them, and `NBT::tag()` names the context and the value's type.
@@ -430,13 +433,27 @@ python3 examples/CustomiesShowcase/tools/build.py [--php PHP] [--output DIR]
 `build.py` (defaults `--php php`, `--output examples/CustomiesShowcase/dist`) runs it and adds
 `CustomiesShowcase.mcpack`, `CustomiesShowcase-install.zip` (plugins, resource pack, README, guide,
 benchmark sample, a `resource_packs.yml` example) and `SHA256SUMS.txt`. It needs no Python packages.
-From 1.12.1 the output is reproducible: the same sources give the same bytes for all four files on
-any machine. `build.py` gives zip entries a fixed date and mode (`ad64ab2`), and `build.php` adds files
-to the phars sorted by path. Before, the phars followed the filesystem's directory listing order, so
-they matched between builds on one machine but not across machines: the 1.12.0 release phars, built on
-GitHub's runner, hold the same files with the same contents as a local build of `1d63db4`, in another
-order. A test that copies the sources to tmpfs in shuffled order gives different phars with the old
-`build.php` and identical ones with the new.
+From 1.12.1 the output is reproducible. `build.php` adds files to the phars sorted by path and sets
+each one's mode to 0644, so the same sources give the same phars on any machine: a phar stores both the
+order and the modes, which follow the filesystem's directory listing and the umask. `build.py` gives zip
+entries a fixed date and mode (`ad64ab2`). The zips are byte-identical wherever the same zlib
+compresses them, such as two runs of the release workflow; another zlib version may compress the same
+entries differently, so compare the extracted files instead. Before, the phars matched between builds
+on one machine but not across machines: the 1.12.0 release phars, built on GitHub's runner, hold the
+same files with the same contents as a local build of `1d63db4`, in another order.
+
+### tests/reproducible.py
+
+```bash
+python3 examples/CustomiesShowcase/tests/reproducible.py [--php PHP]
+```
+
+Builds the four files twice: from the checkout, and from a temporary copy of every source the build
+reads, written in shuffled order, with mode 0664 and random file times. It fails when the two
+`SHA256SUMS.txt` differ. With the `build.php` that sorted files but kept their modes it fails, and with
+the current one it prints `PASS: reproducible Showcase build: 581 source files …`. CI runs it in the
+PHPStan job, and the compatibility workflow now also runs when `examples/CustomiesShowcase/tools/`
+changes.
 
 ### tools/benchmark.php
 
@@ -505,6 +522,24 @@ entity property sets and components; changed definitions as JSON paths, with ent
 same way grouped; packet list sizes; game rules; and StartGame fields, leaving out the test world's
 and the session's values. The overview links each one, the data search finds it, and `check.py`
 fails if a page lacks it or does not link the older snapshot; its line then says `1 comparison(s)`.
+Lists of plain values are compared as multisets of type and value, so a reordered list reads "same
+values in another order", a duplicate that went away is listed as removed, and `1` and `true` count as
+different values. A definition missing its JSON file in either snapshot (one fetched with
+`--formats nbt`) is skipped. Removed components are listed with the entries that had them ("Was in
+N"), added ones with the entries that have them ("Now in N").
+
+### website/bds_data_test.py
+
+```bash
+python3 website/bds_data_test.py
+```
+
+From 1.12.1. Needs no build. Checks `json_changes()` on lists with a duplicate removed, `[1]` against
+`[true]`, a reordered list, an added string, scalars and nested keys; builds the comparison section
+from a copy of the 1.26.70.3 snapshot with its JSON files removed; checks "Now in" and "Was in" in
+both directions and the intro. Prints `PASS: snapshot comparison: multiset lists, nested paths and snapshots
+without JSON files.`. The Pages workflow runs it
+after `check.py`.
 
 From `5c08ae6` the build also rewrites links in `CHANGELOG.md` and `BRANCH-CHANGES.md` that point at
 repository files to GitHub URLs. Before that, `check.py` failed on
@@ -640,8 +675,8 @@ the workflow existed (`v1.12.0`). It checks out the tag, and the workflow's own 
 Steps: `tools/release.py` (the tag must be `v` plus the `plugin.yml` version, and `CHANGELOG.md` must
 have a section `## VERSION · YYYY-MM-DD`; "Unreleased" fails), the Showcase `build.py` into the
 runner's temporary folder, then `gh release create` with the four files and `SHA256SUMS.txt`. Tags with
-a hyphen (`v1.13.0-rc.1`) become prereleases. If the release already exists, its files, title and notes are
-replaced. The notes are `docs/releases/VERSION.md`, or else the changelog section with a list of the
+a hyphen (`v1.13.0-rc.1`) become prereleases. If the release already exists, its files, title, notes
+and prerelease flag are replaced, and files the build no longer makes are deleted from it. The notes are `docs/releases/VERSION.md`, or else the changelog section with a list of the
 files. Needs `contents: write`, which `GITHUB_TOKEN` has in this workflow.
 
 ```bash

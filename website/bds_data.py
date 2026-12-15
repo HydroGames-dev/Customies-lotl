@@ -5,6 +5,7 @@ copied to dist/data/bds/<label>/ unchanged, so its JSON, NBT and SNBT files can 
 Each snapshot also gets explorer.json, a compact index the explorer page reads, a page that summarises it,
 and search records for its items, blocks, entity properties and packets.
 """
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -402,11 +403,15 @@ def json_changes(old, new, path=''):
             else:
                 found += json_changes(old[key], new[key], where)
         return found
-    if old == new:
+    # Python counts 1, 1.0 and true as equal; JSON does not, so equal values are also compared as JSON text.
+    if old == new and json.dumps(old, sort_keys=True) == json.dumps(new, sort_keys=True):
         return []
     scalar = (str, int, float, bool)
     if isinstance(old, list) and isinstance(new, list) and all(isinstance(v, scalar) for v in old + new) and (old or new):
-        added, removed = [v for v in new if v not in old], [v for v in old if v not in new]
+        # Compare as multisets keyed by type too, so a dropped duplicate or 1 becoming true counts as a change.
+        before, after = Counter((type(v).__name__, v) for v in old), Counter((type(v).__name__, v) for v in new)
+        added = [v for _, v in (after - before).elements()]
+        removed = [v for _, v in (before - after).elements()]
         if added or removed:
             listed = lambda values: ', '.join(f'`{json.dumps(v, ensure_ascii=False)}`' for v in values[:8]) + (f' and {len(values) - 8:,} more' if len(values) > 8 else '')
             return [f'`{path}`: ' + '; '.join(part for part in (added and 'added ' + listed(added), removed and 'removed ' + listed(removed)) if part)]
@@ -430,6 +435,8 @@ def compare_entries(older, newer, entries):
     for name in sorted(set(old) & set(new)):
         a, b = old[name].get('file'), new[name].get('file')
         if a and b:
+            if not ((older.path / 'json' / f'{a}.json').is_file() and (newer.path / 'json' / f'{b}.json').is_file()):
+                continue  # A snapshot fetched without the JSON form (--formats nbt) cannot be compared value by value
             found = json_changes(older.read(f'json/{a}.json'), newer.read(f'json/{b}.json'))
         else:
             found = ['component data added'] if b else ['component data removed'] if a else []
@@ -504,10 +511,10 @@ def changes_section(older, newer, api_map):
     text = f'''
 ## Changes since the previous snapshot
 
-What BDS {newer.version} sends differently from [BDS {older.version}]({older.key}.html). Values that belong to
-the BDS test world or the session (seed, spawn, time, entity IDs, recipe UUIDs) are left out, and runtime
-IDs are not compared, since they shift whenever an item is added: everything listed is a change in the
-data itself. `diff -r tools/fetch-data/mc-versions/{older.label} tools/fetch-data/mc-versions/{newer.label}`
+What BDS {newer.version} sends differently from [BDS {older.version}]({older.key}.html). Changed values that
+belong to the BDS test world or the session (seed, spawn, time, entity IDs, recipe UUIDs) are left out, and
+runtime IDs are not compared, since they shift whenever an item is added: every changed value listed is a
+change in the data itself. New and removed StartGame fields are listed whatever they hold. `diff -r tools/fetch-data/mc-versions/{older.label} tools/fetch-data/mc-versions/{newer.label}`
 shows the same changes file by file.
 
 | Data | Added | Removed | Changed |
@@ -538,11 +545,11 @@ shows the same changes file by file.
     if any(a or r for _, _, (a, r) in keys):
         text += '\n### Components\n\n'
         for kind, label, (added, removed) in keys:
-            for change, found, s in ((f'BDS {older.version} sent it for no {kind}', added, newer), (f'BDS {newer.version} sends it for no {kind}', removed, older)):
+            for change, where, found, s in ((f'BDS {older.version} sent it for no {kind}', 'Now in', added, newer), (f'BDS {newer.version} sends it for no {kind}', 'Was in', removed, older)):
                 for component, names in found.items():
                     key = api_map.get((kind, component))
                     wrapper = f'Customies wrapper: [`{key}`]({kind}-component-{key}.html)' if key else 'Customies has no wrapper for it'
-                    text += f'- **`{component}`** ({label.lower()} component): {change}. Now in {len(names):,}: {name_list(s, kind + "s", names, 8)}. {wrapper}\n'
+                    text += f'- **`{component}`** ({label.lower()} component): {change}. {where} {len(names):,}: {name_list(s, kind + "s", names, 8)}. {wrapper}\n'
         text += '\n'
     if c['packets']:
         text += f'\n### Packets\n\n| Packet | List | BDS {older.version} | BDS {newer.version} | Change |\n| --- | --- | --- | --- | --- |\n'

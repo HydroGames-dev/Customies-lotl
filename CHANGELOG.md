@@ -15,7 +15,8 @@ are unchanged: Minecraft 26.70 on Axolotl 5.53.0, and 26.60 on Axolotl 5.51 and 
 
 ### Fixed
 
-PHPStan at level 8 (new in CI, see below) found these. `tests/fixes.php` checks each one.
+PHPStan at level 8 (new in CI, see below) and a review before the release found these.
+`tests/fixes.php` checks each one.
 
 - `EffectType::INVISIBILITY` had no description ID, so
   `FoodComponent::addEffect(EffectType::INVISIBILITY)` threw `UnhandledMatchError`. It uses
@@ -24,6 +25,9 @@ PHPStan at level 8 (new in CI, see below) found these. `tests/fixes.php` checks 
   creative inventory: `registerCreativeInfo()` made a new group object for each item, and
   the client groups items by object. The first item's group is now stored and shared.
   `CreativeInventoryInfo::get()` no longer fails on groups with a plain string name.
+- A creative group that another plugin added after Customies first read the creative
+  inventory was not found, so `registerCreativeInfo()` made a second group with the same
+  name. `CreativeInventoryInfo::get()` reads the inventory again when a name is missing.
 - `UseAnimationComponent` accepted any name, and an unknown one failed only at registration
   with an "Undefined array key" error. The constructor now throws
   `InvalidArgumentException` with the valid names, which match Mojang's animation list.
@@ -50,22 +54,30 @@ PHPStan at level 8 (new in CI, see below) found these. `tests/fixes.php` checks 
 - **Release workflow:** pushing a tag such as `v1.12.1` checks it against `plugin.yml` and a
   dated section here (`tools/release.py`), builds the phars and the resource pack from the
   tag and publishes them with `SHA256SUMS.txt` as the GitHub release. Notes come from
-  `docs/releases/<version>.md` when it exists. A tag pushed before the workflow existed,
-  such as `v1.12.0`, is released with Actions > Release > Run workflow.
+  `docs/releases/<version>.md` when it exists. A tag with a hyphen, such as `v1.13.0-rc1`,
+  is published as a pre-release. A tag pushed before the workflow existed, such as
+  `v1.12.0`, is released with Actions > Release > Run workflow; running it again for a
+  published tag replaces the files and notes and removes files the build no longer makes.
 - **Bedrock data comparison:** each BDS version page on the website lists what changed
   since the snapshot before it: added and removed items, blocks, entities and components,
   changed definitions grouped by change, packet list sizes, game rules and StartGame
   fields. For 26.60 to 26.70 it shows, for example, the first vanilla blocks sent with
   `minecraft:light_dampening`, the `invisibleArmor` game rule and the vibration flags
-  removed from 48 wool slabs and stairs.
+  removed from 48 wool slabs and stairs. Lists of plain values are compared as sets with
+  counts, so a reordered list reads "same values in another order" and `1` is not taken for
+  `true`. `website/bds_data_test.py` checks the comparison.
 
 ### Changed
 
-- The Showcase build is reproducible: the same sources give the same bytes on any
-  machine. `build.py` stores zip entries with a fixed date, and `build.php` adds files to
-  the phars sorted by path. Before, the phars followed the filesystem's listing order: the
-  1.12.0 release phars, built on GitHub's runner, hold the same files with the same
-  contents as a local build of `1d63db4`, in another order.
+- The Showcase build is reproducible. `build.php` adds files to the phars sorted by path and
+  with mode 0644, so the same sources give the same phars on any machine, whatever the
+  filesystem's listing order or the umask. `build.py` stores zip entries with a fixed date
+  and mode; the zips are byte-identical where the same zlib compresses them, such as two
+  runs of the release workflow. Before, the phars followed the listing order: the 1.12.0
+  release phars, built on GitHub's runner, hold the same files with the same contents as a
+  local build of `1d63db4`, in another order. `examples/CustomiesShowcase/tests/reproducible.py`
+  builds a shuffled copy of the sources with other modes and times and compares the
+  checksums; CI runs it.
 - `tools/fetch-data` uses gophertunnel v1.64.1, which moves NetherNet to Pion WebRTC v5. It
   writes 0 for the per-session StartGame values (`EntityUniqueID`, `Time`,
   `DayCycleLockTime`) and the nil UUID for recipe UUIDs, so two fetches of the same server

@@ -52,6 +52,19 @@ foreach(CreativeInventory::getInstance()->getAllEntries() as $entry){
 }
 check(count($groups) === 1, 'items that name the same new creative group must share one group, found ' . count($groups));
 check(CreativeInventoryInfo::get('itemGroup.name.customies_fixes') !== null, 'a new creative group must be remembered');
+// A group another plugin adds after Customies first read the Creative Inventory used to be missed, and the next item
+// naming it got a second group of the same name.
+$late = new CreativeGroup(new Translatable('itemGroup.name.customies_late'), VanillaItems::STICK());
+CreativeInventory::getInstance()->add(VanillaItems::DIAMOND(), CreativeCategory::ITEMS, $late);
+CreativeInventoryInfo::registerCreativeInfo(VanillaItems::EMERALD(), new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_ITEMS, 'itemGroup.name.customies_late'));
+$lateGroups = [];
+foreach(CreativeInventory::getInstance()->getAllEntries() as $entry){
+	$name = $entry->getGroup()?->getName();
+	if($name instanceof Translatable && $name->getText() === 'itemGroup.name.customies_late'){
+		$lateGroups[spl_object_id($entry->getGroup())] = true;
+	}
+}
+check(count($lateGroups) === 1 && isset($lateGroups[spl_object_id($late)]), 'an item must join a group another plugin added later, found ' . count($lateGroups) . ' group(s)');
 
 // Food effects: invisibility had no translation key, so adding it threw UnhandledMatchError.
 foreach(EffectType::cases() as $effect){

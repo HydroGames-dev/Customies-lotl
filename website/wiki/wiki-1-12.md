@@ -278,7 +278,7 @@ unchanged: no new Axolotl, BedrockProtocol or BedrockData release came out after
 | --- | --- |
 | `efa4ed0` | PHPStan 2 at level 8 over the library, both example plugins and `tests/phpstan` (`phpstan.neon.dist`), as a CI job against Axolotl 5.53.0. It found the bugs below; `tests/fixes.php` checks each fix and runs on every CI host. GitHub Actions moved to `checkout` v7, `setup-python` v7, `upload-artifact` v7, `configure-pages` v6, `deploy-pages` v5 and `upload-pages-artifact` v5 |
 | `8f6bb70` | `tools/fetch-data` on gophertunnel v1.64.1 (NetherNet on Pion WebRTC v5). Fetches are reproducible: per-session values are written as 0 and recipe UUIDs as the nil UUID. The 1.26.70.3 snapshot fetched again; Inter 5.3.2 and acorn 8.19.2 on the website |
-| `ad64ab2` | `.github/workflows/release.yml` and `tools/release.py`: a pushed `v*` tag becomes a GitHub release with the phars, the resource pack, the install zip and `SHA256SUMS.txt`. The Showcase build gives zip entries a fixed date; a later commit also sorts the files in the phars, so the same sources give the same bytes on any machine |
+| `ad64ab2` | `.github/workflows/release.yml` and `tools/release.py`: a pushed `v*` tag becomes a GitHub release with the phars, the resource pack, the install zip and `SHA256SUMS.txt`. The Showcase build gives zip entries a fixed date; later commits also sort the files in the phars and give them one mode, so the same sources give the same phars on any machine |
 | `5137cfd` | Each [BDS version page](bedrock-data-1-26-70-3.html#changes-since-the-previous-snapshot) compares the snapshot with the one before it. Preview references move to 1.27.0.22 |
 
 ### Bugs static analysis found
@@ -292,6 +292,7 @@ unchanged: no new Axolotl, BedrockProtocol or BedrockData release came out after
 | `SelectionBoxComponent` stored an explicit `null` origin or size | Writing the component failed on null |
 | `MultiBlockTrait::getOffsetForPart()` had no default arm | An unknown direction threw `UnhandledMatchError` |
 | Values with no NBT form reached the NBT writer | A `TypeError` with no hint of which component or state held the value |
+| `CreativeInventoryInfo` read the creative inventory once (found in the review before the release) | A group another plugin added later was not found, so `registerCreativeInfo()` made a second group with the same name |
 
 Code that called `getState('…')->` on a block without that state failed with "Call to a member
 function on null". The new `requireState()` names the class and the state instead:

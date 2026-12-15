@@ -2,9 +2,9 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', 'phpstan.neon.dist', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', 'phpstan.neon.dist', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/tools/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', 'phpstan.neon.dist', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', 'phpstan.neon.dist', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/tools/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,8 @@ jobs:
         env:
           AXOLOTL_ROOT: ${{ github.workspace }}/.compat/host
         run: .compat/host/vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=2G
+      - name: Showcase build is reproducible (sources in another order, with other modes and times)
+        run: python3 examples/CustomiesShowcase/tests/reproducible.py --php php
 
   regression:
     runs-on: ubuntu-22.04
