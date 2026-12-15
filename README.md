@@ -9,7 +9,7 @@ is a library dependency; CustomiesShowcase is an optional example project.
 - [Guide and API reference](https://hydrogames-dev.github.io/Customies-lotl/): installation, concepts, 75 component references and tested examples.
 - [Build tools](https://hydrogames-dev.github.io/Customies-lotl/tools.html): configurable item/block generation, collision/selection previews, native JSON conversion and a model texture checker that repairs stretched or flickering faces.
 - [Migration Lab](https://hydrogames-dev.github.io/Customies-lotl/migration.html): bring scripts, JSON and pack archives into a PHP migration project.
-- [Bedrock data](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data.html): what vanilla Bedrock Dedicated Server sends for every item, block, entity and packet, with the Customies wrapper for each component and an explorer for every file.
+- [Bedrock data](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data.html): what vanilla Bedrock Dedicated Server sends for every item, block, entity and packet, with the Customies wrapper for each component, an explorer for every file and what changed between Bedrock versions.
 - [Changelog](CHANGELOG.md): concrete changes, migration requirements and verification.
 - [Downloads](https://hydrogames-dev.github.io/Customies-lotl/downloads.html): library and optional example bundles.
 
@@ -36,6 +36,13 @@ Use a compatible Axolotl checkout with its locked Composer dependencies. Run the
 [verification workflow](docs/bedrock-26.70-verification.md), then build the
 [documentation](website/README.md). Browser tools use pinned npm dependencies;
 inputs stay local and uploaded scripts are parsed rather than executed.
+
+CI also runs PHPStan at level 8 (`phpstan.neon.dist`) against Axolotl 5.53.0; run it locally with
+`AXOLOTL_ROOT=/path/to/axolotl /path/to/axolotl/vendor/bin/phpstan analyse -c phpstan.neon.dist`.
+The [tools reference](https://hydrogames-dev.github.io/Customies-lotl/wiki-tools.html) lists every
+test and its expected output. Releases are built by CI: push a tag such as `v1.12.1` that matches
+`plugin.yml` and a dated changelog section (`python tools/release.py v1.12.1` checks both), and the
+release workflow publishes the phars and the resource pack.
 
 To see exactly what vanilla Bedrock sends for an item, block or entity, run
 `composer bds:setup -- --accept-eula` and `composer bds:fetch`.

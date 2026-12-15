@@ -35,6 +35,9 @@ run it. It describes the branches as they were on 2026-12-03 (`feat/ai-made` at 
 | `tests/mc2660.php` | all | Test | `php tests/mc2660.php HOST` |
 | `tests/versions.php` | all | Test | `php tests/versions.php HOST` |
 | `tests/hashed-ids.php` | all | Test | `php tests/hashed-ids.php HOST` |
+| `tests/fixes.php` | `feat/ai-made` (from 1.12.1) | Test | `php tests/fixes.php HOST` |
+| PHPStan (`phpstan.neon.dist`, `tests/phpstan/`) | `feat/ai-made` (from 1.12.1) | Static analysis | `AXOLOTL_ROOT=HOST HOST/vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=2G` |
+| `tools/release.py` | `feat/ai-made` (from 1.12.1) | Release check | `python3 tools/release.py vX.Y.Z [--source DIR] [--notes-dir DIR] [--out FILE]` |
 | `tests/restarts.php` (+ `restart-fixture.php`) | all | Test, 16 processes | `php tests/restarts.php HOST` |
 | `tests/restart-server.py` (+ `restart-probe/`) | all | Test, real servers | `python3 tests/restart-server.py HOST [--php PHP] [--cycles N] [--hashed-ids] [--port N]` |
 | `examples/CustomiesShowcase/tests/verify.php` | all | Test | `php examples/CustomiesShowcase/tests/verify.php HOST` |
@@ -58,6 +61,7 @@ run it. It describes the branches as they were on 2026-12-03 (`feat/ai-made` at 
 | `website/export-api.php` | all | Generator | `php website/export-api.php HOST [OUTPUT]` |
 | `.github/workflows/compatibility.yml` | all (extended per branch) | CI | push, pull request, manual |
 | `.github/workflows/pages.yml` | all; deploys from `feat/ai-made` | CI | push, pull request, manual |
+| `.github/workflows/release.yml` | `feat/ai-made` (from 1.12.1) | CI, publishes releases | `v*` tag push, manual with a tag |
 | `tests/entities.php` | `feat/entity-support` | Test | `php tests/entities.php HOST` |
 | `tests/entity-server.py` (+ `entity-probe/`) | `feat/entity-support` | Test, real servers | `python3 tests/entity-server.py HOST [--php PHP] [--port N]` |
 | `tests/recipes.php` | `feat/recipes` | Test | `php tests/recipes.php HOST` |
@@ -193,8 +197,16 @@ files are written with sorted compound keys. gophertunnel writes Go maps in rand
 the same data gave different bytes on each run: rechecked on 2026-12-10, 177 of the 190 `.snbt` files of
 1.26.66.1 converted to `.nbt` files with the same values as the committed ones but in another key
 order. The committed `.nbt` files of 1.26.66.1 were rewritten from its `.snbt` files with sorted keys
-(same values). Now every `.snbt` file in both snapshots converts back to a byte-identical `.nbt`, and two fetches give identical files apart from per-session values
-(`fetched_at`, world time, entity ID, recipe UUIDs). See `tools/fetch-data/README.md`.
+(same values). Now every `.snbt` file in both snapshots converts back to a byte-identical `.nbt`.
+
+From 1.12.1 (`8f6bb70`) the tool runs on gophertunnel v1.64.1, which moved go-nethernet to Pion WebRTC
+v5; the tool's WebRTC settings now start from `nethernet.NewSettingEngine()`, which keeps vanilla's SCTP
+receive window. It also writes 0 for the StartGame values the server makes up per session
+(`EntityUniqueID`, `Time`, `DayCycleLockTime`) and the nil UUID for recipe UUIDs, which BDS draws at
+random on every start. Two fetches of the same server now differ only in `fetched_at`; before, all
+4,809 recipe UUID lines of the 1.26.70.3 `crafting_data.json` changed on every run. The 1.26.70.3 snapshot was fetched again that way.
+The [snapshot comparison](#websitebuildpy-and-websitecheckpy) relies on it. See
+`tools/fetch-data/README.md`.
 
 ## Library tests
 
@@ -251,6 +263,33 @@ as a byte), `ItemVisualComponent` flags, `ProjectileComponent::NO_CRITICAL_HITS`
 text. Prints `PASS: Bedrock version gates on host 1.26.60 (collision limit 16); 1.26.70 and later
 raise it to 32.` On `feat/preview_updates` it also checks the `container_show_ui` gate and its tag
 type. Usage errors exit 1.
+
+### tests/fixes.php
+
+```bash
+php tests/fixes.php /path/to/axolotl-checkout-with-vendor
+```
+
+From 1.12.1. One check per bug PHPStan found: a plain-string creative group is found, three items in
+one custom group share one group object, every `EffectType` has a description ID (invisibility
+included), `UseAnimationComponent` rejects an unknown name and lists the valid ones, an explicit `null`
+selection box origin and size mean the full block, an unknown multi-block direction and a missing
+block state throw exceptions that name them, and `NBT::tag()` names the context and the value's type.
+Prints `Static analysis fixes passed`. CI runs it on every host as "Bugs found by static analysis stay
+fixed".
+
+### PHPStan
+
+```bash
+AXOLOTL_ROOT=/path/to/axolotl /path/to/axolotl/vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=2G
+```
+
+From 1.12.1. `phpstan.neon.dist` runs level 8 over `src/`, both example plugins' `src/` and
+`tests/phpstan/` (classes that use each rotation trait, so PHPStan analyses the traits). It loads the
+host's autoloader and its `pmmpthread` stub from `AXOLOTL_ROOT`, which needs Composer's dev
+dependencies (`composer install` without `--no-dev`): PHPStan comes with them. Three ignore rules
+cover `missingType.iterableValue` and the `method_exists()` guards that keep 5.51 hosts working.
+Expected output: `[OK] No errors`.
 
 ### tests/hashed-ids.php
 
@@ -391,6 +430,9 @@ python3 examples/CustomiesShowcase/tools/build.py [--php PHP] [--output DIR]
 `build.py` (defaults `--php php`, `--output examples/CustomiesShowcase/dist`) runs it and adds
 `CustomiesShowcase.mcpack`, `CustomiesShowcase-install.zip` (plugins, resource pack, README, guide,
 benchmark sample, a `resource_packs.yml` example) and `SHA256SUMS.txt`. It needs no Python packages.
+From 1.12.1 (`ad64ab2`) the zip entries have a fixed date and mode, so the output is reproducible:
+the same sources give the same bytes for all four files, whatever the files' times. The phars always
+were; a build of `1d63db4` gives the 1.12.0 phars exactly.
 
 ### tools/benchmark.php
 
@@ -452,6 +494,13 @@ committed snapshot(s), 585 files published unchanged, explorer indexes match sum
 records.`, after checking every committed file byte for byte (line endings aside), the item, block,
 entity and packet counts against `summary.json`, a page and an explorer option per snapshot, and the
 data search index. It fails when `tools/fetch-data/mc-versions` holds no snapshot.
+
+From 1.12.1 (`5137cfd`) every version page except the oldest has a section "Changes since the
+previous snapshot" (`compare()` in `website/bds_data.py`): added and removed items, blocks, entities,
+entity property sets and components; changed definitions as JSON paths, with entries that changed the
+same way grouped; packet list sizes; game rules; and StartGame fields, leaving out the test world's
+and the session's values. The overview links each one, the data search finds it, and `check.py`
+fails if a page lacks it or does not link the older snapshot; its line then says `1 comparison(s)`.
 
 From `5c08ae6` the build also rewrites links in `CHANGELOG.md` and `BRANCH-CHANGES.md` that point at
 repository files to GitHub URLs. Before that, `check.py` failed on
@@ -540,14 +589,21 @@ That is the matrix from 1.12.0. Until 1.11.x, and on the feature branches, it wa
 | `protocol-master-26.60` | `7831952` | `composer require axolotl-pm/bedrock-protocol:dev-master#64eae48...` |
 | `bedrock-1.26.70-preview` | `d520d54` | experimental, `continue-on-error` |
 
-The `protocol` and `experimental` matrix fields are still supported, so a protocol development commit
-or an allowed-to-fail branch can be added back for the next Minecraft version.
+The `protocol` matrix field is still supported, so a protocol development commit can be added back for
+the next Minecraft version. The `experimental` field and its `continue-on-error` were removed in 1.12.1,
+because no entry set it (actionlint reported the unknown key); add both back with an allowed-to-fail
+branch.
+
+From 1.12.1 a second job, "PHPStan / Axolotl 5.53.0", checks out 5.53.0 `6f76778`, runs `composer
+install` with dev dependencies and then PHPStan (see [PHPStan](#phpstan)). `phpstan.neon.dist` is in
+the trigger paths.
 
 Steps on `feat/ai-made`, in order: `tools/doctor.php`, `tests/protocol.php`, `tests/restarts.php`,
 `tests/restart-server.py --cycles 3`, `tests/restart-server.py --cycles 2 --hashed-ids` (hashed
 entries), `tests/mc2660.php`, `tests/versions.php`, `tests/hashed-ids.php`, Showcase `guide.php`,
 `shapes.php` with `git diff --exit-code -- website/shape-fixtures.json`, `npm ci`, then the authoring
-and migration tests with `--fixtures` and `check-php.php`/`check-migration.php`. From 1.12.0 it also runs
+and migration tests with `--fixtures` and `check-php.php`/`check-migration.php`. From 1.12.1 `tests/fixes.php`
+runs after `tests/hashed-ids.php`. From 1.12.0 it also runs
 the CustomiesPreview `verify.php`, `preview-server.py --port 19268` and `convert.cjs --check`, merged
 from `feat/preview_updates`.
 
@@ -571,6 +627,26 @@ Showcase `build.py`, `website/build.py --downloads`, `check.py`, `node --check` 
 `bds-data.test.cjs` and the authoring and migration Node tests, then uploads the Pages artifact and a preview artifact. The
 deploy job publishes with `actions/deploy-pages` to the `github-pages` environment, except for pull
 requests.
+
+### release.yml
+
+From 1.12.1. Runs when a `v*` tag is pushed, and manually with a `tag` input for a tag pushed before
+the workflow existed (`v1.12.0`). It checks out the tag, and the workflow's own commit's
+`tools/release.py` and `docs/releases/` beside it, so an older tag can be released with current notes.
+Steps: `tools/release.py` (the tag must be `v` plus the `plugin.yml` version, and `CHANGELOG.md` must
+have a section `## VERSION · YYYY-MM-DD`; "Unreleased" fails), the Showcase `build.py` into the
+runner's temporary folder, then `gh release create` with the four files and `SHA256SUMS.txt`. Tags with
+a hyphen (`v1.13.0-rc.1`) become prereleases. If the release already exists, its files and notes are
+replaced. The notes are `docs/releases/VERSION.md`, or else the changelog section with a list of the
+files. Needs `contents: write`, which `GITHUB_TOKEN` has in this workflow.
+
+```bash
+python3 tools/release.py v1.12.1
+```
+
+prints `Customies 1.12.1 (2026-12-20): notes from CHANGELOG.md` when the tag can be released, and
+otherwise exits 1 with the reason, such as `release: the tag is v1.12.1 but plugin.yml says version
+1.12.0`.
 
 ## Feature branch tools
 

@@ -4,6 +4,86 @@ Version history for this repository's published documentation branch. Library,
 website and example-plugin changes are identified separately. A passing host test
 does not establish Bedrock client rendering or prediction compatibility.
 
+## 1.12.1 · Unreleased
+
+**Areas:** library, tools, website, CI
+
+Bug fixes found by static analysis, a release workflow, reproducible builds and Bedrock data
+fetches, and a comparison of each Bedrock data snapshot with the one before it. The targets
+are unchanged: Minecraft 26.70 on Axolotl 5.53.0, and 26.60 on Axolotl 5.51 and 5.52.
+`plugin.yml` still says 1.12.0; set it and this section's date before tagging `v1.12.1`.
+
+### Fixed
+
+PHPStan at level 8 (new in CI, see below) found these. `tests/fixes.php` checks each one.
+
+- `EffectType::INVISIBILITY` had no description ID, so
+  `FoodComponent::addEffect(EffectType::INVISIBILITY)` threw `UnhandledMatchError`. It uses
+  `potion.invisibility` now.
+- Items that named the same custom creative group showed up as separate groups in the
+  creative inventory: `registerCreativeInfo()` made a new group object for each item, and
+  the client groups items by object. The first item's group is now stored and shared.
+  `CreativeInventoryInfo::get()` no longer fails on groups with a plain string name.
+- `UseAnimationComponent` accepted any name, and an unknown one failed only at registration
+  with an "Undefined array key" error. The constructor now throws
+  `InvalidArgumentException` with the valid names, which match Mojang's animation list.
+- `SelectionBoxComponent` takes a nullable origin and size, but an explicit `null` was
+  stored and failed when the component was written. `null` now means the default, the
+  full block: `(-8, 0, -8)` and `(16, 16, 16)`.
+- `MultiBlockTrait::getOffsetForPart()` threw `UnhandledMatchError` for an unknown direction;
+  it throws `InvalidArgumentException` naming the direction.
+- A component, state or property value with no NBT form (an object, for example) failed with
+  a `TypeError` deep in the NBT writer. `NBT::tag()` now throws
+  `InvalidArgumentException` naming the component or state and the value's type.
+- Code that read a block state with `getState(...)->` failed with a null error when the
+  block lacked the state. `BlockStatesTrait::requireState()` returns the state or throws
+  `LogicException` naming the block class and the state; the slab, trait and multi-block
+  helpers and both example plugins use it.
+- `getPropertyMapping()` of 12 final item components is declared `array` instead of
+  `?array`. They never returned null.
+
+### Added
+
+- **Static analysis:** `phpstan.neon.dist` runs PHPStan 2 at level 8 over the library,
+  both example plugins and `tests/phpstan`, against Axolotl 5.53.0. CI runs it as the
+  "PHPStan / Axolotl 5.53.0" job, and the PHP matrix runs `tests/fixes.php`.
+- **Release workflow:** pushing a tag such as `v1.12.1` checks it against `plugin.yml` and a
+  dated section here (`tools/release.py`), builds the phars and the resource pack from the
+  tag and publishes them with `SHA256SUMS.txt` as the GitHub release. Notes come from
+  `docs/releases/<version>.md` when it exists. A tag pushed before the workflow existed,
+  such as `v1.12.0`, is released with Actions > Release > Run workflow.
+- **Bedrock data comparison:** each BDS version page on the website lists what changed
+  since the snapshot before it: added and removed items, blocks, entities and components,
+  changed definitions grouped by change, packet list sizes, game rules and StartGame
+  fields. For 26.60 to 26.70 it shows, for example, the first vanilla blocks sent with
+  `minecraft:light_dampening`, the `invisibleArmor` game rule and the vibration flags
+  removed from 48 wool slabs and stairs.
+
+### Changed
+
+- The Showcase build (`examples/CustomiesShowcase/tools/build.py`) stores zip entries with
+  a fixed date, so the same sources always give the same `CustomiesShowcase.mcpack` and
+  install zip. The phars already were reproducible: a build of `1d63db4` gives the same
+  phars as the 1.12.0 downloads.
+- `tools/fetch-data` uses gophertunnel v1.64.1, which moves NetherNet to Pion WebRTC v5. It
+  writes 0 for the per-session StartGame values (`EntityUniqueID`, `Time`,
+  `DayCycleLockTime`) and the nil UUID for recipe UUIDs, so two fetches of the same server
+  differ only in `fetched_at`. The 1.26.70.3 snapshot was fetched again with it and gains
+  the `LevelID` and `ManagedChatEnabled` StartGame fields.
+- GitHub Actions: `actions/checkout` v7, `setup-python` v7, `upload-artifact` v7,
+  `configure-pages` v6, `deploy-pages` v5 and `upload-pages-artifact` v5. Website packages:
+  `@fontsource-variable/inter` 5.3.2, `acorn` 8.19.2.
+- Preview references move to bedrock-samples 1.27.0.22 (`b471bb1`). Its schemas are the
+  same as 1.27.0.20's; only the entity documentation changed.
+
+### Compatibility and verification
+
+- CI passes on Axolotl 5.51.0, 5.51.3, 5.52.0, 5.53.0 and stable `dab825d`, and PHPStan
+  reports no errors.
+- No new Axolotl, BedrockProtocol or BedrockData release came out since 1.12.0 (Axolotl
+  stable says 5.53.1 is next).
+- No Bedrock client was connected.
+
 ## 1.12.0 · 2026-12-10
 
 **Areas:** library, tools, website, compatibility (Minecraft 26.70)
@@ -11,8 +91,9 @@ does not establish Bedrock client rendering or prediction compatibility.
 Customies 1.12.0 targets Minecraft Bedrock 26.70 (protocol 2259) on Axolotl 5.53.0.
 Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
 (protocol 2225) still load it, with the 26.60 limits. It also contains the 1.11.1
-fixes below, which were not released on their own. Tag `v1.12.0`; the
-[GitHub release](https://github.com/HydroGames-dev/Customies-lotl/releases/tag/v1.12.0) has the phars.
+fixes below, which were not released on their own. Tag `v1.12.0` (`1d63db4`); its
+[GitHub release](https://github.com/HydroGames-dev/Customies-lotl/releases/tag/v1.12.0) with the phars
+is built from the tag by the release workflow added in 1.12.1.
 
 ### Changed
 

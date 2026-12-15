@@ -53,6 +53,8 @@ registered content works with its actual data/conversion pipeline.
 5. Implement matching server behavior if the feature needs it; metadata alone does
    not provide inventories, damage, placement restrictions or projectile logic.
 6. Re-export documentation when wrapper classes change.
+7. Run PHPStan (`phpstan.neon.dist`, level 8) against the host: it catches unhandled `match`
+   cases, nullable values used without a check and values with no NBT form before a server does.
 
 ```text
 php website/export-api.php /path/to/axolotl-test
@@ -96,6 +98,13 @@ Publish a change summary with host/PHP/protocol data versions, migration notes,
 checks performed and remaining client limits. Keep stable identifiers and preserve
 pack UUIDs while increasing header/module versions for updates. Stop the server,
 back up, install one library copy, restart and reconnect clients.
+
+This repository builds releases in CI (`.github/workflows/release.yml`). Set the `plugin.yml`
+version and date the changelog section, check both with `python tools/release.py vX.Y.Z`, then
+push the tag; the workflow builds the phars and the resource pack from the tag and attaches them
+with `SHA256SUMS.txt`. The build is reproducible, so anyone can rebuild a tag with
+`examples/CustomiesShowcase/tools/build.py` and compare the checksums. A fork can keep the
+workflow as it is.
 
 Keep the previous PHAR, pack and matching data backup. If a migration rewrites data,
 rolling back only the code may not restore compatibility; restore the corresponding

@@ -538,11 +538,11 @@ shows the same changes file by file.
     if any(a or r for _, _, (a, r) in keys):
         text += '\n### Components\n\n'
         for kind, label, (added, removed) in keys:
-            for change, found, s in (('added', added, newer), ('removed', removed, older)):
+            for change, found, s in ((f'BDS {older.version} sent it for no {kind}', added, newer), (f'BDS {newer.version} sends it for no {kind}', removed, older)):
                 for component, names in found.items():
                     key = api_map.get((kind, component))
                     wrapper = f'Customies wrapper: [`{key}`]({kind}-component-{key}.html)' if key else 'Customies has no wrapper for it'
-                    text += f'- **`{component}`**, {label.lower()} component {change}. {wrapper}. Used by {len(names):,}: {name_list(s, kind + "s", names, 8)}\n'
+                    text += f'- **`{component}`** ({label.lower()} component): {change}. Now in {len(names):,}: {name_list(s, kind + "s", names, 8)}. {wrapper}\n'
         text += '\n'
     if c['packets']:
         text += f'\n### Packets\n\n| Packet | List | BDS {older.version} | BDS {newer.version} | Change |\n| --- | --- | --- | --- | --- |\n'

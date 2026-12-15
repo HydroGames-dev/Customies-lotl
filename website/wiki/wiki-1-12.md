@@ -268,3 +268,71 @@ then opens its inventory as a server window), so handle both.
 - Mojang's changelog page refused automated requests; the release notes were read from the
   [Minecraft Wiki copy](https://minecraft.wiki/w/Bedrock_Edition_26.70) and checked against Mojang's
   schemas.
+
+## After 1.12.0 on feat/ai-made
+
+These commits are listed under 1.12.1 in the changelog, which is not released yet. The targets are
+unchanged: no new Axolotl, BedrockProtocol or BedrockData release came out after 1.12.0.
+
+| Commit | Change |
+| --- | --- |
+| `efa4ed0` | PHPStan 2 at level 8 over the library, both example plugins and `tests/phpstan` (`phpstan.neon.dist`), as a CI job against Axolotl 5.53.0. It found the bugs below; `tests/fixes.php` checks each fix and runs on every CI host. GitHub Actions moved to `checkout` v7, `setup-python` v7, `upload-artifact` v7, `configure-pages` v6, `deploy-pages` v5 and `upload-pages-artifact` v5 |
+| `8f6bb70` | `tools/fetch-data` on gophertunnel v1.64.1 (NetherNet on Pion WebRTC v5). Fetches are reproducible: per-session values are written as 0 and recipe UUIDs as the nil UUID. The 1.26.70.3 snapshot fetched again; Inter 5.3.2 and acorn 8.19.2 on the website |
+| `ad64ab2` | `.github/workflows/release.yml` and `tools/release.py`: a pushed `v*` tag becomes a GitHub release with the phars, the resource pack, the install zip and `SHA256SUMS.txt`. The Showcase build writes the same bytes for the same sources |
+| `5137cfd` | Each [BDS version page](bedrock-data-1-26-70-3.html#changes-since-the-previous-snapshot) compares the snapshot with the one before it. Preview references move to 1.27.0.22 |
+
+### Bugs static analysis found
+
+| Bug | Symptom before the fix |
+| --- | --- |
+| `EffectType::INVISIBILITY` had no description ID | `FoodComponent::addEffect(EffectType::INVISIBILITY)` threw `UnhandledMatchError` |
+| A new creative group object for every item | Items in the same custom group showed up as several groups with the same name; the client groups by object |
+| `CreativeInventoryInfo` called `getText()` on every group name | A group with a plain string name crashed the lookup |
+| `UseAnimationComponent` accepted any name | An unknown animation failed later, at registration, with "Undefined array key" |
+| `SelectionBoxComponent` stored an explicit `null` origin or size | Writing the component failed on null |
+| `MultiBlockTrait::getOffsetForPart()` had no default arm | An unknown direction threw `UnhandledMatchError` |
+| Values with no NBT form reached the NBT writer | A `TypeError` with no hint of which component or state held the value |
+
+Code that called `getState('…')->` on a block without that state failed with "Call to a member
+function on null". The new `requireState()` names the class and the state instead:
+
+```php
+$half = $block->requireState(SlabPlacement::VERTICAL_HALF)->getValue();
+// LogicException: my\plugin\MyBlock has no block state 'minecraft:vertical_half'
+```
+
+Run the analysis locally from the repository root, with an Axolotl checkout that has its
+Composer dev dependencies:
+
+```bash
+AXOLOTL_ROOT=/path/to/axolotl /path/to/axolotl/vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=2G
+php tests/fixes.php /path/to/axolotl
+```
+
+### Releasing with the workflow
+
+1. Set `version` in `plugin.yml` and replace "Unreleased" in the changelog heading with the
+   date, such as `## 1.12.1 · 2026-12-20`. Optionally write `docs/releases/1.12.1.md`; without
+   it the release notes are the changelog section.
+2. Check locally: `python tools/release.py v1.12.1` names any mismatch.
+3. Push the commit, then the tag: `git tag v1.12.1 && git push origin v1.12.1`.
+
+The workflow builds from the tag and publishes the release. `v1.12.0` was tagged before the
+workflow existed: push the tag, then run Actions > Release > Run workflow with `v1.12.0`. The
+notes come from `docs/releases/1.12.0.md`, and the phars it builds are byte-identical to the
+1.12.0 downloads on the website.
+
+### What the snapshot comparison found for 26.70
+
+Things the 1.12.0 notes did not cover, read from the comparison of BDS 1.26.66.1 and 1.26.70.3:
+
+- Six new blocks (`packed_ice_bricks`, `snow_bricks`, `polished_calcite`,
+  `polished_calcite_bricks`, `chiseled_packed_ice`, `chiseled_soulshale`) are the first vanilla
+  blocks BDS sends with `minecraft:light_dampening`, which Customies wraps as
+  `LightDampeningComponent`.
+- 48 wool slabs, stairs and double slabs no longer send `can_dampen_vibrations` and
+  `can_occlude_vibrations`.
+- `red_shrub` and `shelf_mushroom` send the 26.70 `collision_box` fields `shape` and
+  `useVoxelShapes`, like Customies blocks on 5.53.0.
+- A new `invisibleArmor` game rule (default `false`), a `cold` value for the sulfur cube's
+  first property, 52 more crafting recipes and 6 more potion recipes.

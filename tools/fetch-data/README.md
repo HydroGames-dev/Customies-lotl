@@ -246,6 +246,8 @@ every folder in `mc-versions/` that this tool wrote, newest version first, with 
   snapshots and shows how to read the three forms.
 - A page per snapshot lists every item and block component BDS sent, how many items or blocks use
   it and the Customies wrapper that writes it, plus entity properties, packets and StartGame fields.
+  Every page but the oldest ends with what changed since the snapshot before it: added and removed
+  items, blocks, entities and components, changed definitions, packet list sizes and game rules.
 - The [data explorer](https://hydrogames-dev.github.io/Customies-lotl/bedrock-data-explorer.html)
   opens any item, block, entity, packet or index file as a tree, the JSON file, typed SNBT or the
   NBT bytes, and downloads each form.

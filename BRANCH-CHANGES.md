@@ -13,7 +13,7 @@ Every branch below starts from commit `4f482db` (2026-10-24), the point where
 | --- | --- | --- |
 | `master` | | Unchanged. Still at `730cc5c` |
 | `claude/customies-bedrock-updates-38f3t5` | `feat/block-traits-presets` (1.10.0, `ace343d`) | The 1.11.0 update |
-| `claude/fervent-einstein-8jdsuh` | `feat/ai-made` (`9f02223`) | The 1.12.0 update: Bedrock 26.70 on Axolotl 5.53.0 |
+| `claude/fervent-einstein-8jdsuh` | `feat/ai-made` (`9f02223`) | The 1.12.0 update (Bedrock 26.70 on Axolotl 5.53.0) and the 1.12.1 changes after it |
 | `feat/ai-made` | the 1.11.0 branch | Main code. Replaces `feat/block-traits-presets` and publishes the website |
 | `feat/multi-version` | 1.10.0, then 1.11.0 merged in | Hosts that accept many Bedrock versions (NetherGames PocketMine-MP) |
 | `feat/waterdog-proxy` | the 1.11.0 branch | Running several servers behind WaterdogPE |
@@ -192,7 +192,25 @@ followed a day later. The preview work above was built on Axolotl's unreleased
 | Website npm packages (Inter 5.3.1, Manrope 5.3.2) and Python packages (Markdown 3.11.4, Pygments 2.21.0) updated; `website/api-reference.json` exported from 5.53.0 (`5ef9845`) | Current versions. The exported collision example now shows the 26.70 `shape` and `useVoxelShapes` fields |
 | Showcase and CustomiesPreview READMEs, CustomiesPreview 1.1.0 (`0c2f36c`) | Describe 26.70 as the release and 26.60 as the fallback |
 | README, changelog, version support record, new `docs/bedrock-26.70-verification.md`, website pages and Changelog wiki page for 1.12.0 | Documents the above |
-| Release: the changelog dates 1.12.0 2026-12-10 and marks 1.11.1 as released in it; tag `v1.12.0` and a GitHub release with the phars, the install bundle and `SHA256SUMS.txt` | Asked for by the maintainer. 1.11.1 was never released on its own |
+| Release: the changelog dates 1.12.0 2026-12-10 and marks 1.11.1 as released in it; tag `v1.12.0` on `1d63db4`. The session could not push the tag (HTTP 403), so the maintainer pushes it and runs the release workflow (below) for it | Asked for by the maintainer. 1.11.1 was never released on its own |
+
+Not tested with a Bedrock client.
+
+### After 1.12.0 (1.12.1, unreleased)
+
+The maintainer asked to update dependencies, examples, the website and data again and to improve
+everything. No new Axolotl, BedrockProtocol or BedrockData release had come out, so the targets stay;
+the work went into finding bugs, releases and the Bedrock data.
+
+| Change | Why |
+| --- | --- |
+| PHPStan 2 at level 8 (`phpstan.neon.dist`, `tests/phpstan/RotationTraitUsers.php`) and a CI job that runs it against Axolotl 5.53.0 (`efa4ed0`) | Nothing checked types across the library before. It found the bugs in the next row |
+| Fixed: `EffectType::INVISIBILITY` without a description ID; a new creative group object per item, so one custom group showed as several; plain-string group names crashing `CreativeInventoryInfo`; unknown `UseAnimationComponent` names failing only at registration; an explicit `null` selection box origin or size; unknown multi-block directions; values with no NBT form reaching the writer. New `BlockStatesTrait::requireState()`, used by the library and both example plugins instead of `getState()->`. `tests/fixes.php` checks each fix on every CI host (`efa4ed0`) | Each one crashed or misbehaved with valid-looking input; the details are in the changelog |
+| GitHub Actions: `checkout` v7, `setup-python` v7, `upload-artifact` v7, `configure-pages` v6, `deploy-pages` v5, `upload-pages-artifact` v5 (`efa4ed0`) | Current major versions |
+| `tools/fetch-data` on gophertunnel v1.64.1 with Pion WebRTC v5; per-session StartGame values and recipe UUIDs written as 0 and the nil UUID; the 1.26.70.3 snapshot fetched again; Inter 5.3.2 and acorn 8.19.2 on the website (`8f6bb70`) | Current versions. Two fetches of the same server now give the same files, so a diff between snapshots shows only real changes |
+| `.github/workflows/release.yml` and `tools/release.py`: a pushed `v*` tag becomes a GitHub release with the phars, the resource pack, the install zip and `SHA256SUMS.txt`; `docs/releases/1.12.0.md` holds the 1.12.0 notes. The Showcase build writes zip entries with a fixed date. The compatibility workflow lost a `continue-on-error` on a matrix key no entry sets (`ad64ab2`) | The 1.12.0 release could not be published from the session. With the workflow, pushing the tag is enough, and the build can be checked against a local one |
+| The website compares each Bedrock data snapshot with the one before it; preview references move to bedrock-samples 1.27.0.22 (`5137cfd`) | Shows what changed between Bedrock versions without reading a diff of 678 files. 1.27.0.22 changed only entity documentation |
+| Changelog section 1.12.1 (unreleased), Changelog wiki section "After 1.12.0", tools reference, this record | Documents the above |
 
 Not tested with a Bedrock client.
 
