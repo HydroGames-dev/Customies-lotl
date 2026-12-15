@@ -152,6 +152,11 @@ for snapshot in committed:
     entry=next(v for v in versions if v['label']==snapshot.name)
     assert entry['page'].removesuffix('.html') in data_pages,'No page for snapshot '+snapshot.name
     assert f'<option value="{snapshot.name}">' in explorer_page,'Explorer cannot select snapshot '+snapshot.name
+ordered=sorted(versions,key=lambda v:[int(n) for n in re.findall(r'\d+',v['version'])],reverse=True)
+for newer,older in zip(ordered,ordered[1:]):
+    page=(OUT/newer['page']).read_text(encoding='utf-8')
+    assert 'id="changes-since-the-previous-snapshot"' in page and older['page'] in page,newer['label']+': no comparison with '+older['label']
+    assert newer['page']+'#changes-since-the-previous-snapshot' in (OUT/'bedrock-data.html').read_text(encoding='utf-8'),'Overview does not link the changes of '+newer['label']
 records=json.loads((OUT/'assets/search-data.json').read_text(encoding='utf-8'))
 assert any('bedrock-data-explorer.html?' in r['url'] and 'minecraft:' in r['title'] for r in records),'Data search must find vanilla entries'
-print(f'PASS: Bedrock data section: {len(committed)} committed snapshot(s), {data_files} files published unchanged, explorer indexes match summary.json, {len(records)} search records.')
+print(f'PASS: Bedrock data section: {len(committed)} committed snapshot(s), {data_files} files published unchanged, explorer indexes match summary.json, {max(len(versions)-1,0)} comparison(s), {len(records)} search records.')

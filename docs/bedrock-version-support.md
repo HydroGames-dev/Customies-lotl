@@ -14,7 +14,7 @@ the next release.
 | Axolotl, 26.70 | [5.53.0 `6f76778`](https://github.com/axolotl-pm/PocketMine-MP/tree/6f76778a7bed75ca75046d2f0c185bef1ed59ae9) (9 December 2026): BedrockProtocol 65.0.0, BedrockData 6.11.0, block upgrade schema 5.6.0, item upgrade schema 1.21.0; stable [`dab825d`](https://github.com/axolotl-pm/PocketMine-MP/tree/dab825deb2439736bea3454d0bdb6fa0a67c17e7) |
 | Axolotl, 26.60 (still supported) | Plugin API 5.51.0. [5.51.0 `f5e6a67`](https://github.com/axolotl-pm/PocketMine-MP/tree/f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8), [5.51.3 `155f720`](https://github.com/axolotl-pm/PocketMine-MP/tree/155f7209e725cf70dc0dd684479d791a7310990e), [5.52.0 `c74f799`](https://github.com/axolotl-pm/PocketMine-MP/tree/c74f799cf1bea81e1aadd875a3f87691d438f7a0); protocol 2225 |
 | Mojang schemas, release | [bedrock-samples v1.26.70.3 `8f675ac`](https://github.com/Mojang/bedrock-samples/tree/8f675ac1018d3c170a8cc1027421275c7867ad2b); 26.60: [v1.26.60.5 `15701fa`](https://github.com/Mojang/bedrock-samples/tree/15701fa9c13923f12662984c32c124327e40e3d3) |
-| Mojang schemas, preview | [1.27.0.20 `5258bd1`](https://github.com/Mojang/bedrock-samples/tree/5258bd1e0425f1c56b03292cd547af3f2620adf3), 1 December 2026 |
+| Mojang schemas, preview | [1.27.0.22 `b471bb1`](https://github.com/Mojang/bedrock-samples/tree/b471bb1138abd81858007e2454f8dc2526869fa0), 10 December 2026. Its schemas are the same as [1.27.0.20 `5258bd1`](https://github.com/Mojang/bedrock-samples/tree/5258bd1e0425f1c56b03292cd547af3f2620adf3)'s |
 | Bedrock Dedicated Server | 1.26.70.3 (`tools/fetch-data` default); snapshots of 1.26.70.3 and 1.26.66.1 in `tools/fetch-data/mc-versions`. BDS 1.26.70.3 sends `collision_box` with `shape` and `useVoxelShapes` as the `collision_box_shape` gate does |
 
 Axolotl 5.53.0 accepts only 26.70 clients, and 5.51/5.52 only 26.60 clients. The
@@ -165,12 +165,14 @@ The [CustomiesPreview example](../examples/CustomiesPreview/README.md) uses each
 `showUiOnInteraction: false`, the new sounds, and blocks converted from format 1.26.70
 files. Its startup log lists which gates are active on the host.
 
-## 1.27.0.20 preview
+## 1.27.0.22 preview
 
-Mojang's 1.27.0.20 schemas add no released-format block or item components, and no
-Axolotl branch targets 1.27 yet, so Customies has no 1.27 profile. BDS offers the
-1.27.0.22 preview; `composer bds:setup -- --version preview` installs it, but
-gophertunnel v1.64.0 speaks only protocol 2259. The beta schemas
+Mojang's 1.27.0.20 schemas add no released-format block or item components, and the
+1.27.0.22 preview (10 December 2026) leaves every schema as it was: it changes only the
+entity documentation (`damage_range_max`/`min`, `shape`, `range_max`/`min`,
+`trigger_for_each_entity`). No Axolotl branch targets 1.27 yet, so Customies has no 1.27
+profile. BDS offers the 1.27.0.22 preview; `composer bds:setup -- --version preview`
+installs it, but gophertunnel v1.64.1 speaks only protocol 2259. The beta schemas
 (Upcoming Creator Features) list two additions that no vanilla block sends:
 
 | Change | Customies status |

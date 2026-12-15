@@ -296,13 +296,14 @@ matching Customies wrapper, and to compare Bedrock versions.
         return text + 'No snapshot is committed yet. [Add one](#add-a-bedrock-version).\n' + ADD_VERSION
     text += f'<p><a class="button primary" href="{explorer_link(newest)}">Open the explorer →</a> <a class="button secondary" href="{newest.key}.html">BDS {newest.version} summary</a></p>\n\n'
     text += '## Snapshots\n\n| Snapshot | Protocol | Fetched | Contents | Browse |\n| --- | --- | --- | --- | --- |\n'
-    for s in snapshots:
+    for i, s in enumerate(snapshots):
         c = s.summary.get('counts', {})
+        changes = f' · [Changes]({s.key}.html#{CHANGES})' if i + 1 < len(snapshots) else ''
         files = sum(1 for p in s.path.rglob('*') if p.is_file())
         source = f' · [GitHub]({repo}/tree/{ref}/{s.repo_path})' if s.repo_path else ''
         text += (f'| [BDS {s.version}]({s.key}.html) | {s.summary.get("protocol")} ({s.summary.get("protocol_version")}) | {str(s.summary.get("fetched_at", ""))[:10]} '
                  f'| {c.get("items", len(s.items)):,} items ({c.get("items_with_data", with_data(s)):,} with data), {c.get("blocks", len(s.blocks)):,} blocks, '
-                 f'{c.get("entities", len(s.entities)):,} entities, {len(s.packets)} packets; {files:,} files | [Explorer]({explorer_link(s)}){source} |\n')
+                 f'{c.get("entities", len(s.entities)):,} entities, {len(s.packets)} packets; {files:,} files | [Explorer]({explorer_link(s)}){changes}{source} |\n')
     text += '''
 ## What a snapshot holds
 
@@ -346,8 +347,10 @@ names its NBT tag type.
 - **Check your own server:** run `composer bds:fetch -- --address 127.0.0.1:19132 --label my-server --namespace customies`
   against your Axolotl server with Customies. It writes the same layout for your custom items and blocks,
   so you can `diff -r` your definitions against a vanilla one of the same kind.
-- **Compare Bedrock versions:** `diff -r tools/fetch-data/mc-versions/OLD tools/fetch-data/mc-versions/NEW`
-  shows every changed component, recipe and packet field.
+- **Compare Bedrock versions:** each version page lists what changed since the snapshot before it:
+  added and removed items, blocks, entities and components, changed definitions, packet list sizes and
+  game rules. `diff -r tools/fetch-data/mc-versions/OLD tools/fetch-data/mc-versions/NEW` shows every
+  changed value file by file.
 ''' + ADD_VERSION
     return text
 
@@ -373,7 +376,203 @@ locally without committing them, build with `python website/build.py --bds-data 
 '''
 
 
-def version_page(s, api, repo, ref):
+# Comparison with the previous snapshot -------------------------------------------------------------------
+
+CHANGES = 'changes-since-the-previous-snapshot'
+# StartGame values that belong to the BDS test world or the session, not to the game's content.
+WORLD_FIELDS = {'WorldName', 'LevelID', 'WorldSeed', 'WorldSpawn', 'PlayerPosition', 'Pitch', 'Yaw', 'EntityUniqueID', 'EntityRuntimeID', 'Time', 'DayCycleLockTime'}
+
+
+def short(value, limit=48):
+    """The value as compact JSON when it is short enough to show in a table, else None."""
+    text = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+    return text if len(text) <= limit else None
+
+
+def json_changes(old, new, path=''):
+    """Describe where two JSON values differ, one string per added, removed or changed path."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        found = []
+        for key in sorted(set(old) | set(new)):
+            where = f'{path}.{key}' if path else key
+            if key not in old:
+                found.append(f'`{where}` added' + (f' (`{short(new[key])}`)' if short(new[key]) else ''))
+            elif key not in new:
+                found.append(f'`{where}` removed' + (f' (was `{short(old[key])}`)' if short(old[key]) else ''))
+            else:
+                found += json_changes(old[key], new[key], where)
+        return found
+    if old == new:
+        return []
+    scalar = (str, int, float, bool)
+    if isinstance(old, list) and isinstance(new, list) and all(isinstance(v, scalar) for v in old + new) and (old or new):
+        added, removed = [v for v in new if v not in old], [v for v in old if v not in new]
+        if added or removed:
+            listed = lambda values: ', '.join(f'`{json.dumps(v, ensure_ascii=False)}`' for v in values[:8]) + (f' and {len(values) - 8:,} more' if len(values) > 8 else '')
+            return [f'`{path}`: ' + '; '.join(part for part in (added and 'added ' + listed(added), removed and 'removed ' + listed(removed)) if part)]
+        return [f'`{path}`: same values in another order']
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        return [change for i, (a, b) in enumerate(zip(old, new)) for change in json_changes(a, b, f'{path}[{i}]')]
+    a, b = short(old), short(new)
+    where = f'`{path}`' if path else 'the value'
+    if a and b:
+        return [f'{where}: `{a}` → `{b}`']
+    if isinstance(old, list) and isinstance(new, list):
+        return [f'{where}: {len(old):,} → {len(new):,} entries']
+    return [f'{where} changed']
+
+
+def compare_entries(older, newer, entries):
+    """Added, removed and changed names of items, blocks or entity property sets; changed as (name, changes)."""
+    old = {e['name']: e for e in getattr(older, entries)}
+    new = {e['name']: e for e in getattr(newer, entries)}
+    changed = []
+    for name in sorted(set(old) & set(new)):
+        a, b = old[name].get('file'), new[name].get('file')
+        if a and b:
+            found = json_changes(older.read(f'json/{a}.json'), newer.read(f'json/{b}.json'))
+        else:
+            found = ['component data added'] if b else ['component data removed'] if a else []
+        if found:
+            changed.append((name, found))
+    return sorted(set(new) - set(old)), sorted(set(old) - set(new)), changed
+
+
+def component_users(s, entries):
+    used = {}
+    for e in getattr(s, entries):
+        for component in s.components.get(e.get('file', ''), []):
+            used.setdefault(component, []).append(e['name'])
+    return used
+
+
+def compare(older, newer):
+    """Everything that differs between two snapshots, leaving out values of the test world and session."""
+    result = {name: compare_entries(older, newer, name) for name in ('items', 'blocks', 'entity_properties')}
+    old_ids, new_ids = {e.get('id') for e in older.entities}, {e.get('id') for e in newer.entities}
+    result['entities'] = (sorted(new_ids - old_ids), sorted(old_ids - new_ids), [])
+    for entries in ('items', 'blocks'):
+        a, b = component_users(older, entries), component_users(newer, entries)
+        result[entries + '_keys'] = ({k: b[k] for k in sorted(set(b) - set(a))}, {k: a[k] for k in sorted(set(a) - set(b))})
+    old_packets = {p['name']: dict(p['counts']) for p in older.packets}
+    result['packets'] = []
+    for p in newer.packets:
+        before = old_packets.get(p['name'])
+        if before is None:
+            result['packets'].append((p['name'], None, None, None))
+            continue
+        for key, n in p['counts']:
+            if before.get(key, 0) != n:
+                result['packets'].append((p['name'], key, before.get(key, 0), n))
+    result['packets'] += [(name, None, 'removed', None) for name in sorted(set(old_packets) - {p['name'] for p in newer.packets})]
+    games = [s.read('start_game.json') if (s.path / 'start_game.json').is_file() else {} for s in (older, newer)]
+    rules = [{r.get('Name'): r for r in g.get('GameRules') or []} for g in games]
+    result['rules'] = (
+        [(name, rules[1][name].get('Value')) for name in sorted(set(rules[1]) - set(rules[0]))],
+        sorted(set(rules[0]) - set(rules[1])),
+        [(name, rules[0][name].get('Value'), rules[1][name].get('Value')) for name in sorted(set(rules[0]) & set(rules[1])) if rules[0][name] != rules[1][name]],
+    )
+    a, b = games
+    result['fields'] = (
+        sorted(set(b) - set(a)),
+        sorted(set(a) - set(b)),
+        [(k, json_changes(a[k], b[k], k)) for k in a if k in b and k not in WORLD_FIELDS and k != 'GameRules' and a[k] != b[k]],
+    )
+    return result
+
+
+def name_list(s, kind, names, limit=40):
+    shown = ', '.join(f'[`{n.removeprefix("minecraft:")}`]({explorer_link(s, kind, n)})' for n in names[:limit])
+    return shown + (f', and {len(names) - limit:,} more' if len(names) > limit else '')
+
+
+def grouped_changes(s, kind, changed):
+    """A list of changes, with entries that changed the same way under one bullet."""
+    groups = {}
+    for name, found in changed:
+        groups.setdefault(tuple(found), []).append(name)
+    noun = {'items': ('item', 'items'), 'blocks': ('block', 'blocks'), 'entities': ('entity', 'entities')}[kind]
+    text = ''
+    for found, names in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[1][0])):
+        text += f'- **{len(names):,} {noun[len(names) != 1]}:** {name_list(s, kind, names, 12)}\n'
+        text += ''.join(f'    - {f}\n' for f in found[:6]) + (f'    - and {len(found) - 6:,} more changes\n' if len(found) > 6 else '')
+    return text + '\n'
+
+
+def changes_section(older, newer, api_map):
+    c = compare(older, newer)
+    text = f'''
+## Changes since the previous snapshot
+
+What BDS {newer.version} sends differently from [BDS {older.version}]({older.key}.html). Values that belong to
+the BDS test world or the session (seed, spawn, time, entity IDs, recipe UUIDs) are left out, and runtime
+IDs are not compared, since they shift whenever an item is added: everything listed is a change in the
+data itself. `diff -r tools/fetch-data/mc-versions/{older.label} tools/fetch-data/mc-versions/{newer.label}`
+shows the same changes file by file.
+
+| Data | Added | Removed | Changed |
+| --- | --- | --- | --- |
+'''
+    for label, key in (('Items', 'items'), ('Blocks', 'blocks'), ('Entity property sets', 'entity_properties')):
+        added, removed, changed = c[key]
+        text += f'| {label} | {len(added):,} | {len(removed):,} | {len(changed):,} |\n'
+    added, removed, _ = c['entities']
+    text += f'| Entities | {len(added):,} | {len(removed):,} | — |\n'
+    for label, key in (('Item components', 'items_keys'), ('Block components', 'blocks_keys')):
+        added, removed = c[key]
+        text += f'| {label} | {len(added):,} | {len(removed):,} | — |\n'
+    text += f'| Game rules | {len(c["rules"][0]):,} | {len(c["rules"][1]):,} | {len(c["rules"][2]):,} |\n'
+    text += f'| Packet lists | — | — | {len(c["packets"]):,} |\n'
+    for title, key, kind in (('Items', 'items', 'items'), ('Blocks', 'blocks', 'blocks'), ('Entities', 'entities', 'entities'), ('Entity properties', 'entity_properties', 'entities')):
+        added, removed, changed = c[key]
+        if not (added or removed or changed):
+            continue
+        text += f'\n### {title}\n\n'
+        if added:
+            text += f'**Added ({len(added):,}):** {name_list(newer, kind, added)}\n\n'
+        if removed:
+            text += f'**Removed ({len(removed):,}):** {name_list(older, kind, removed)}\n\n'
+        if changed:
+            text += f'**Changed ({len(changed):,}):**\n\n' + grouped_changes(newer, kind, changed)
+    keys = [(kind, label, c[kind + 's_keys']) for kind, label in (('item', 'Item'), ('block', 'Block'))]
+    if any(a or r for _, _, (a, r) in keys):
+        text += '\n### Components\n\n'
+        for kind, label, (added, removed) in keys:
+            for change, found, s in (('added', added, newer), ('removed', removed, older)):
+                for component, names in found.items():
+                    key = api_map.get((kind, component))
+                    wrapper = f'Customies wrapper: [`{key}`]({kind}-component-{key}.html)' if key else 'Customies has no wrapper for it'
+                    text += f'- **`{component}`**, {label.lower()} component {change}. {wrapper}. Used by {len(names):,}: {name_list(s, kind + "s", names, 8)}\n'
+        text += '\n'
+    if c['packets']:
+        text += f'\n### Packets\n\n| Packet | List | BDS {older.version} | BDS {newer.version} | Change |\n| --- | --- | --- | --- | --- |\n'
+        for name, key, before, after in c['packets']:
+            if key is None:
+                new_packet = before is None
+                text += f'| `{name}` | — | {"—" if new_packet else "sent"} | {"sent" if new_packet else "—"} | {"new packet" if new_packet else "no longer sent"} |\n'
+            else:
+                text += f'| [`{name}`]({explorer_link(newer, "packets", name)}) | `{key}` | {before:,} | {after:,} | {after - before:+,} |\n'
+    rules_added, rules_removed, rules_changed = c['rules']
+    fields_added, fields_removed, fields_changed = c['fields']
+    if rules_added or rules_removed or rules_changed or fields_added or fields_removed or fields_changed:
+        text += '\n### Start game\n\n'
+        for name, value in rules_added:
+            text += f'- Game rule `{name}` added, default `{json.dumps(value)}`.\n'
+        for name in rules_removed:
+            text += f'- Game rule `{name}` removed.\n'
+        for name, before, after in rules_changed:
+            text += f'- Game rule `{name}`: `{json.dumps(before)}` → `{json.dumps(after)}`.\n'
+        for name, found in fields_changed:
+            note = ' (a hash of every block state, so it changes whenever blocks do)' if name == 'ServerBlockStateChecksum' else ''
+            text += '- ' + '; '.join(found) + note + '.\n'
+        if fields_added:
+            text += '- New fields: ' + ', '.join(f'`{f}`' for f in fields_added) + '. A field can also be new because the newer snapshot was fetched with a newer gophertunnel that reads it.\n'
+        if fields_removed:
+            text += '- Fields no longer in the snapshot: ' + ', '.join(f'`{f}`' for f in fields_removed) + '.\n'
+    return text
+
+
+def version_page(s, api, repo, ref, older=None):
     api_map = wrappers(api)
     text = facts(s) + '\n\n'
     text += f'<p><a class="button primary" href="{explorer_link(s)}">Browse every file →</a>' + (f' <a class="button secondary" href="{repo}/tree/{ref}/{s.repo_path}">Files on GitHub ↗</a>' if s.repo_path else '') + '</p>\n\n'
@@ -422,6 +621,8 @@ list holds only the blocks BDS describes over the network.
             text += '\n<details><summary>Default game rules (' + str(len(rules)) + ')</summary>\n\n| Game rule | Value | Players can change |\n| --- | --- | --- |\n'
             text += ''.join(f'| `{r.get("Name")}` | `{json.dumps(r.get("Value"))}` | {"yes" if r.get("CanBeModifiedByPlayer") else "no"} |\n' for r in rules)
             text += '\n</details>\n'
+    if older:
+        text += changes_section(older, s, api_map)
     text += '\n## Download\n\n| File | Size |\n| --- | --- |\n'
     for name, path, description in INDEX_FILES:
         if (s.path / path).is_file():
@@ -454,9 +655,9 @@ def build(snapshots, *, api, repo, ref, esc):
     pages = [(OVERVIEW, 'Bedrock data', 'Bedrock data', 'What vanilla Bedrock Dedicated Server sends: items, blocks, entities and packets as JSON, NBT and SNBT.', overview_page(snapshots, repo, ref), None)]
     if snapshots:
         pages.append((EXPLORER, 'Data explorer', 'Bedrock data', 'Open every file of a BDS snapshot as a tree, JSON, typed SNBT or NBT bytes.', None, explorer_body(snapshots, esc)))
-    for s in snapshots:
+    for i, s in enumerate(snapshots):
         c = s.summary.get('counts', {})
-        pages.append((s.key, f'BDS {s.version}', 'Snapshots', f'Protocol {s.summary.get("protocol")}: {c.get("items", len(s.items)):,} items, {c.get("blocks", len(s.blocks)):,} blocks, {c.get("entities", len(s.entities)):,} entities and {len(s.packets)} packets.', version_page(s, api, repo, ref), None))
+        pages.append((s.key, f'BDS {s.version}', 'Snapshots', f'Protocol {s.summary.get("protocol")}: {c.get("items", len(s.items)):,} items, {c.get("blocks", len(s.blocks)):,} blocks, {c.get("entities", len(s.entities)):,} entities and {len(s.packets)} packets.', version_page(s, api, repo, ref, snapshots[i + 1] if i + 1 < len(snapshots) else None), None))
     search = []
     if snapshots:
         s = snapshots[0]
@@ -468,6 +669,10 @@ def build(snapshots, *, api, repo, ref, esc):
             search.append({'title': f'{block["name"]} · block definition', 'url': explorer_link(s, 'blocks', block['name']), 'text': f'{tag} block {block["name"]} components ' + ' '.join(s.components.get(block['file'], []))})
         for entry in s.entity_properties:
             search.append({'title': f'{entry["name"]} · entity properties', 'url': explorer_link(s, 'entities', entry['name']), 'text': f'{tag} entity {entry["name"]} properties'})
+        if len(snapshots) > 1:
+            c = compare(snapshots[1], s)
+            names = c['items'][0] + c['blocks'][0] + c['entities'][0] + list(c['blocks_keys'][0]) + list(c['items_keys'][0]) + [r for r, _ in c['rules'][0]]
+            search.append({'title': f'BDS {s.version} · changes since {snapshots[1].version}', 'url': f'{s.key}.html#{CHANGES}', 'text': f'{tag} changes added removed changed compare diff ' + ' '.join(names)})
         for packet in s.packets:
             search.append({'title': f'{packet["name"]} · packet', 'url': explorer_link(s, 'packets', packet['name']), 'text': f'{tag} packet {packet["name"]} ' + PACKETS.get(packet['name'], '')})
     return pages, search

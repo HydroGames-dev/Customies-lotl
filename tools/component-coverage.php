@@ -50,8 +50,8 @@ const NOT_CLIENT_COMPONENTS = [
  */
 const BETA_UNWRAPPED = [
 	'block' => [
-		'minecraft:climbable' => 'beta schema of the 1.26.70 and 1.27.0.20 previews: makes a block climbable like a ladder; networked form unverified',
-		'minecraft:flammable.infinite_burning' => '1.27.0.20 preview beta schema field of a wrapped component; networked name unverified'
+		'minecraft:climbable' => 'beta schema of the 1.26.70 to 1.27.0.22 previews: makes a block climbable like a ladder; networked form unverified',
+		'minecraft:flammable.infinite_burning' => '1.27.0.20 and 1.27.0.22 preview beta schema field of a wrapped component; networked name unverified'
 	],
 	'item' => []
 ];
