@@ -64,7 +64,6 @@ jobs:
             protocol: ''
             hashed: true
     name: ${{ matrix.name }} / PHP 8.4
-    continue-on-error: ${{ matrix.experimental == true }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7

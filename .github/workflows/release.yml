@@ -1,0 +1,68 @@
+name: Release
+
+# Pushing a tag such as v1.12.1 builds the phars and the resource pack from that tag and publishes them as
+# the tag's GitHub release. For a tag pushed before this workflow existed (v1.12.0), run it by hand:
+# Actions > Release > Run workflow, with the tag.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release, such as v1.12.0. The tag must already be pushed.'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    name: Release ${{ inputs.tag || github.ref_name }}
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      # The release script and hand-written notes come from the workflow's own commit, so a tag made
+      # before they existed can still be released.
+      - name: Check out the release script and notes
+        uses: actions/checkout@v7
+        with:
+          path: .release
+          sparse-checkout: |
+            tools/release.py
+            docs/releases
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Tag, plugin.yml and CHANGELOG.md agree
+        run: python .release/tools/release.py "$TAG" --source . --notes-dir .release/docs/releases --out "$RUNNER_TEMP/notes.md"
+      - name: Build the phars and the resource pack
+        run: python examples/CustomiesShowcase/tools/build.py --php php --output "$RUNNER_TEMP/dist"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/dist"
+          files=(Customies-Axolotl.phar CustomiesShowcase.phar CustomiesShowcase.mcpack CustomiesShowcase-install.zip SHA256SUMS.txt)
+          sha256sum -c SHA256SUMS.txt
+          prerelease=()
+          [[ "$TAG" == *-* ]] && prerelease=(--prerelease)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "The release exists; replacing its files and notes."
+            gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "${files[@]}" --verify-tag --title "Customies ${TAG#v}" \
+              --notes-file "$RUNNER_TEMP/notes.md" "${prerelease[@]}" --repo "$GITHUB_REPOSITORY"
+          fi
+      - name: Summary
+        run: |
+          { echo "## Customies ${TAG#v}"; echo; echo '```'; cat "$RUNNER_TEMP/dist/SHA256SUMS.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
