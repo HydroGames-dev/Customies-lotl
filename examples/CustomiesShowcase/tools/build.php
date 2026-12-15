@@ -12,14 +12,20 @@ function buildPlugin(string $root, string $target): void {
 	$phar->setStub("<?php __HALT_COMPILER();");
 	$phar->addFile($root.'/plugin.yml','plugin.yml');
 	if(is_file($root.'/LICENSE')){ $phar->addFile($root.'/LICENSE','LICENSE'); }
+	// Files go in sorted by path: directory listing order differs between filesystems, and with it the phar's
+	// bytes. Sorted, the same sources give the same phar on every machine.
+	$files = [];
 	foreach(['src','resources'] as $folder){
 		if(!is_dir($root.'/'.$folder)){ continue; }
 		foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$folder,FilesystemIterator::SKIP_DOTS)) as $file){
 			if($file->isFile()){
-				$relative = str_replace('\\','/',substr($file->getPathname(),strlen($root)+1));
-				$phar->addFile($file->getPathname(),$relative);
+				$files[str_replace('\\','/',substr($file->getPathname(),strlen($root)+1))] = $file->getPathname();
 			}
 		}
+	}
+	ksort($files,SORT_STRING);
+	foreach($files as $relative => $path){
+		$phar->addFile($path,$relative);
 	}
 	$phar->setSignatureAlgorithm(Phar::SHA256);
 	$phar->stopBuffering();

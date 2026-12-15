@@ -192,7 +192,7 @@ followed a day later. The preview work above was built on Axolotl's unreleased
 | Website npm packages (Inter 5.3.1, Manrope 5.3.2) and Python packages (Markdown 3.11.4, Pygments 2.21.0) updated; `website/api-reference.json` exported from 5.53.0 (`5ef9845`) | Current versions. The exported collision example now shows the 26.70 `shape` and `useVoxelShapes` fields |
 | Showcase and CustomiesPreview READMEs, CustomiesPreview 1.1.0 (`0c2f36c`) | Describe 26.70 as the release and 26.60 as the fallback |
 | README, changelog, version support record, new `docs/bedrock-26.70-verification.md`, website pages and Changelog wiki page for 1.12.0 | Documents the above |
-| Release: the changelog dates 1.12.0 2026-12-10 and marks 1.11.1 as released in it; tag `v1.12.0` on `1d63db4`. The session could not push the tag (HTTP 403), so the maintainer pushes it and runs the release workflow (below) for it | Asked for by the maintainer. 1.11.1 was never released on its own |
+| Release: the changelog dates 1.12.0 2026-12-10 and marks 1.11.1 as released in it; tag `v1.12.0` on `1d63db4`. The session could not push the tag (HTTP 403), so the maintainer pushed it on 2026-12-15 and ran the release workflow (below), which attached the files and notes | Asked for by the maintainer. 1.11.1 was never released on its own |
 
 Not tested with a Bedrock client.
 
@@ -210,6 +210,7 @@ the work went into finding bugs, releases and the Bedrock data.
 | `tools/fetch-data` on gophertunnel v1.64.1 with Pion WebRTC v5; per-session StartGame values and recipe UUIDs written as 0 and the nil UUID; the 1.26.70.3 snapshot fetched again; Inter 5.3.2 and acorn 8.19.2 on the website (`8f6bb70`) | Current versions. Two fetches of the same server now give the same files, so a diff between snapshots shows only real changes |
 | `.github/workflows/release.yml` and `tools/release.py`: a pushed `v*` tag becomes a GitHub release with the phars, the resource pack, the install zip and `SHA256SUMS.txt`; `docs/releases/1.12.0.md` holds the 1.12.0 notes. The Showcase build writes zip entries with a fixed date. The compatibility workflow lost a `continue-on-error` on a matrix key no entry sets (`ad64ab2`) | The 1.12.0 release could not be published from the session. With the workflow, pushing the tag is enough, and the build can be checked against a local one |
 | The website compares each Bedrock data snapshot with the one before it; preview references move to bedrock-samples 1.27.0.22 (`5137cfd`) | Shows what changed between Bedrock versions without reading a diff of 678 files. 1.27.0.22 changed only entity documentation |
+| `build.php` adds files to the phars sorted by path; the release workflow also sets the title when it updates an existing release | The 1.12.0 release phars, built on GitHub's runner, held the same files as a local build in another order, because the order followed the filesystem. A release should be checkable against a local build. The 1.12.0 release was created by hand and titled `v1.12.0` |
 | CustomiesShowcase 1.6.1 and CustomiesPreview 1.1.1 | They call `requireState()`, which is new in Customies 1.12.1; the version tells their phars apart from the 1.12.0 ones |
 | Changelog section 1.12.1 (unreleased), Changelog wiki section "After 1.12.0", tools reference, this record | Documents the above |
 

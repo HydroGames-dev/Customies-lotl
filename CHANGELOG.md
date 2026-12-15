@@ -61,10 +61,11 @@ PHPStan at level 8 (new in CI, see below) found these. `tests/fixes.php` checks 
 
 ### Changed
 
-- The Showcase build (`examples/CustomiesShowcase/tools/build.py`) stores zip entries with
-  a fixed date, so the same sources always give the same `CustomiesShowcase.mcpack` and
-  install zip. The phars already were reproducible: a build of `1d63db4` gives the same
-  phars as the 1.12.0 downloads.
+- The Showcase build is reproducible: the same sources give the same bytes on any
+  machine. `build.py` stores zip entries with a fixed date, and `build.php` adds files to
+  the phars sorted by path. Before, the phars followed the filesystem's listing order: the
+  1.12.0 release phars, built on GitHub's runner, hold the same files with the same
+  contents as a local build of `1d63db4`, in another order.
 - `tools/fetch-data` uses gophertunnel v1.64.1, which moves NetherNet to Pion WebRTC v5. It
   writes 0 for the per-session StartGame values (`EntityUniqueID`, `Time`,
   `DayCycleLockTime`) and the nil UUID for recipe UUIDs, so two fetches of the same server
@@ -95,8 +96,9 @@ Customies 1.12.0 targets Minecraft Bedrock 26.70 (protocol 2259) on Axolotl 5.53
 Its plugin API stays 5.51.0, so Axolotl 5.51 and 5.52 servers on Minecraft 26.60
 (protocol 2225) still load it, with the 26.60 limits. It also contains the 1.11.1
 fixes below, which were not released on their own. Tag `v1.12.0` (`1d63db4`); its
-[GitHub release](https://github.com/HydroGames-dev/Customies-lotl/releases/tag/v1.12.0) with the phars
-is built from the tag by the release workflow added in 1.12.1.
+[GitHub release](https://github.com/HydroGames-dev/Customies-lotl/releases/tag/v1.12.0), published on
+15 December 2026, holds the phars, the resource pack and the install zip that the release workflow
+added in 1.12.1 built from the tag.
 
 ### Changed
 

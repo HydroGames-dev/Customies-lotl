@@ -430,9 +430,13 @@ python3 examples/CustomiesShowcase/tools/build.py [--php PHP] [--output DIR]
 `build.py` (defaults `--php php`, `--output examples/CustomiesShowcase/dist`) runs it and adds
 `CustomiesShowcase.mcpack`, `CustomiesShowcase-install.zip` (plugins, resource pack, README, guide,
 benchmark sample, a `resource_packs.yml` example) and `SHA256SUMS.txt`. It needs no Python packages.
-From 1.12.1 (`ad64ab2`) the zip entries have a fixed date and mode, so the output is reproducible:
-the same sources give the same bytes for all four files, whatever the files' times. The phars always
-were; a build of `1d63db4` gives the 1.12.0 phars exactly.
+From 1.12.1 the output is reproducible: the same sources give the same bytes for all four files on
+any machine. `build.py` gives zip entries a fixed date and mode (`ad64ab2`), and `build.php` adds files
+to the phars sorted by path. Before, the phars followed the filesystem's directory listing order, so
+they matched between builds on one machine but not across machines: the 1.12.0 release phars, built on
+GitHub's runner, hold the same files with the same contents as a local build of `1d63db4`, in another
+order. A test that copies the sources to tmpfs in shuffled order gives different phars with the old
+`build.php` and identical ones with the new.
 
 ### tools/benchmark.php
 
@@ -636,7 +640,7 @@ the workflow existed (`v1.12.0`). It checks out the tag, and the workflow's own 
 Steps: `tools/release.py` (the tag must be `v` plus the `plugin.yml` version, and `CHANGELOG.md` must
 have a section `## VERSION · YYYY-MM-DD`; "Unreleased" fails), the Showcase `build.py` into the
 runner's temporary folder, then `gh release create` with the four files and `SHA256SUMS.txt`. Tags with
-a hyphen (`v1.13.0-rc.1`) become prereleases. If the release already exists, its files and notes are
+a hyphen (`v1.13.0-rc.1`) become prereleases. If the release already exists, its files, title and notes are
 replaced. The notes are `docs/releases/VERSION.md`, or else the changelog section with a list of the
 files. Needs `contents: write`, which `GITHUB_TOKEN` has in this workflow.
 

@@ -56,9 +56,9 @@ jobs:
           prerelease=()
           [[ "$TAG" == *-* ]] && prerelease=(--prerelease)
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "The release exists; replacing its files and notes."
+            echo "The release exists; replacing its files, title and notes."
             gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
-            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --title "Customies ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md" --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" "${files[@]}" --verify-tag --title "Customies ${TAG#v}" \
               --notes-file "$RUNNER_TEMP/notes.md" "${prerelease[@]}" --repo "$GITHUB_REPOSITORY"
