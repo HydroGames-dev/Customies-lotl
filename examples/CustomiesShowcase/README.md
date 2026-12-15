@@ -1,7 +1,7 @@
 # Customies Showcase: Prism Laboratory
 
 A companion plugin and original Bedrock resource pack for this Customies branch.
-Showcase 1.6.0 runs with Customies 1.12.0 on Axolotl 5.53.0 (Minecraft 26.70, protocol 2259) and on Axolotl 5.51 and 5.52 (Minecraft 26.60, protocol 2225); its plugin API is 5.51.0. It retains the cottage, market hall, gateway and banked part indices, and uses explicit server-to-voxel collision conversion. Component fixtures cover the updated custom sound and block-entity metadata fields. The library registers no in-game commands; the commands below belong to this separate example plugin.
+Showcase 1.6.1 needs Customies 1.12.1 or later (it reads block states with `requireState()`, new in 1.12.1; Showcase 1.6.0 runs on 1.12.0). It runs on Axolotl 5.53.0 (Minecraft 26.70, protocol 2259) and on Axolotl 5.51 and 5.52 (Minecraft 26.60, protocol 2225); its plugin API is 5.51.0. It retains the cottage, market hall, gateway and banked part indices, and uses explicit server-to-voxel collision conversion. Component fixtures cover the updated custom sound and block-entity metadata fields. The library registers no in-game commands; the commands below belong to this separate example plugin.
 When updating, replace both plugin PHARs, restart the server, and reconnect clients.
 **73 blocks + 66 items**, including 64 playable examples and 75 component specimens.
 Every shipped block component (33) and item component (42) has an explicit constructor

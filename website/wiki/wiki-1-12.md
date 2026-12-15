@@ -297,9 +297,12 @@ Code that called `getState('…')->` on a block without that state failed with "
 function on null". The new `requireState()` names the class and the state instead:
 
 ```php
-$half = $block->requireState(SlabPlacement::VERTICAL_HALF)->getValue();
+$half = $block->requireState(PlacementPositionTrait::VERTICAL_HALF)->getCurrentValue();
 // LogicException: my\plugin\MyBlock has no block state 'minecraft:vertical_half'
 ```
+
+Both example plugins use it, so CustomiesShowcase 1.6.1 and CustomiesPreview 1.1.1 need Customies
+1.12.1.
 
 Run the analysis locally from the repository root, with an Axolotl checkout that has its
 Composer dev dependencies:

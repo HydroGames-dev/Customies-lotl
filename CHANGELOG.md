@@ -75,6 +75,9 @@ PHPStan at level 8 (new in CI, see below) found these. `tests/fixes.php` checks 
   `@fontsource-variable/inter` 5.3.2, `acorn` 8.19.2.
 - Preview references move to bedrock-samples 1.27.0.22 (`b471bb1`). Its schemas are the
   same as 1.27.0.20's; only the entity documentation changed.
+- CustomiesShowcase 1.6.1 and CustomiesPreview 1.1.1 read block states with
+  `requireState()`, so they need Customies 1.12.1 or later. Their resource packs are
+  unchanged.
 
 ### Compatibility and verification
 

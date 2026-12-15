@@ -4,7 +4,8 @@ An example plugin and original resource pack for the Bedrock 26.70 (1.26.70) fea
 Customies 1.12.0 supports behind version gates. It was written against the 1.26.70 previews
 and keeps its name; the features are now released. Each specimen uses a 1.26.70 feature on
 1.26.70 hosts and falls back to something 26.60 clients understand on 26.60 hosts.
-**7 blocks and 3 items.** The plugin needs Customies-Axolotl and Axolotl API 5.51.0.
+**7 blocks and 3 items.** The plugin needs Customies-Axolotl and Axolotl API 5.51.0. Version 1.1.1 needs
+Customies 1.12.1 or later for `requireState()`; 1.1.0 runs on Customies 1.12.0.
 
 Customies uses the host's codec and does not negotiate protocols, so the host decides
 which clients connect: Axolotl 5.53.0 and later (protocol 2259) serve 26.70 clients,
