@@ -433,9 +433,12 @@ python3 examples/CustomiesShowcase/tools/build.py [--php PHP] [--output DIR]
 `build.py` (defaults `--php php`, `--output examples/CustomiesShowcase/dist`) runs it and adds
 `CustomiesShowcase.mcpack`, `CustomiesShowcase-install.zip` (plugins, resource pack, README, guide,
 benchmark sample, a `resource_packs.yml` example) and `SHA256SUMS.txt`. It needs no Python packages.
-From 1.12.1 the output is reproducible. `build.php` adds files to the phars sorted by path and sets
-each one's mode to 0644, so the same sources give the same phars on any machine: a phar stores both the
-order and the modes, which follow the filesystem's directory listing and the umask. `build.py` gives zip
+From 1.12.1 the output is reproducible. `build.php` adds files to the phars sorted by path, sets each
+one's mode to 0644 and then writes 0 as each entry's time and signs the phar again (`fixTimestamps()`).
+A phar stores the order, the modes and the times, which follow the filesystem's directory listing, the
+umask and the PHP build: PHP 8.3 writes 0, while PocketMine's PHP 8.4 build in CI wrote different times
+for two builds a second apart. Phar has no method to set an entry's time, so `fixTimestamps()` rewrites
+the manifest. With all three fixed, the same sources give the same phars on any machine. `build.py` gives zip
 entries a fixed date and mode (`ad64ab2`). The zips are byte-identical wherever the same zlib
 compresses them, such as two runs of the release workflow; another zlib version may compress the same
 entries differently, so compare the extracted files instead. Before, the phars matched between builds
@@ -449,11 +452,15 @@ python3 examples/CustomiesShowcase/tests/reproducible.py [--php PHP]
 ```
 
 Builds the four files twice: from the checkout, and from a temporary copy of every source the build
-reads, written in shuffled order, with mode 0664 and random file times. It fails when the two
-`SHA256SUMS.txt` differ. With the `build.php` that sorted files but kept their modes it fails, and with
-the current one it prints `PASS: reproducible Showcase build: 581 source files …`. CI runs it in the
+reads, written in shuffled order, with mode 0664 and random file times. The second build starts 1.1
+seconds after the first. It fails when the two `SHA256SUMS.txt` differ, and then lists, for each phar,
+the entries whose size, time, CRC32 or flags differ, such as
+`plugin.yml: (size, time, CRC32, flags) (304, 0, 1459029067, 420) and (304, 0, 1459029067, 436)` for
+modes 0644 and 0664. With the `build.php` that sorted files but kept their modes it fails, and with the
+current one it prints `PASS: reproducible Showcase build: 581 source files …`. CI runs it in the
 PHPStan job, and the compatibility workflow now also runs when `examples/CustomiesShowcase/tools/`
-changes.
+changes. Its first CI run found the entry times: PHP 8.4 gave the library phar's entries the time they
+were added.
 
 ### tools/benchmark.php
 

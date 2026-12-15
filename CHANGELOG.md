@@ -70,14 +70,15 @@ PHPStan at level 8 (new in CI, see below) and a review before the release found 
 ### Changed
 
 - The Showcase build is reproducible. `build.php` adds files to the phars sorted by path and
-  with mode 0644, so the same sources give the same phars on any machine, whatever the
-  filesystem's listing order or the umask. `build.py` stores zip entries with a fixed date
+  with mode 0644, and writes 0 as every entry's time, so the same sources give the same phars
+  on any machine, whatever the filesystem's listing order, the umask or the PHP build (some
+  store the time each file was added). `build.py` stores zip entries with a fixed date
   and mode; the zips are byte-identical where the same zlib compresses them, such as two
   runs of the release workflow. Before, the phars followed the listing order: the 1.12.0
   release phars, built on GitHub's runner, hold the same files with the same contents as a
   local build of `1d63db4`, in another order. `examples/CustomiesShowcase/tests/reproducible.py`
-  builds a shuffled copy of the sources with other modes and times and compares the
-  checksums; CI runs it.
+  builds a shuffled copy of the sources with other modes and times, a second later, and
+  compares the checksums; CI runs it with PocketMine's PHP 8.4.
 - `tools/fetch-data` uses gophertunnel v1.64.1, which moves NetherNet to Pion WebRTC v5. It
   writes 0 for the per-session StartGame values (`EntityUniqueID`, `Time`,
   `DayCycleLockTime`) and the nil UUID for recipe UUIDs, so two fetches of the same server
