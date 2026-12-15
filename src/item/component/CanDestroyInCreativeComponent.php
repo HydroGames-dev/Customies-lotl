@@ -25,7 +25,7 @@ final class CanDestroyInCreativeComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['can_destroy_in_creative' => $this->canDestroyInCreative];
 	}
 }

@@ -25,7 +25,7 @@ final class ShouldDespawnComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['should_despawn' => $this->shouldDespawn];
 	}
 }

@@ -99,6 +99,7 @@ final class MultiBlockTrait implements BlockTrait {
 			"south" => new Vector3(0, 0, $part),
 			"west" => new Vector3(-$part, 0, 0),
 			"east" => new Vector3($part, 0, 0),
+			default => throw new InvalidArgumentException("Invalid multi-block direction '" . ($cardinalDirection ?? $this->direction) . "'."),
 		};
 	}
 

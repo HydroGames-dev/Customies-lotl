@@ -91,7 +91,7 @@ final class CustomiesItemFactory {
 	/**
 	 * Returns all registered item table entries.
 	 * 
-	 * @return ItemTypeEntry[]
+	 * @return list<ItemTypeEntry>
 	 */
 	public function getItemTableEntries(): array {
 		return array_values($this->itemTableEntries);
@@ -167,11 +167,11 @@ final class CustomiesItemFactory {
 		// Initialize item_properties with defaults
 		$propertiesTag = CompoundTag::create();
 		foreach(self::PROPERTY_DEFAULTS as $name => $default){
-			$propertiesTag->setTag($name, NBT::getTagType($default));
+			$propertiesTag->setTag($name, NBT::tag($default, "item property '$name'"));
 		}
 		// Set creative info
-		$propertiesTag->setTag('creative_category', NBT::getTagType((int) $creativeInfo->getNumericCategory()));
-		$propertiesTag->setTag('creative_group', NBT::getTagType((string) $creativeInfo->getGroup()));
+		$propertiesTag->setInt('creative_category', $creativeInfo->getNumericCategory());
+		$propertiesTag->setString('creative_group', $creativeInfo->getGroup());
 		$propertiesTag->setByte("hidden_in_commands", 2);
 		$tags = [];
 		$componentsTag = CompoundTag::create();
@@ -197,10 +197,10 @@ final class CustomiesItemFactory {
 				if($mapping !== null){
 					foreach($mapping as $prop => $propValue){
 						if($prop === "use_duration"){
-							$propertiesTag->setTag("use_duration", NBT::getTagType((int) round($propValue * 20)));
+							$propertiesTag->setInt("use_duration", (int) round($propValue * 20));
 							continue;
 						}
-						$propertiesTag->setTag($prop, NBT::getTagType($propValue));
+						$propertiesTag->setTag($prop, NBT::tag($propValue, "item property '$prop' of component '$name'"));
 					}
 				}
 				// All components go to components tag

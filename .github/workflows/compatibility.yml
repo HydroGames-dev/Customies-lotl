@@ -2,15 +2,39 @@ name: Axolotl protocol compatibility
 
 on:
   push:
-    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', 'phpstan.neon.dist', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   pull_request:
-    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
+    paths: ['src/**', 'tests/**', 'tools/**', '!tools/fetch-data/mc-versions/**', 'plugin.yml', 'phpstan.neon.dist', '.github/workflows/compatibility.yml', 'examples/CustomiesShowcase/src/**', 'examples/CustomiesShowcase/tests/**', 'examples/CustomiesShowcase/resource_pack/**', 'examples/CustomiesPreview/**', 'website/authoring*', 'website/migration*', 'website/check-*.php', 'website/package*.json']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  static-analysis:
+    # PHPStan level 8 over the library and the example plugins (phpstan.neon.dist), against the release target.
+    runs-on: ubuntu-22.04
+    name: PHPStan / Axolotl 5.53.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: axolotl-pm/PocketMine-MP
+          ref: 6f76778a7bed75ca75046d2f0c185bef1ed59ae9
+          path: .compat/host
+      - uses: axolotl-pm/setup-php-action@1.0.0
+        with:
+          php-version: '8.4'
+          install-path: './bin'
+          pm-version-major: 5
+      - name: Install host dependencies, PHPStan included
+        working-directory: .compat/host
+        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: PHPStan
+        env:
+          AXOLOTL_ROOT: ${{ github.workspace }}/.compat/host
+        run: .compat/host/vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=2G
+
   regression:
     runs-on: ubuntu-22.04
     strategy:
@@ -42,8 +66,8 @@ jobs:
     name: ${{ matrix.name }} / PHP 8.4
     continue-on-error: ${{ matrix.experimental == true }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: axolotl-pm/PocketMine-MP
           ref: ${{ matrix.host }}
@@ -79,6 +103,8 @@ jobs:
         run: php tests/versions.php .compat/host
       - name: Hashed block network IDs (skipped on hosts before 5.52.0)
         run: php tests/hashed-ids.php .compat/host
+      - name: Bugs found by static analysis stay fixed
+        run: php tests/fixes.php .compat/host
       - name: Showcase and documentation PHP integration
         run: php examples/CustomiesShowcase/tests/guide.php .compat/host
       - name: CustomiesPreview gates and 26.60 fallbacks

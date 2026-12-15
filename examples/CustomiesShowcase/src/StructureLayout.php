@@ -17,7 +17,7 @@ final class StructureLayout {
 	}
 	public static function setPart(ShowcaseBlock $block, int $part): void {
 		$bank = $block->getState(self::BANK);
-		$block->getState(self::PART)->setCurrentValue($bank === null ? $part : $part % 16);
+		$block->requireState(self::PART)->setCurrentValue($bank === null ? $part : $part % 16);
 		$bank?->setCurrentValue(intdiv($part,16));
 	}
 	public static function validate(array $definition): void {
@@ -42,7 +42,7 @@ final class StructureLayout {
 	}
 	public static function place(ShowcaseBlock $block, array $d, BlockTransaction $tx, Block $replace, ?Player $player): bool {
 		self::setPart($block,0);
-		$direction = $block->getState('minecraft:cardinal_direction')->getCurrentValue();
+		$direction = $block->requireState('minecraft:cardinal_direction')->getCurrentValue();
 		$origin = $replace->getPosition();
 		// Check every cell before adding any structure parts to the transaction.
 		foreach($d['layout'] as $i=>$_){
@@ -61,7 +61,7 @@ final class StructureLayout {
 	}
 	/** Only matching cells belong to this structure; unrelated blocks are never removed. */
 	public static function affected(ShowcaseBlock $block, array $d): array {
-		$direction = $block->getState('minecraft:cardinal_direction')->getCurrentValue();
+		$direction = $block->requireState('minecraft:cardinal_direction')->getCurrentValue();
 		$origin = $block->getPosition()->subtractVector(self::offset($d,self::part($block),$direction));
 		$result = [];
 		foreach($d['layout'] as $i=>$_){

@@ -25,7 +25,7 @@ final class AllowOffHandComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['allow_off_hand' => $this->offHand];
 	}
 }

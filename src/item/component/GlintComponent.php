@@ -25,7 +25,7 @@ final class GlintComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['foil' => $this->glint];
 	}
 }

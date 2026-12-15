@@ -55,7 +55,7 @@ trait BlockTraitsTrait {
 				if(!$this->hasComponent("minecraft:movable")){
 					$this->addComponent(new \customiesdevs\customies\block\component\MovableComponent());
 				}
-				$movement = $this->getComponent("minecraft:movable")->getValue()["movement_type"] ?? null;
+				$movement = $this->getComponent("minecraft:movable")?->getValue()["movement_type"] ?? null;
 				if(!in_array($movement, ["immovable", "popped"], true)){ throw new InvalidArgumentException("Multi-block movement must be immovable or popped"); }
 			}
 			foreach($this->getPermutations() as $permutation){

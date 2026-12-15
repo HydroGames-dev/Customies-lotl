@@ -71,6 +71,7 @@ enum EffectType: int {
 			self::VILLAGE_HERO      => "effect.villageHero",
 			self::DARKNESS          => KnownTranslationKeys::EFFECT_DARKNESS,
 			self::WATER_BREATHING   => KnownTranslationKeys::POTION_WATERBREATHING,
+			self::INVISIBILITY      => KnownTranslationKeys::POTION_INVISIBILITY,
 		};
 	}
 

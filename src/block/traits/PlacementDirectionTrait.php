@@ -220,8 +220,8 @@ final class PlacementDirectionTrait implements BlockTrait {
 		$index = $directions[$facing] ?? 0;
 		$offset = match(($this->yRotationOffset % 360 + 360) % 360){
 			90 => 1,
-			180, -180 => 2,
-			270, -90 => 3,
+			180 => 2,
+			270 => 3,
 			default => 0,
 		};
 		return [
@@ -230,18 +230,6 @@ final class PlacementDirectionTrait implements BlockTrait {
 			"north",
 			"east",
 		][($index - $offset) & 3];
-	}
-
-	private function facingName(int $facing): string {
-		return match($facing){
-			Facing::DOWN => "down",
-			Facing::UP => "up",
-			Facing::SOUTH => "south",
-			Facing::NORTH => "north",
-			Facing::WEST => "west",
-			Facing::EAST => "east",
-			default => "south",
-		};
 	}
 
 	private function getSixteenWayRotation(float $yaw): int {
@@ -259,8 +247,8 @@ final class PlacementDirectionTrait implements BlockTrait {
 		$rotation = (int) round($yaw / 22.5);
 		$rotation -= match(($this->yRotationOffset % 360 + 360) % 360){
 			90 => 4,
-			180, -180 => 8,
-			270, -90 => 12,
+			180 => 8,
+			270 => 12,
 			default => 0,
 		};
 		return $rotation & 15;

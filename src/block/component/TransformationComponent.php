@@ -56,7 +56,7 @@ final class TransformationComponent implements BlockComponent {
 			0 => 0, // North
 			90 => 1, // West
 			180 => 2, // South
-			270, -90 => 3, // East
+			270 => 3, // East
 			default => 0, // North By Default
 		};
 	}

@@ -13,7 +13,7 @@ class BlockState {
 
 	/**
 	 * @param string $name The state property name (e.g., "customies:rotation")
-	 * @param array $values Array of possible values (bool[], int[], or string[])
+	 * @param list<bool>|list<int>|list<string> $values Possible values, all of one type
 	 */
 	public function __construct(
 		protected readonly string $name,
@@ -41,7 +41,7 @@ class BlockState {
 
 	/**
 	 * Returns the possible values array.
-	 * @return array
+	 * @return list<bool>|list<int>|list<string>
 	 */
 	public function getValues(): array {
 		return $this->values;

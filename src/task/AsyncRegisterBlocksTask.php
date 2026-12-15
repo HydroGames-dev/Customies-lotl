@@ -13,16 +13,19 @@ use Closure;
 
 final class AsyncRegisterBlocksTask extends AsyncTask {
 
+	/** @phpstan-var ThreadSafeArray<string, Closure(): Block> */
 	private ThreadSafeArray $blockFuncs;
+	/** @phpstan-var ThreadSafeArray<string, Closure(Block): BlockStateWriter> */
 	private ThreadSafeArray $serializer;
+	/** @phpstan-var ThreadSafeArray<string, Closure(BlockStateReader): Block> */
 	private ThreadSafeArray $deserializer;
 
 	/**
 	 * @param Closure[] $blockFuncs Array of callbacks used for block registration
 	 * @phpstan-param array<string, array{
-	 *     (Closure(int): Block),
-	 *     (Closure(BlockStateWriter): Block),
-	 *     (Closure(Block): BlockStateReader)
+	 *     (Closure(): Block),
+	 *     (Closure(Block): BlockStateWriter),
+	 *     (Closure(BlockStateReader): Block)
 	 * }> $blockFuncs Associative array where the key is the block identifier and the value is a triple of:
 	 * - block creation function
 	 * - serializer function

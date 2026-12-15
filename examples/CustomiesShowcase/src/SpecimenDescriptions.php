@@ -169,6 +169,7 @@ final class SpecimenDescriptions {
 		return self::describe($specimen, self::ITEMS, self::ITEM_COMPONENTS, 'Item');
 	}
 	/** @param array<string, list<string>> $playable @param array<string, list<string>> $laboratory @return list<string> */
+	/** @return list<string> */
 	private static function describe(string $specimen, array $playable, array $laboratory, string $kind): array {
 		$isLab = str_starts_with($specimen, 'lab_');
 		$key = $isLab ? substr($specimen,4) : $specimen;

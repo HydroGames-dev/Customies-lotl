@@ -25,7 +25,7 @@ final class LiquidClippedComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['liquid_clipped' => $this->liquidClipped];
 	}
 }

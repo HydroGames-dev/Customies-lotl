@@ -11,7 +11,7 @@ final class UseModifiersComponent implements ItemComponent {
 	private float $movementModifier;
 	private bool $emitVibrations;
 	private ?string $startSound;
-	private ?string $startUsing;
+	private string $startUsing;
 
 	/**
 	 * Determines how an item behaves while being used.
@@ -55,7 +55,7 @@ final class UseModifiersComponent implements ItemComponent {
 		return $value;
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['use_duration' => (float) $this->useDuration];
 	}
 }

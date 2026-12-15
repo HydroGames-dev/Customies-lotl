@@ -29,7 +29,7 @@ final class PreviewContent {
 		return $paths;
 	}
 
-	/** @return class-string the fully qualified name of a converted class */
+	/** @return string the fully qualified name of a converted class, loaded from the converted directory */
 	public static function convertedClass(string $class): string {
 		return 'content' . strtolower($class) . '\\' . $class;
 	}

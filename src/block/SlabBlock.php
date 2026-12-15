@@ -22,12 +22,12 @@ class SlabBlock extends TraitBlock {
 	public function isSolid(): bool { return SlabPlacement::isDouble($this); }
 	public function isTransparent(): bool { return !SlabPlacement::isDouble($this); }
 	public function getSupportType(int $facing): SupportType {
-		$top = $this->getState('minecraft:vertical_half')->getCurrentValue() === 'top';
+		$top = SlabPlacement::isTop($this);
 		return SlabPlacement::isDouble($this) || ($top && $facing === Facing::UP) || (!$top && $facing === Facing::DOWN) ? SupportType::FULL : SupportType::NONE;
 	}
 	protected function recalculateCollisionBoxes(): array {
 		if(SlabPlacement::isDouble($this)){ return [AxisAlignedBB::one()]; }
-		return $this->getState('minecraft:vertical_half')->getCurrentValue() === 'top'
+		return SlabPlacement::isTop($this)
 			? [new AxisAlignedBB(0,.5,0,1,1,1)] : [new AxisAlignedBB(0,0,0,1,.5,1)];
 	}
 	public function getDropsForCompatibleTool(Item $item): array { return [$this->asItem()->setCount(SlabPlacement::isDouble($this) ? 2 : 1)]; }

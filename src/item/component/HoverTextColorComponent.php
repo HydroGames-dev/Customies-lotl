@@ -61,7 +61,7 @@ final class HoverTextColorComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['hover_text_color' => $this->convertToColorCode($this->hoverTextColor)];
 	}
 

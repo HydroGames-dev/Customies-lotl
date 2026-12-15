@@ -174,7 +174,7 @@ final class CreativeInventoryInfo {
 		foreach(CreativeInventory::getInstance()->getAllEntries() as $entry){
 			$group = $entry->getGroup();
 			if($group !== null){
-				$groups[$group->getName()->getText()] = $group;
+				$groups[self::groupKey($group)] ??= $group;
 			}
 		}
 		self::$groups = $groups;
@@ -196,7 +196,16 @@ final class CreativeInventoryInfo {
 	 */
 	public static function set(CreativeGroup $group): void {
 		self::load();
-		self::$groups[$group->getName()->getText()] = $group;
+		self::$groups[self::groupKey($group)] = $group;
+	}
+
+	/**
+	 * The name a group is looked up by: the translation key of a Translatable name, or the plain string name that
+	 * plugins may give a group.
+	 */
+	private static function groupKey(CreativeGroup $group): string {
+		$name = $group->getName();
+		return $name instanceof Translatable ? $name->getText() : $name;
 	}
 
 	/**
@@ -205,7 +214,7 @@ final class CreativeInventoryInfo {
 	 */
 	public static function all(): array {
 		self::load();
-		return self::$groups;
+		return self::$groups ?? [];
 	}
 
 	/**
@@ -229,10 +238,16 @@ final class CreativeInventoryInfo {
 		}
 		$group = null;
 		if($creativeInfo->getGroup() !== CreativeInventoryInfo::NONE){
-			$group = CreativeInventoryInfo::get($creativeInfo->getGroup()) ?? new CreativeGroup(
-				new Translatable($creativeInfo->getGroup()),
-				$type instanceof Block ? $type->asItem() : $type
-			);
+			$group = CreativeInventoryInfo::get($creativeInfo->getGroup());
+			if($group === null){
+				// The client groups creative items by group object, so every item that names this group must share
+				// the one created for the first of them.
+				$group = new CreativeGroup(
+					new Translatable($creativeInfo->getGroup()),
+					$type instanceof Block ? $type->asItem() : $type
+				);
+				CreativeInventoryInfo::set($group);
+			}
 		}
 		$category = match($creativeInfo->getCategory()){
 			CreativeInventoryInfo::CATEGORY_CONSTRUCTION => CreativeCategory::CONSTRUCTION,

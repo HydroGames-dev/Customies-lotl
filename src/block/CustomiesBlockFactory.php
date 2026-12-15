@@ -27,6 +27,7 @@ use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\Server;
+use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\world\format\io\GlobalBlockStateHandlers;
 use RuntimeException;
@@ -38,10 +39,10 @@ final class CustomiesBlockFactory {
 
 	/**
 	 * @var Closure[]
-	 * @phpstan-var array<string, array{(Closure(): Block), (Closure(BlockStateWriter): Block), (Closure(Block): BlockStateReader)}>
+	 * @phpstan-var array<string, array{(Closure(): Block), (Closure(Block): BlockStateWriter), (Closure(BlockStateReader): Block)}>
 	 */
 	private array $blockFuncs = [];
-	/** @var BlockPaletteEntry[] */
+	/** @var list<BlockPaletteEntry> */
 	private array $blockPaletteEntries = [];
 	/** @var array<string, Block> Map of block identifiers to block instances */
 	private array $customBlocks = [];
@@ -77,7 +78,7 @@ final class CustomiesBlockFactory {
 
 	/**
 	 * Returns all the block palette entries that need to be sent to the client.
-	 * @return BlockPaletteEntry[]
+	 * @return list<BlockPaletteEntry>
 	 */
 	public function getBlockPaletteEntries(): array {
 		return $this->blockPaletteEntries;
@@ -158,10 +159,10 @@ final class CustomiesBlockFactory {
 			foreach($block->getStates() as $state){
 				$blockNames[] = $state->getName();
 				$blockValues[] = $state->getValues();
-				$blockProperties[] = NBT::getTagType($state->getValue());
+				$blockProperties[] = NBT::tag($state->getValue(), "block state '{$state->getName()}' of $identifier");
 			}
 			$nbtTag->setTag("permutations", new ListTag(array_map(
-				static fn(BlockPermutation $p) => NBT::getTagType($p->toArray()),
+				static fn(BlockPermutation $p) => NBT::tag($p->toArray(), "a permutation of $identifier"),
 				$block->getPermutations()
 			)));
 			$nbtTag->setTag("properties", new ListTag(array_reverse($blockProperties)));
@@ -171,7 +172,7 @@ final class CustomiesBlockFactory {
 				// We need to insert states for every possible permutation to allow for all blocks to be used and to
 				// keep in sync with the client's block palette.
 				foreach($stateValues as $i => $value){
-					$stateTag->setTag($blockNames[$i], NBT::getTagType($value));
+					$stateTag->setTag($blockNames[$i], NBT::tag($value, "block state '{$blockNames[$i]}' of $identifier"));
 				}
 				$paletteStates[] = [
 					CompoundTag::create()
@@ -180,8 +181,8 @@ final class CustomiesBlockFactory {
 					$meta
 				];
 			}
-			$serializer ??= static function (BlockPermutations $b) use ($identifier): BlockStateWriter {
-				assert($b instanceof BlockPermutations);
+			$serializer ??= static function (Block $b) use ($identifier): BlockStateWriter {
+				if(!$b instanceof BlockPermutations){ throw new AssumptionFailedError("$identifier is serialized from a block without permutations"); }
 				$writer = BlockStateWriter::create($identifier);
 				$b->serializeState($writer);
 				return $writer;

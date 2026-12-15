@@ -82,7 +82,7 @@ final class EnchantableComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['enchantable_slot' => (string) $this->slot, 'enchantable_value' => (int) $this->value];
 	}
 

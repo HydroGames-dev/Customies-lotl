@@ -23,7 +23,7 @@ final class DurabilitySensorComponent implements ItemComponent {
 	 *     durability: int,
 	 *     particle_type?: ParticleType|null,
 	 *     sound_event?: SoundEvent|string|null
-	 * }> $durabilityThresholds
+	 * }> $durabilityThresholds The thresholds; a single threshold array is accepted too
 	 */
 	public function __construct(array $durabilityThresholds = []) {
 		if(isset($durabilityThresholds['durability'])){

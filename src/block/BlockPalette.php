@@ -148,6 +148,7 @@ final class BlockPalette {
 		$stateId = 0;
 		$stateDataToStateIdLookup = [];
 		foreach($names as $name){
+			$byProperties = [];
 			foreach($states[$name] as $state){
 				$id = $hashed ? self::hashNetworkId($state) : $stateId++;
 				if(isset($sortedStates[$id])){
@@ -155,12 +156,10 @@ final class BlockPalette {
 					throw new RuntimeException('Block state ' . self::describeState($state) . " has the same network ID hash ($id) as " . self::describeState($existing) . '. Rename the block or one of its states.');
 				}
 				$sortedStates[$id] = $state;
-				if(count($states[$name]) === 1){
-					$stateDataToStateIdLookup[$name] = $id;
-				}else{
-					$stateDataToStateIdLookup[$name][$state->getRawStateProperties()] = $id;
-				}
+				$byProperties[$state->getRawStateProperties()] = $id;
 			}
+			// Like the host: a block with one state maps its name straight to the ID.
+			$stateDataToStateIdLookup[$name] = count($states[$name]) === 1 ? $id : $byProperties;
 		}
 		$fallbackStateId = $stateDataToStateIdLookup[BlockTypeNames::INFO_UPDATE] ??
 			throw new AssumptionFailedError(BlockTypeNames::INFO_UPDATE . " should always exist");

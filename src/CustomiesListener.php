@@ -19,7 +19,7 @@ use function count;
 
 final class CustomiesListener implements Listener {
 
-	/** @var BlockPaletteEntry[] */
+	/** @var list<BlockPaletteEntry> */
 	private array $cachedBlockPalette = [];
 	private int $cachedPaletteSize = -1;
 	/** @var list<BlockPaletteEntry> */

@@ -36,6 +36,9 @@ final class UseAnimationComponent implements ItemComponent {
 	 * @param string $animation Specifies which animation to play when the the item is used.
 	 */
 	public function __construct(string $animation = self::ANIMATION_NONE) {
+		if(!isset(self::STRING_TO_INT[$animation])){
+			throw new \InvalidArgumentException("Unknown use animation '$animation'; expected one of " . implode(', ', array_keys(self::STRING_TO_INT)));
+		}
 		$this->animation = $animation;
 	}
 
@@ -49,7 +52,7 @@ final class UseAnimationComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
-		return ['use_animation' => (int) self::STRING_TO_INT[$this->animation] ?? 0];
+	public function getPropertyMapping(): array {
+		return ['use_animation' => self::STRING_TO_INT[$this->animation]];
 	}
 }

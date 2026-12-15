@@ -34,6 +34,7 @@ class TraitBlock extends Block implements BlockTraits, BlockPermutations, \custo
 		foreach($this->getStates() as $state){
 			$values = $state->getValues();
 			$index = array_search($state->getCurrentValue(), $values, true);
+			if($index === false){ throw new \LogicException("Block state '{$state->getName()}' holds a value outside its value list"); }
 			if(count($values) > 1){ $w->boundedIntAuto(0, count($values) - 1, $index); }
 			$state->setCurrentValue($values[$index]);
 		}
@@ -50,7 +51,7 @@ class TraitBlock extends Block implements BlockTraits, BlockPermutations, \custo
 		$trait = $this->getTrait("minecraft:multi_block");
 		if(!$trait instanceof \customiesdevs\customies\block\traits\MultiBlockTrait){ return parent::getAffectedBlocks(); }
 		$direction = $this->getState("minecraft:cardinal_direction")?->getCurrentValue();
-		$part = $this->getState($trait::PART)->getCurrentValue();
+		$part = $this->requireState($trait::PART)->getCurrentValue();
 		$origin = $this->getPosition()->subtractVector($trait->getOffsetForPart($part, $direction));
 		$blocks = [];
 		for($i = 0; $i < $trait->getParts(); ++$i){

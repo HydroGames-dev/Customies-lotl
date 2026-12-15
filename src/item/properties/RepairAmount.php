@@ -44,7 +44,7 @@ final class RepairAmount {
 			return $this->numeric;
 		}
 		return [
-			"expression" => $this->expression,
+			"expression" => $this->expression ?? throw new \LogicException("A repair amount needs a number or a Molang expression"),
 			"version" => new ShortTag(13)
 		];
 	}

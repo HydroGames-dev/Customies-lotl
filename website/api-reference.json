@@ -1369,7 +1369,7 @@
                         "z": -8
                     },
                     "default_constant": null,
-                    "description": "MMinimal position of the bounds of the selection box. \"origin\" is specified as [x, y, z] and must be in the range (-8, 0, -8) to (8, 16, 8), inclusive."
+                    "description": "Minimal position of the bounds of the selection box. \"origin\" is specified as [x, y, z] and must be in the range (-8, 0, -8) to (8, 16, 8), inclusive."
                 },
                 {
                     "name": "size",
@@ -1400,8 +1400,8 @@
                 ]
             },
             "source": "src/block/component/SelectionBoxComponent.php",
-            "source_sha256": "e0816dfdde552edf284be72028c2da01b18c938dd219439499e75109eedef660",
-            "constructor": "\tpublic function __construct(bool $useSelectionBox = true, ?Vector3 $origin = new Vector3(-8.0, 0.0, -8.0), ?Vector3 $size = new Vector3(16.0, 16.0, 16.0)) {\n\t\t$this->useSelectionBox = $useSelectionBox;\n\t\t$this->origin = $origin;\n\t\t$this->size = $size;\n\t}\n"
+            "source_sha256": "8ff7e068325f26202e56eb2293a5c42a53468f79c2462507849bd9f61a6ac6e9",
+            "constructor": "\tpublic function __construct(bool $useSelectionBox = true, ?Vector3 $origin = new Vector3(-8.0, 0.0, -8.0), ?Vector3 $size = new Vector3(16.0, 16.0, 16.0)) {\n\t\t$this->useSelectionBox = $useSelectionBox;\n\t\t$this->origin = $origin ?? new Vector3(-8.0, 0.0, -8.0);\n\t\t$this->size = $size ?? new Vector3(16.0, 16.0, 16.0);\n\t}\n"
         },
         "sound": {
             "class": "customiesdevs\\customies\\block\\component\\SoundComponent",
@@ -1536,7 +1536,7 @@
                 "hasJsonVersionBeforeValidation": false
             },
             "source": "src/block/component/TransformationComponent.php",
-            "source_sha256": "3f70aeba83a25c188946cc0244d3cae204e3d2e744bff4efeaa38601f8e6c370",
+            "source_sha256": "1de57e3801fde26a4af1ec425c567b61637cdf991f233e22d6b056b491cd1e86",
             "constructor": "\tpublic function __construct(\n\t\tprivate readonly Vector3 $rotation = new Vector3(0.0, 0.0, 0.0),\n\t\tprivate readonly Vector3 $rotationPivot = new Vector3(0.0, 0.0, 0.0),\n\t\tprivate readonly Vector3 $scale = new Vector3(1.0, 1.0, 1.0),\n\t\tprivate readonly Vector3 $scalePivot = new Vector3(0.0, 0.0, 0.0),\n\t\tprivate readonly Vector3 $translation = new Vector3(0.0, 0.0, 0.0)\n\t) {}\n"
         }
     },
@@ -1560,7 +1560,7 @@
                 "value": true
             },
             "source": "src/item/component/AllowOffHandComponent.php",
-            "source_sha256": "b2faaae039b92af0f0d4369949db6946fe7156449e5d8fb4a837a76169d581ff",
+            "source_sha256": "71b13f8ec9371756d59bf20b047d5401fab1a1aa170e009c23b78e071172676d",
             "constructor": "\tpublic function __construct(bool $offHand = true) {\n\t\t$this->offHand = $offHand;\n\t}\n"
         },
         "bundle_interaction": {
@@ -1604,7 +1604,7 @@
                 "value": false
             },
             "source": "src/item/component/CanDestroyInCreativeComponent.php",
-            "source_sha256": "46da76201448488df4e98b113059b24b2139cde55ac7a5964fb4268e7c4b0ffb",
+            "source_sha256": "68bfa79d2714544421ee3663c5615f3e4aa4f0be92ffca029ef7fb8ad0ca9910",
             "constructor": "\tpublic function __construct(bool $canDestroyInCreative = true) {\n\t\t$this->canDestroyInCreative = $canDestroyInCreative;\n\t}\n"
         },
         "compostable": {
@@ -1735,7 +1735,7 @@
                 "value": 6
             },
             "source": "src/item/component/DamageComponent.php",
-            "source_sha256": "77cc2ca13cc58fcaed08c941eb98a58d882687d379bb322908e30cc98e36ae6c",
+            "source_sha256": "b775470e4d3e39ceeb8205c95e0dda74adf048eccd9d18ce7f5d362da8aeb104",
             "constructor": "\tpublic function __construct(int $damage = 0) {\n\t\tif($damage < 0){\n\t\t\tthrow new \\InvalidArgumentException(\"Damage value must be a positive number, $damage given\");\n\t\t}\n\t\tif($damage > 32767){\n\t\t\tthrow new \\InvalidArgumentException(\"Damage value cannot exceed 32767, $damage given\");\n\t\t}\n\t\t$this->damage = $damage;\n\t}\n"
         },
         "digger": {
@@ -1960,7 +1960,7 @@
                 ]
             },
             "source": "src/item/component/DurabilitySensorComponent.php",
-            "source_sha256": "055718bc63fcc7c09b79b3ca2113b0c2c13fb4e50217b37b079b2b7da0f922a6",
+            "source_sha256": "069a7b1f6b7707dbe532b952f389ad074abbc6ff05ca1c13c2b2888af72de03c",
             "constructor": "\tpublic function __construct(array $durabilityThresholds = []) {\n\t\tif(isset($durabilityThresholds['durability'])){\n\t\t\t$durabilityThresholds = [$durabilityThresholds];\n\t\t}\n\t\tforeach($durabilityThresholds as $threshold){\n\t\t\tif(!is_array($threshold) || !isset($threshold['durability']) || !is_int($threshold['durability'])){\n\t\t\t\tthrow new \\InvalidArgumentException('Durability threshold must contain an integer durability');\n\t\t\t}\n\t\t\t$this->addDurabilityThreshold(\n\t\t\t\t$threshold['durability'],\n\t\t\t\t$threshold['particle_type'] ?? null,\n\t\t\t\t$threshold['sound_event'] ?? null\n\t\t\t);\n\t\t}\n\t}\n"
         },
         "dyeable": {
@@ -1986,7 +1986,7 @@
                 ]
             },
             "source": "src/item/component/DyeableComponent.php",
-            "source_sha256": "7daaaefd663a966c155a8803905f00f3093e5f9db3fa028a5bc169c59276c993",
+            "source_sha256": "a958d7f261acf07cfd433498a6f5d72ae64e38efbea11c48b5ab9074f5df9692",
             "constructor": "\tpublic function __construct(string $hex = '#ffffff') {\n\t\t$this->rgb = self::hexToRgb($hex);\n\t}\n"
         },
         "enchantable": {
@@ -2061,7 +2061,7 @@
                 "value": 12
             },
             "source": "src/item/component/EnchantableComponent.php",
-            "source_sha256": "d4a483aae4a1bbb544c38d4c869b785bb7c6783d7b84a1f0d75be05e289aafd0",
+            "source_sha256": "d372d2e840a12718bd431a0234078b0c38002111865fdc05a0994bc2c6162f77",
             "constructor": "\tpublic function __construct(string $slot = self::SLOT_NONE, int $value = 0) {\n\t\tself::validate($value);\n\t\t$this->slot = $slot;\n\t\t$this->value = $value;\n\t}\n"
         },
         "fire_resistant": {
@@ -2282,7 +2282,7 @@
                 "value": true
             },
             "source": "src/item/component/GlintComponent.php",
-            "source_sha256": "14cf4b4fb2d050b2f2ef08aa7e50db11b9ebf4295e98bac4a1fca88abc6d0cfd",
+            "source_sha256": "972bf76563bd7452eff55bb6b64117e67c5585fd1be52a959b39ed444cd6019d",
             "constructor": "\tpublic function __construct(bool $glint = true) {\n\t\t$this->glint = $glint;\n\t}\n"
         },
         "hand_equipped": {
@@ -2304,7 +2304,7 @@
                 "value": true
             },
             "source": "src/item/component/HandEquippedComponent.php",
-            "source_sha256": "6f37d706cd5fe70ed6a8201f57e34fc783003c544b1f04a592b652e0195eb3bf",
+            "source_sha256": "07ce9b0fac1ef270ccc2373c5f2eac886feaede4d06adfa78e1d31cd52810ff7",
             "constructor": "\tpublic function __construct(bool $handEquipped = true) {\n\t\t$this->handEquipped = $handEquipped;\n\t}\n"
         },
         "hover_text_color": {
@@ -2358,7 +2358,7 @@
                 "value": "aqua"
             },
             "source": "src/item/component/HoverTextColorComponent.php",
-            "source_sha256": "298272e293d164f70b96267640f0e78f3610366f2006df64481badb58f0862a3",
+            "source_sha256": "2a7cb0c2ca626bf1373bbc929dba9d1e3182cbce404d4e25db48f93f25b2f86a",
             "constructor": "\tpublic function __construct(string $hoverTextColor) {\n\t\t$this->hoverTextColor = $hoverTextColor;\n\t}\n"
         },
         "icon": {
@@ -2615,7 +2615,7 @@
                 "value": true
             },
             "source": "src/item/component/LiquidClippedComponent.php",
-            "source_sha256": "3d7b7bd8907eab899fb5b15bafe4ed6dee7e79a687e5a3c96856346ffc2bd8c3",
+            "source_sha256": "a17da2eaab4eace5ee267c138cb4ee0d0a1a172a8bf76c9dccb904a8c2a5f5a6",
             "constructor": "\tpublic function __construct(bool $liquidClipped = true) {\n\t\t$this->liquidClipped = $liquidClipped;\n\t}\n"
         },
         "max_stack_size": {
@@ -2637,7 +2637,7 @@
                 "value": 16
             },
             "source": "src/item/component/MaxStackSizeComponent.php",
-            "source_sha256": "55ff84b54b2e9db15258e264b87ef84e6af730e77c863ac0f18dde32f326e084",
+            "source_sha256": "a33cbbe6271d7ec181db4251321c12bab478eeca1dcf6688a34f9c548b0fdfa8",
             "constructor": "\tpublic function __construct(int $maxStackSize = 64) {\n\t\tif($maxStackSize < 1 || $maxStackSize > 64){\n\t\t\tthrow new \\InvalidArgumentException(\"Max stack size must be between 1 and 64, $maxStackSize given.\");\n\t\t}\n\t\t$this->maxStackSize = $maxStackSize;\n\t}\n"
         },
         "piercing_weapon": {
@@ -2737,7 +2737,7 @@
                     "required": false,
                     "default": "common",
                     "default_constant": "self::COMMON",
-                    "description": ""
+                    "description": "Sets the base rarity of the item. The rarity of an item automatically increases when enchanted, either to Rare when the base rarity is Common or Uncommon, or Epic when the base rarity is Rare"
                 }
             ],
             "methods": [],
@@ -2751,7 +2751,7 @@
                 "value": "rare"
             },
             "source": "src/item/component/RarityComponent.php",
-            "source_sha256": "7291658edcc92e97c04671f4e655b04fb3b39df5ae02b71d912e909b5695ebb2",
+            "source_sha256": "292f709c04983577de491c3d84d3aecd77ade4e797c60ca85cebb2054bfc2af3",
             "constructor": "\tpublic function __construct(string $rarity = self::COMMON) {\n\t\t$this->rarity = $rarity;\n\t}\n"
         },
         "record": {
@@ -2926,7 +2926,7 @@
                 "value": false
             },
             "source": "src/item/component/ShouldDespawnComponent.php",
-            "source_sha256": "e22faaf8cca4f69bbe2294fa2c032607e9d3bfcd5727130546362a5519aff490",
+            "source_sha256": "a1442b3088c4b0f4966b3fb7ee7a3b71e954b630b1fbcf14ebc9ec160ad4eb5a",
             "constructor": "\tpublic function __construct(bool $shouldDespawn = true) {\n\t\t$this->shouldDespawn = $shouldDespawn;\n\t}\n"
         },
         "stacked_by_data": {
@@ -2948,7 +2948,7 @@
                 "value": true
             },
             "source": "src/item/component/StackedByDataComponent.php",
-            "source_sha256": "b21d6a5c8378272812287ab782353a7b303b55413d35bd129161da0646c208d3",
+            "source_sha256": "d8e116e50d12979540b17951f8dabfb032187ba82cce4e8132ec2b6e08c1f503",
             "constructor": "\tpublic function __construct(bool $stackedByData = true) {\n\t\t$this->stackedByData = $stackedByData;\n\t}\n"
         },
         "storage_item": {
@@ -3226,8 +3226,8 @@
                 "value": "drink"
             },
             "source": "src/item/component/UseAnimationComponent.php",
-            "source_sha256": "7a43b3b6c0b3fea07e843a14f55af3865a88e95923e0fee6d0c0db12e2258fa8",
-            "constructor": "\tpublic function __construct(string $animation = self::ANIMATION_NONE) {\n\t\t$this->animation = $animation;\n\t}\n"
+            "source_sha256": "262ef905fd22dabf3952bf31bae693ed5dcf0e67bbbbfc8541278f05f438aa00",
+            "constructor": "\tpublic function __construct(string $animation = self::ANIMATION_NONE) {\n\t\tif(!isset(self::STRING_TO_INT[$animation])){\n\t\t\tthrow new \\InvalidArgumentException(\"Unknown use animation '$animation'; expected one of \" . implode(', ', array_keys(self::STRING_TO_INT)));\n\t\t}\n\t\t$this->animation = $animation;\n\t}\n"
         },
         "use_modifiers": {
             "class": "customiesdevs\\customies\\item\\component\\UseModifiersComponent",
@@ -3284,7 +3284,7 @@
                 "start_sound": "showcase.chime"
             },
             "source": "src/item/component/UseModifiersComponent.php",
-            "source_sha256": "42b377d6e0c1c1d0cee2a2b683ad8e2075c392527b0564d702f07fedb2724a94",
+            "source_sha256": "41d18b12dc64b97059222a403aa97f773dad8f0b820fbab47786937beab71f37",
             "constructor": "\tpublic function __construct(\n\t\tfloat $movementModifier = 1.0,\n\t\tfloat $useDuration = 0.0,\n\t\tbool $emitVibrations = false,\n\t\tSoundEvent|string|null $startSound = null,\n\t\tstring $startUsing = 'always'\n\t) {\n\t\tif(!in_array($startUsing, ['always', 'if_first'], true)){\n\t\t\tthrow new \\InvalidArgumentException('startUsing must be either \"always\" or \"if_first\", got \"' . $startUsing . '\"');\n\t\t}\n\t\t$this->movementModifier = $movementModifier;\n\t\t$this->useDuration = $useDuration;\n\t\t$this->emitVibrations = $emitVibrations;\n\t\t$this->startSound = $startSound instanceof SoundEvent ? (string) $startSound->value : $startSound;\n\t\t$this->startUsing = $startUsing;\n\t}\n"
         },
         "wearable": {

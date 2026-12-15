@@ -8,7 +8,10 @@ use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 /** Uses the same unsigned FNV-1 ordering as the runtime state dictionary. */
 final class BlockPaletteBuilder {
 
-	/** @param list<string> $names @return list<string> */
+	/**
+	 * @param list<string> $names
+	 * @return list<string>
+	 */
 	public static function sortNames(array $names): array {
 		$hashes = [];
 		foreach($names as $name){ $hashes[$name] = hash('fnv164', $name); }

@@ -1,0 +1,39 @@
+# Static analysis of the library and the example plugins against an Axolotl checkout whose
+# dependencies are installed with Composer (dev dependencies included, for PHPStan itself):
+#
+#   AXOLOTL_ROOT=/path/to/axolotl /path/to/axolotl/vendor/bin/phpstan analyse -c phpstan.neon.dist
+#
+# CI runs it against Axolotl 5.53.0 (.github/workflows/compatibility.yml, job static-analysis).
+parameters:
+	level: 8
+	# PHPDoc types describe what callers should pass; the code still checks plugin input at runtime.
+	treatPhpDocTypesAsCertain: false
+	paths:
+		- src
+		- examples/CustomiesShowcase/src
+		- examples/CustomiesPreview/src
+		- tests/phpstan
+	bootstrapFiles:
+		- %env.AXOLOTL_ROOT%/vendor/autoload.php
+	scanDirectories:
+		- %env.AXOLOTL_ROOT%/src
+	scanFiles:
+		- %env.AXOLOTL_ROOT%/src/PocketMine.php
+	stubFiles:
+		# Generic types for pmmpthread's ThreadSafeArray.
+		- %env.AXOLOTL_ROOT%/tests/phpstan/stubs/pmmpthread.stub
+	ignoreErrors:
+		# Component values are Bedrock JSON trees of any shape.
+		- identifier: missingType.iterableValue
+		# Axolotl 5.51 has no hashed block network IDs; these checks keep the same phar working there.
+		-
+			identifier: function.alreadyNarrowedType
+			message: '#^Call to function method_exists\(\) with .*(useBlockNetworkIdsH|getNetworkIdHash)#'
+			paths:
+				- src/block/BlockPalette.php
+				- src/network/RuntimeCompatibility.php
+		# Plugins may use BlockTraitsTrait in a block class that has no block states.
+		-
+			identifier: function.alreadyNarrowedType
+			message: '#^Call to function method_exists\(\) with \$this#'
+			path: src/block/traits/BlockTraitsTrait.php

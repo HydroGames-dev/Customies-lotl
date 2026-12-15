@@ -36,7 +36,7 @@ final class DamageComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['damage' => (int) $this->damage];
 	}
 }

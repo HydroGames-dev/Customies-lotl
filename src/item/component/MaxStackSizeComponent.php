@@ -30,7 +30,7 @@ final class MaxStackSizeComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['max_stack_size' => (int) $this->maxStackSize];
 	}
 }

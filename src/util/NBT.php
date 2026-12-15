@@ -46,6 +46,15 @@ final class NBT {
 	}
 
 	/**
+	 * Like getTagType(), for values that must convert.
+	 * @param string $context What the value is, for the error message (e.g. "component 'minecraft:food'")
+	 * @throws \InvalidArgumentException if the value has no NBT form
+	 */
+	public static function tag(mixed $value, string $context): Tag {
+		return self::getTagType($value) ?? throw new \InvalidArgumentException("$context has a " . get_debug_type($value) . " value, which has no NBT form");
+	}
+
+	/**
 	 * Creates an NBT Tag from an array.
 	 * - If the array uses sequential numeric keys (0..n), a ListTag is created.
 	 * - Otherwise, a CompoundTag is created with each key mapped to a Tag.

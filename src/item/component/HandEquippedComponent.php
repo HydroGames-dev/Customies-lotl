@@ -25,7 +25,7 @@ final class HandEquippedComponent implements ItemComponent {
 		];
 	}
 
-	public function getPropertyMapping(): ?array {
+	public function getPropertyMapping(): array {
 		return ['hand_equipped' => $this->handEquipped];
 	}
 }

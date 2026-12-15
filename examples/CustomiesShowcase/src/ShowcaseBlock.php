@@ -169,14 +169,14 @@ final class ShowcaseBlock extends TraitBlock {
 	public function deserializeState(\pocketmine\data\bedrock\block\convert\BlockStateReader $in): void {
 		if($this->specimen === 'slab'){ SlabPlacement::readState($this, $in); return; }
 		if($this->specimen !== 'corner_stairs'){ parent::deserializeState($in); return; }
-		$this->getState(PlacementDirectionTrait::CARDINAL_DIRECTION)->setCurrentValue($in->readString(PlacementDirectionTrait::CARDINAL_DIRECTION));
-		$this->getState('minecraft:corner')->setCurrentValue($in->readString('minecraft:corner'));
+		$this->requireState(PlacementDirectionTrait::CARDINAL_DIRECTION)->setCurrentValue($in->readString(PlacementDirectionTrait::CARDINAL_DIRECTION));
+		$this->requireState('minecraft:corner')->setCurrentValue($in->readString('minecraft:corner'));
 		try{ $half = $in->readString(PlacementPositionTrait::VERTICAL_HALF); }
 		catch(\pocketmine\data\bedrock\block\BlockStateDeserializeException $e){
 			if(!str_contains($e->getMessage(),'is missing')){ throw $e; }
 			$half = 'bottom'; // Preserve stairs saved before vertical-half support.
 		}
-		$this->getState(PlacementPositionTrait::VERTICAL_HALF)->setCurrentValue($half);
+		$this->requireState(PlacementPositionTrait::VERTICAL_HALF)->setCurrentValue($half);
 	}
 
 	public function place(\pocketmine\world\BlockTransaction $tx, Item $item, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, ?Player $player = null): bool {
@@ -197,10 +197,10 @@ final class ShowcaseBlock extends TraitBlock {
 	}
 	public function getLightLevel(): int {
 		if(ExpansionBlocks::has($this->specimen)){ return ExpansionBlocks::light($this); }
-		if($this->specimen === 'signal_lamp'){ return $this->getState('showcase:brightness')->getCurrentValue()*5; }
-		if($this->specimen === 'phase_gate'){ return $this->getState('showcase:open')->getCurrentValue() ? 8 : 0; }
-		if(in_array($this->specimen,['lumen_cable','spring_pad'],true)){ return $this->getState('showcase:powered')->getCurrentValue() ? ($this->specimen === 'spring_pad' ? 5 : 15) : 0; }
-		if($this->specimen === 'prism_lamp'){ return $this->getState('showcase:powered')->getCurrentValue() ? 15 : 0; }
+		if($this->specimen === 'signal_lamp'){ return $this->requireState('showcase:brightness')->getCurrentValue()*5; }
+		if($this->specimen === 'phase_gate'){ return $this->requireState('showcase:open')->getCurrentValue() ? 8 : 0; }
+		if(in_array($this->specimen,['lumen_cable','spring_pad'],true)){ return $this->requireState('showcase:powered')->getCurrentValue() ? ($this->specimen === 'spring_pad' ? 5 : 15) : 0; }
+		if($this->specimen === 'prism_lamp'){ return $this->requireState('showcase:powered')->getCurrentValue() ? 15 : 0; }
 		if($this->specimen === 'glow_flower' || $this->specimen === 'lab_light_emission'){ return $this->specimen === 'glow_flower' ? 8 : 15; }
 		return parent::getLightLevel();
 	}
@@ -210,34 +210,34 @@ final class ShowcaseBlock extends TraitBlock {
 	public function isTransparent(): bool { return $this->specimen === 'slab' ? !SlabPlacement::isDouble($this) : parent::isTransparent(); }
 	public function getSupportType(int $facing): \pocketmine\block\utils\SupportType {
 		if($this->specimen !== 'slab'){ return parent::getSupportType($facing); }
-		$top = $this->getState('minecraft:vertical_half')->getCurrentValue() === 'top';
+		$top = $this->requireState('minecraft:vertical_half')->getCurrentValue() === 'top';
 		return SlabPlacement::isDouble($this) || ($top && $facing === \pocketmine\math\Facing::UP) || (!$top && $facing === \pocketmine\math\Facing::DOWN) ? \pocketmine\block\utils\SupportType::FULL : \pocketmine\block\utils\SupportType::NONE;
 	}
 	public function canBeReplaced(): bool { return in_array($this->specimen, ['glow_flower', 'lab_replaceable'], true); }
-	private function isGhost(): bool { return ($this->specimen === 'phase_block' && $this->getState('showcase:phase')->getCurrentValue() === 2) || ($this->specimen === 'phase_gate' && $this->getState('showcase:open')->getCurrentValue()); }
+	private function isGhost(): bool { return ($this->specimen === 'phase_block' && $this->requireState('showcase:phase')->getCurrentValue() === 2) || ($this->specimen === 'phase_gate' && $this->requireState('showcase:open')->getCurrentValue()); }
 
 	protected function recalculateCollisionBoxes(): array {
 		if(ExpansionBlocks::has($this->specimen)){ return ExpansionBlocks::collision($this); }
 		if($this->isGhost() || in_array($this->specimen, ['glow_flower', 'lab_collision_box'], true)){ return []; }
 		if($this->specimen === 'slab'){
 			if(SlabPlacement::isDouble($this)){ return [AxisAlignedBB::one()]; }
-			$y = $this->getState(PlacementPositionTrait::VERTICAL_HALF)->getCurrentValue() === 'top' ? 0.5 : 0;
+			$y = $this->requireState(PlacementPositionTrait::VERTICAL_HALF)->getCurrentValue() === 'top' ? 0.5 : 0;
 			return [new AxisAlignedBB(0,$y,0,1,$y+0.5,1)];
 		}
 		if($this->specimen === 'bench'){ return [new AxisAlignedBB(0,0,0,1,0.5,1)]; }
 		if($this->isCable()){
 			$boxes = [new AxisAlignedBB(0.375,0,0.375,0.625,1,0.625)];
 			foreach([ConnectionTrait::NORTH=>[0.375,0.375,0,0.625,0.625,0.5], ConnectionTrait::SOUTH=>[0.375,0.375,0.5,0.625,0.625,1], ConnectionTrait::WEST=>[0,0.375,0.375,0.5,0.625,0.625], ConnectionTrait::EAST=>[0.5,0.375,0.375,1,0.625,0.625]] as $state=>$bounds){
-				if($this->getState($state)->getCurrentValue()){ $boxes[] = new AxisAlignedBB(...$bounds); }
+				if($this->requireState($state)->getCurrentValue()){ $boxes[] = new AxisAlignedBB(...$bounds); }
 			}
 			return $boxes;
 		}
 		if($this->specimen === 'rotor' || $this->specimen === 'totem'){ return [new AxisAlignedBB(0.25,0,0.25,0.75,1,0.75)]; }
 		if($this->specimen === 'corner_stairs'){
-			return StairShapes::boxes($this->getState('minecraft:corner')->getCurrentValue(),$this->getState(PlacementPositionTrait::VERTICAL_HALF)->getCurrentValue(),$this->getState(PlacementDirectionTrait::CARDINAL_DIRECTION)->getCurrentValue());
+			return StairShapes::boxes($this->requireState('minecraft:corner')->getCurrentValue(),$this->requireState(PlacementPositionTrait::VERTICAL_HALF)->getCurrentValue(),$this->requireState(PlacementDirectionTrait::CARDINAL_DIRECTION)->getCurrentValue());
 		}
 		if($this->specimen === 'spring_pad'){ return [new AxisAlignedBB(0,0,0,1,0.25,1)]; }
-		if($this->specimen === 'phase_gate'){ return in_array($this->getState(PlacementDirectionTrait::CARDINAL_DIRECTION)->getCurrentValue(),['east','west'],true) ? [new AxisAlignedBB(0.375,0,0,0.625,1,1)] : [new AxisAlignedBB(0,0,0.375,1,1,0.625)]; }
+		if($this->specimen === 'phase_gate'){ return in_array($this->requireState(PlacementDirectionTrait::CARDINAL_DIRECTION)->getCurrentValue(),['east','west'],true) ? [new AxisAlignedBB(0.375,0,0,0.625,1,1)] : [new AxisAlignedBB(0,0,0.375,1,1,0.625)]; }
 
 		return parent::recalculateCollisionBoxes();
 	}
@@ -250,7 +250,7 @@ final class ShowcaseBlock extends TraitBlock {
 		}
 		$state = match($this->specimen){ 'prism_lamp','lumen_cable','spring_pad'=>'showcase:powered', 'phase_block'=>'showcase:phase', 'phase_gate'=>'showcase:open', 'signal_lamp'=>'showcase:brightness', default=>null };
 		if($state === null){ return parent::onInteract($item,$face,$clickVector,$player,$returnedItems); }
-		$property = $this->getState($state);
+		$property = $this->requireState($state);
 		$value = $property->getCurrentValue();
 		$values = $property->getValues();
 		$property->setCurrentValue($values[(array_search($value,$values,true)+1)%count($values)]);
@@ -260,7 +260,7 @@ final class ShowcaseBlock extends TraitBlock {
 	}
 
 	public function onEntityLand(\pocketmine\entity\Entity $entity): ?float {
-		if($this->specimen !== 'spring_pad' || !$this->getState('showcase:powered')->getCurrentValue()){ return parent::onEntityLand($entity); }
+		if($this->specimen !== 'spring_pad' || !$this->requireState('showcase:powered')->getCurrentValue()){ return parent::onEntityLand($entity); }
 		if($entity instanceof \pocketmine\entity\Living && $entity->isSneaking()){ return null; }
 		$entity->resetFallDistance();
 		return max(0.0,-$entity->getMotion()->y);

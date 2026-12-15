@@ -46,7 +46,7 @@ final class ChimeBlock extends TraitBlock {
 	public function getKind(): string { return $this->kind; }
 
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []): bool {
-		$state = $this->getState(self::STATE);
+		$state = $this->requireState(self::STATE);
 		$index = $state->getCurrentValue();
 		$sounds = self::sounds($this->kind);
 		$position = $this->getPosition();

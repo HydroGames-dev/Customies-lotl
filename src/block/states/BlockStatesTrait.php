@@ -40,6 +40,14 @@ trait BlockStatesTrait {
 	}
 
 	/**
+	 * Retrieves a state the block cannot work without, such as one a preset or trait added.
+	 * @throws \LogicException if the block has no state with that name
+	 */
+	public function requireState(string $name): BlockState {
+		return $this->states[$name] ?? throw new \LogicException(static::class . " has no block state '$name'");
+	}
+
+	/**
 	 * Returns all registered block states.
 	 * @return BlockState[]
 	 */

@@ -31,7 +31,7 @@ final class FrostbiteWhistle extends Item implements ItemComponents {
 
 	public function getMaxStackSize(): int { return 1; }
 	public function getCooldownTicks(): int { return self::COOLDOWN_TICKS; }
-	public function getCooldownTag(): ?string { return 'preview:whistle'; }
+	public function getCooldownTag(): string { return 'preview:whistle'; }
 
 	public function onClickAir(Player $player, Vector3 $directionVector, array &$returnedItems): ItemUseResult {
 		PreviewSounds::play($player->getPosition(), self::sound());
