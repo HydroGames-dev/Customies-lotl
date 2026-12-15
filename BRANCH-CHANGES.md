@@ -215,7 +215,7 @@ the work went into finding bugs, releases and the Bedrock data.
 | CustomiesShowcase 1.6.1 and CustomiesPreview 1.1.1 | They call `requireState()`, which is new in Customies 1.12.1; the version tells their phars apart from the 1.12.0 ones |
 | Changelog section 1.12.1 (unreleased), Changelog wiki section "After 1.12.0", tools reference, this record | Documents the above |
 | `build.php` writes 0 as every phar entry's time and signs the phar again; `tests/reproducible.py` waits a second between its builds and lists the phar entries that differ | The test's first CI run failed: PocketMine's PHP 8.4 gives entries the time they were added, so two builds a second apart differed. PHP 8.3, used here and by the release workflow, writes 0 |
-| Release: `plugin.yml` and the website package 1.12.1, the changelog section dated 2026-12-15, `docs/releases/1.12.1.md` with the release notes, version mentions on the website and in the README | Asked for by the maintainer. Pushing tag `v1.12.1` runs the release workflow, which publishes the files |
+| Release: `plugin.yml` and the website package 1.12.1, the changelog section dated 2026-12-15, `docs/releases/1.12.1.md` with the release notes, version mentions on the website and in the README | Asked for by the maintainer, who then chose not to publish a GitHub release: 1.12.1 is the code on `feat/ai-made`, and the website's downloads page serves its phar (byte-identical to a local build). Pushing a `v1.12.1` tag later would still run the release workflow |
 
 Not tested with a Bedrock client.
 

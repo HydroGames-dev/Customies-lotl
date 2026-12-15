@@ -11,7 +11,9 @@ does not establish Bedrock client rendering or prediction compatibility.
 Bug fixes found by static analysis, a release workflow, reproducible builds and Bedrock data
 fetches, and a comparison of each Bedrock data snapshot with the one before it. The targets
 are unchanged: Minecraft 26.70 on Axolotl 5.53.0, and 26.60 on Axolotl 5.51 and 5.52.
-Replace `Customies-Axolotl.phar` and restart; content plugins need no change.
+Replace `Customies-Axolotl.phar` and restart; content plugins need no change. 1.12.1 has no
+GitHub release or tag: the phar is on the website's downloads page, built from `feat/ai-made`,
+or build it with `examples/CustomiesShowcase/tools/build.py`.
 
 ### Fixed
 

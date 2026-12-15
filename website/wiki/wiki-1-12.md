@@ -271,7 +271,8 @@ then opens its inventory as a server window), so handle both.
 
 ## After 1.12.0 on feat/ai-made
 
-These commits are released as 1.12.1 (15 December 2026, tag `v1.12.1`). The targets are
+These commits are 1.12.1 (15 December 2026). It is published on `feat/ai-made` and the
+[downloads page](downloads.html), not as a GitHub release: the maintainer chose not to tag it. The targets are
 unchanged: no new Axolotl, BedrockProtocol or BedrockData release came out after 1.12.0.
 
 | Commit | Change |
